@@ -1636,6 +1636,31 @@ html:has(.rd) {
   .rd-seg button {
     min-height: 44px;
   }
+
+  /* Section nav: thumb-sized targets. The track loses its padding so the bar
+     keeps about the same height. */
+  .rd-toc-track {
+    padding-block: 0;
+  }
+
+  .rd-toc-track a,
+  .rd-toc-home {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+  }
+
+  .rd-toc-home {
+    min-inline-size: 44px;
+  }
+
+  /* Text links above and below the article: a taller hit area without moving
+     the layout. */
+  .rd-back,
+  .rd-end a {
+    margin-block: -12px;
+    padding-block: 12px;
+  }
 }
 
 @media (max-width: 600px) {
