@@ -1,3 +1,5 @@
+> **Outdated (archived 2026-12-11):** Historical 2026-07 document (pre-redesign / Studio / course-notes era). Do not follow as current instructions; see `CLAUDE.md`, `AGENTS.md`, and `docs/handoff/claude-code-handoff.md`.
+
 # Claude Code Design Review Prompt
 
 Status: this prompt is historical and is mainly useful for reviewing the original design spec. For the next implementation handoff, use:

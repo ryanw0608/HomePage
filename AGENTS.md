@@ -2,7 +2,7 @@
 
 ## Current Project State
 
-This repository contains a working Astro academic homepage for Yongzhe Wang (master's student in computer science at the University of Sydney, FutureMLS Lab). It builds, deploys to GitHub Pages, and has typed MDX content routes. The active visual direction is the user-chosen Terminal Luxe system described in the Frontend Quality Bar section below.
+This repository contains a working Astro academic homepage for Yongzhe Wang (master's student in computer science at the University of Sydney, FutureMLS Lab). It builds, deploys to GitHub Pages, and has typed MDX and imported-HTML paper-reading routes. The active visual direction is the refined academic homepage described in `CLAUDE.md` (Current Mandate) and the Frontend Quality Bar section below.
 
 Canonical handoff for the next agent: `docs/handoff/claude-code-handoff.md`.
 
@@ -16,7 +16,7 @@ Canonical handoff for the next agent: `docs/handoff/claude-code-handoff.md`.
 - `src/components/` owns reusable Astro components and MDX components.
 - `src/styles/global.css` owns global tokens, typography, and responsive styling.
 - `.github/workflows/ci.yml` runs checks/builds; `.github/workflows/deploy.yml` publishes `dist/` to Pages.
-- `docs/` contains design specs, implementation plan history, deployment notes, handoff notes, and review prompts.
+- `docs/` contains authoring, deployment, visitor-analytics setup, handoff notes, and archived 2026-07 specs/plans (`docs/archive/`).
 
 ## Authoring Content
 

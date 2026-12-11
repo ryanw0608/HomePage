@@ -1,3 +1,5 @@
+> **Outdated (archived 2026-12-11):** Historical 2026-07 document (pre-redesign / Studio / course-notes era). Do not follow as current instructions; see `CLAUDE.md`, `AGENTS.md`, and `docs/handoff/claude-code-handoff.md`.
+
 # Homepage Foundation Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.

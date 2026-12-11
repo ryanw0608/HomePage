@@ -1,3 +1,5 @@
+> **Outdated (archived 2026-12-11):** Historical 2026-07 document (pre-redesign / Studio / course-notes era). Do not follow as current instructions; see `CLAUDE.md`, `AGENTS.md`, and `docs/handoff/claude-code-handoff.md`.
+
 # Claude Design Review Disposition
 
 This note records how the Claude Code design review feedback was handled.
