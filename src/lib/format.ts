@@ -1,6 +1,11 @@
 import type { PaperReading } from "@/lib/content";
 import { entryPath, isHtmlNote, readingTime } from "@/lib/content";
 
+/** Serialize data for an inline <script type="application/ld+json"> block, escaping "<" so no value can close the tag. */
+export function jsonLd(data: unknown): string {
+  return JSON.stringify(data).replace(/</g, "\\u003c");
+}
+
 /** Format a Date as YYYY-MM-DD (UTC ISO date). */
 export function isoDate(date: Date): string {
   return date.toISOString().slice(0, 10);

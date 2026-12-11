@@ -2,6 +2,7 @@
 import PublicationEntry from "@/components/PublicationEntry.astro";
 import { publications } from "@/data/publications";
 import SiteShell from "@/layouts/SiteShell.astro";
+import { jsonLd } from "@/lib/format";
 
 const scholarlyArticles = {
   "@context": "https://schema.org",
@@ -30,7 +31,7 @@ const scholarlyArticles = {
     </div>
   </section>
 
-  <script type="application/ld+json" is:inline set:html={JSON.stringify(scholarlyArticles)} />
+  <script type="application/ld+json" is:inline set:html={jsonLd(scholarlyArticles)} />
 </SiteShell>
 
 <style>
