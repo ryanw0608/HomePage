@@ -188,54 +188,91 @@ export function initReading(): void {
   /* ---------- figure zoom: a button per figure, native modal dialog ---------- */
   // showModal() makes the page behind inert (Tab stays in the dialog), Esc
   // closes it natively, and focus goes back to the figure's button. The
-  // dialog itself scrolls, so arrow keys pan a large figure while the close
-  // button has focus. The figures keep their own image semantics; the
-  // button next to each one is the control (mouse users can also click the
-  // figure itself).
+  // dialog is an opaque bar (tip and close button) above a separate scroll
+  // area, so the controls never cover the figure. Arrow, Page and Home/End
+  // keys pan the figure whether the close button or the scroll area has
+  // focus. The figures keep their own image semantics; the button next to
+  // each one is the control (mouse users can also click the figure itself).
   const lb = document.createElement("dialog");
   lb.className = "rd-lb";
   lb.setAttribute("aria-label", "放大的图");
   lb.innerHTML =
+    '<div class="rd-lb-bar">' +
+    '<p class="rd-lb-tip" aria-hidden="true"><span class="k">点击任意处或按 Esc 关闭</span><span class="t">轻点任意处关闭</span></p>' +
     '<button class="rd-lb-close" type="button" aria-label="关闭放大的图"><span aria-hidden="true">×</span></button>' +
-    '<div class="rd-lb-in"></div>' +
-    '<p class="rd-lb-tip" aria-hidden="true"><span class="k">点击任意处或按 Esc 关闭</span><span class="t">轻点任意处关闭</span></p>';
+    "</div>" +
+    '<div class="rd-lb-scroll" role="group" aria-label="放大的图，方向键可平移"><div class="rd-lb-in"></div></div>' +
+    '<div class="rd-lb-ring" aria-hidden="true"></div>';
   root.appendChild(lb);
+  const lbScroll = lb.querySelector<HTMLElement>(".rd-lb-scroll")!;
   const lbIn = lb.querySelector<HTMLElement>(".rd-lb-in")!;
   let opener: HTMLButtonElement | null = null;
+
+  // The scroll-area ring sits inside the area's own scrollbars (classic
+  // scrollbars take room inside it); the name says "pan" only when it can.
+  function fitScrollArea(): void {
+    lb.style.setProperty("--rd-lb-sb-right", `${lbScroll.offsetWidth - lbScroll.clientWidth}px`);
+    lb.style.setProperty("--rd-lb-sb-bottom", `${lbScroll.offsetHeight - lbScroll.clientHeight}px`);
+    // A Tab stop (with its own focus ring) only when there is something to pan.
+    const pans = lbScroll.scrollWidth > lbScroll.clientWidth || lbScroll.scrollHeight > lbScroll.clientHeight;
+    if (pans) lbScroll.tabIndex = 0;
+    else lbScroll.removeAttribute("tabindex");
+    lbScroll.setAttribute("aria-label", pans ? "放大的图，方向键可平移" : "放大的图");
+  }
 
   function openLb(el: HTMLImageElement | SVGSVGElement, button: HTMLButtonElement): void {
     if (lb.open) return;
     const shown = el.getBoundingClientRect();
+    let figure: HTMLImageElement | SVGSVGElement;
+    let ratio: number;
     if (el instanceof HTMLImageElement) {
-      // Larger than on the page, at most the file's own size: fit the
-      // window on a desktop, about twice the page size on a phone.
       const img = new Image();
       img.src = el.currentSrc || el.src;
       img.alt = el.alt;
-      const nw = el.naturalWidth || shown.width;
-      const nh = el.naturalHeight || shown.height;
-      const w = Math.max(shown.width, Math.min(nw, Math.max(window.innerWidth - 56, shown.width * 2)));
-      img.style.width = `${w}px`;
-      img.style.height = `${(w * nh) / nw}px`;
-      lbIn.replaceChildren(img);
+      figure = img;
+      ratio = (el.naturalHeight || shown.height) / (el.naturalWidth || shown.width);
     } else {
       const svg = el.cloneNode(true) as SVGSVGElement;
-      const vb = el.viewBox?.baseVal;
-      const ratio = vb && vb.width ? vb.height / vb.width : shown.height / shown.width;
-      const w = Math.max(shown.width, Math.min(window.innerWidth * 0.94, shown.width * 2.2));
-      svg.setAttribute("width", String(w));
-      svg.setAttribute("height", String(w * ratio));
-      svg.style.width = `${w}px`;
-      svg.style.height = `${w * ratio}px`;
       svg.style.minWidth = "0";
       svg.style.maxWidth = "none";
       svg.removeAttribute("class");
-      lbIn.replaceChildren(svg);
+      figure = svg;
+      const vb = el.viewBox?.baseVal;
+      ratio = vb && vb.width ? vb.height / vb.width : shown.height / shown.width;
     }
+    lbIn.replaceChildren(figure);
     opener = button;
     lb.showModal();
-    lb.scrollTo(0, 0);
+    // Width the scroll area offers once open: its client width (classic
+    // scrollbars excluded) less the canvas padding, with 1px of slack so a
+    // sub-pixel width never leaves a figure that "fits" pannable.
+    const room = lbScroll.clientWidth - 57;
+    let w: number;
+    if (el instanceof HTMLImageElement) {
+      // Larger than on the page, at most the file's own size: fit the
+      // window on a desktop, about twice the page size on a phone.
+      const nw = el.naturalWidth || shown.width;
+      w = Math.max(shown.width, Math.min(nw, Math.max(room, shown.width * 2)));
+    } else {
+      w = Math.max(shown.width, Math.min(room, window.innerWidth * 0.94, shown.width * 2.2));
+      // On a narrow screen that cap keeps the figure at its page size (often
+      // already wider than the window), so its text stays small: start at
+      // least at the viewBox width, where the text has its nominal size,
+      // and let the canvas pan.
+      const vb = el.viewBox?.baseVal;
+      if (narrow.matches && vb?.width) w = Math.max(w, vb.width);
+      figure.setAttribute("width", String(w));
+      figure.setAttribute("height", String(w * ratio));
+    }
+    figure.style.width = `${w}px`;
+    figure.style.height = `${w * ratio}px`;
+    lbScroll.scrollTo(0, 0);
+    fitScrollArea();
   }
+
+  window.addEventListener("resize", () => {
+    if (lb.open) fitScrollArea();
+  });
 
   lb.addEventListener("close", () => {
     lbIn.replaceChildren();
@@ -244,6 +281,28 @@ export function initReading(): void {
   });
   // Anywhere, the close button included.
   lb.addEventListener("click", () => lb.close());
+  // Keys that scroll: the scroll area handles them itself when it has focus;
+  // from the close button they are passed on to it (the page behind must not
+  // move).
+  lb.addEventListener("keydown", (event) => {
+    if (event.target === lbScroll || event.altKey || event.ctrlKey || event.metaKey) return;
+    const line = 40;
+    const page = lbScroll.clientHeight * 0.875;
+    const delta: Record<string, [number, number]> = {
+      ArrowLeft: [-line, 0],
+      ArrowRight: [line, 0],
+      ArrowUp: [0, -line],
+      ArrowDown: [0, line],
+      PageUp: [0, -page],
+      PageDown: [0, page],
+      Home: [0, -lbScroll.scrollHeight],
+      End: [0, lbScroll.scrollHeight]
+    };
+    const step = delta[event.key];
+    if (!step) return;
+    event.preventDefault();
+    lbScroll.scrollBy(step[0], step[1]);
+  });
 
   const zoomIcon =
     '<svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18"><circle cx="8.5" cy="8.5" r="5.25"/><path d="M12.4 12.4 17 17M8.5 6.2v4.6M6.2 8.5h4.6"/></svg>';
