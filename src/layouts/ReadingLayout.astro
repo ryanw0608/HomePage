@@ -13,6 +13,8 @@ import "@/styles/reading.css";
 import { profile } from "@/data/profile";
 import SiteShell from "@/layouts/SiteShell.astro";
 import { loadReading } from "@/lib/content";
+import { isoDate, ratingDots } from "@/lib/format";
+import { withBase } from "@/lib/paths";
 
 interface Props {
   paper: CollectionEntry<"paper-reading">;
@@ -22,8 +24,7 @@ const { paper } = Astro.props;
 const data = paper.data;
 const { html, meta } = loadReading(paper.id);
 
-const readingIndex = `${import.meta.env.BASE_URL}paper-reading/`;
-const isoDate = (date: Date) => date.toISOString().slice(0, 10);
+const readingIndex = withBase("paper-reading/");
 const kicker = ["Paper reading", data.venue, String(data.year)].filter(Boolean).join(" · ");
 
 // The page's own kicker carries the exact arXiv version it was read from.
@@ -41,7 +42,7 @@ const recommendationLabel: Record<string, string> = {
   "must-read": "Must read"
 };
 const recommendation = data.recommendation ? recommendationLabel[data.recommendation] : undefined;
-const stars = data.rating ? "●".repeat(data.rating) + "○".repeat(5 - data.rating) : undefined;
+const stars = data.rating ? ratingDots(data.rating) : undefined;
 
 // Structured data: only facts this page already shows (title, description,
 // dates, note author, the paper and its link). No URL for unlisted notes.
@@ -85,7 +86,7 @@ const jsonLdText = JSON.stringify(jsonLd).replace(/</g, "\\u003c");
     {/* Lets CSS reserve room for JS-only controls before reading.ts runs (no layout shift). */}
     <script is:inline>document.documentElement.classList.add("rd-js");</script>
     <header class="rd-header container">
-      <a class="rd-back no-print" href={readingIndex}><span aria-hidden="true">←</span> Reading notes</a>
+      <a class="rd-back back-link no-print" href={readingIndex}><span aria-hidden="true">←</span> Reading notes</a>
       <p class="rd-kicker" lang="en">{kicker}</p>
       <h1 class="rd-title" lang="en">{data.paperTitle}</h1>
       <p class="rd-byline" lang="en">{meta.byline || data.authors.join(", ")}</p>
@@ -148,7 +149,7 @@ const jsonLdText = JSON.stringify(jsonLd).replace(/</g, "\\u003c");
       <div class="rd-notes-pref no-print">
         <span class="rd-legend-label" id="rd-notes-pref-label">批注</span>
         <div class="rd-seg" role="group" aria-labelledby="rd-notes-pref-label">
-          <button type="button" data-notes="fold" aria-pressed="true">逐段收起</button>
+          <button type="button" data-notes="fold" aria-pressed="true">按需展开</button>
           <button type="button" data-notes="all" aria-pressed="false">全部展开</button>
         </div>
       </div>
@@ -196,7 +197,7 @@ const jsonLdText = JSON.stringify(jsonLd).replace(/</g, "\\u003c");
     <div class="rd-body container" set:html={html} />
 
     <footer class="rd-end container no-print">
-      <a href={readingIndex}><span aria-hidden="true">←</span> All reading notes</a>
+      <a class="back-link" href={readingIndex}><span aria-hidden="true">←</span> All reading notes</a>
     </footer>
 
     <script type="application/ld+json" is:inline set:html={jsonLdText} />

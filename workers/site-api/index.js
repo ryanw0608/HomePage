@@ -348,11 +348,10 @@ async function sql(env, query) {
 // heavy load).
 const VIEWS_30D = `FROM ${DATASET} WHERE timestamp > NOW() - INTERVAL '30' DAY AND blob1 = 'view'`;
 
+// Top-10 lists are sorted and cut in SQL (ORDER BY y DESC LIMIT 10); this
+// only normalises the row shape.
 function topRows(rows, xKey) {
-  return rows
-    .map((r) => ({ x: String(r[xKey] ?? ""), y: Number(r.y) || 0 }))
-    .sort((a, b) => b.y - a.y)
-    .slice(0, 10);
+  return rows.map((r) => ({ x: String(r[xKey] ?? ""), y: Number(r.y) || 0 })).slice(0, 10);
 }
 
 async function queryMetric(env, metric) {
@@ -376,18 +375,20 @@ async function queryMetric(env, metric) {
   }
   if (metric === "countries") {
     // Distinct visitors per country: group by (country, visitor), then
-    // fold rows per country here (the SQL dialect has no COUNT(DISTINCT)).
+    // fold rows per country here. Cloudflare's SQL reference lists
+    // count(DISTINCT ...), but it has not been tried against the real API
+    // in this project, so the fold stays until it is.
     const rows = await sql(env, `SELECT blob4 AS c, blob5 AS v ${VIEWS_30D} AND blob4 != '' GROUP BY c, v LIMIT 10000`);
     const byCountry = new Map();
     for (const r of rows) byCountry.set(r.c, (byCountry.get(r.c) || 0) + 1);
     return [...byCountry.entries()].map(([x, y]) => ({ x, y })).sort((a, b) => b.y - a.y);
   }
   if (metric === "pages") {
-    const rows = await sql(env, `SELECT blob2 AS x, sum(_sample_interval) AS y ${VIEWS_30D} GROUP BY x LIMIT 10000`);
+    const rows = await sql(env, `SELECT blob2 AS x, sum(_sample_interval) AS y ${VIEWS_30D} GROUP BY x ORDER BY y DESC LIMIT 10`);
     return topRows(rows, "x");
   }
   if (metric === "referrers") {
-    const rows = await sql(env, `SELECT blob3 AS x, sum(_sample_interval) AS y ${VIEWS_30D} AND blob3 != '' GROUP BY x LIMIT 10000`);
+    const rows = await sql(env, `SELECT blob3 AS x, sum(_sample_interval) AS y ${VIEWS_30D} AND blob3 != '' GROUP BY x ORDER BY y DESC LIMIT 10`);
     return topRows(rows, "x");
   }
   throw new Error(`unknown metric ${metric}`); // handleStats checks METRICS first

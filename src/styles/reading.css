@@ -70,29 +70,9 @@ html:has(.rd) {
 
 .rd-back,
 .rd-end a {
-  display: inline-flex;
-  gap: 0.4rem;
+  /* The rest is the site's .back-link (global.css). */
   border: 0;
-  color: var(--muted);
   font-family: var(--font-sans);
-  font-size: 0.88rem;
-  text-decoration: none;
-  transition: color 160ms ease;
-}
-
-.rd-back span,
-.rd-end a span {
-  transition: transform 220ms var(--ease-out);
-}
-
-.rd-back:hover,
-.rd-end a:hover {
-  color: var(--accent);
-}
-
-.rd-back:hover span,
-.rd-end a:hover span {
-  transform: translateX(-3px);
 }
 
 .rd-kicker {
@@ -1407,10 +1387,14 @@ html:has(.rd) {
   }
 }
 
-/* The dialog covers the window and scrolls; the figure sits in a canvas
-   that grows to its full size, so a figure wider or taller than the window
-   can be scrolled to every edge (auto margins centre it only when it fits). */
+/* The dialog covers the window: an opaque bar with the tip and the close
+   button, and below it a scroll area of its own, so the controls never sit
+   on the figure. The figure sits in a canvas that grows to its full size,
+   so a figure wider or taller than the area can be scrolled to every edge
+   (auto margins centre it only when it fits). */
 .rd-lb {
+  --rd-lb-bar: 60px;
+
   position: fixed;
   inset: 0;
   width: 100%;
@@ -1418,7 +1402,7 @@ html:has(.rd) {
   height: 100%;
   max-height: none;
   margin: 0;
-  overflow: auto;
+  overflow: hidden;
   overscroll-behavior: contain;
   border: 0;
   background: rgb(12 14 18 / 90%);
@@ -1427,26 +1411,76 @@ html:has(.rd) {
   cursor: zoom-out;
 }
 
+.rd-lb[open] {
+  display: flex;
+  flex-direction: column;
+}
+
 .rd-lb::backdrop {
   background: transparent;
 }
 
-/* The dialog is a Tab stop when the figure overflows (arrow keys scroll it).
-   The site's outer focus ring would fall outside the window, so draw a
-   white-and-dark ring inside it, above the figure (visible on any colour). */
-.rd-lb:focus-visible {
+.rd-lb-bar {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  box-sizing: border-box;
+  height: var(--rd-lb-bar);
+  border-bottom: 1px solid rgb(255 255 255 / 14%);
+  background: #0c0e12;
+  padding: 0 8px 0 16px;
+  touch-action: none;
+}
+
+.rd-lb-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  /* A classic scrollbar takes the same room whether or not the figure is
+     tall, so reading.ts can size the figure to the width that is left. */
+  scrollbar-gutter: stable;
+}
+
+/* The scroll area is a Tab stop when the figure overflows (arrow keys pan
+   it). Its ring is drawn by a separate box above the figure, white with a
+   dark edge on both sides, so it shows on a white figure and on the dark
+   canvas alike. */
+.rd-lb-scroll:focus-visible {
   outline: none;
 }
 
-.rd-lb:focus-visible::after {
-  content: "";
-  position: fixed;
-  inset: 4px;
-  z-index: 2;
+.rd-lb-ring {
+  display: none;
+  position: absolute;
+  /* Inside the scroll area's own scrollbars (set by reading.ts), so the
+     ring never hides the scrollbar thumb. */
+  inset: calc(var(--rd-lb-bar) + 4px) calc(var(--rd-lb-sb-right, 0px) + 4px) calc(var(--rd-lb-sb-bottom, 0px) + 4px) 4px;
+  z-index: 1;
   border: 2px solid #fff;
   border-radius: 6px;
-  box-shadow: 0 0 0 2px #0c0e12, inset 0 0 0 2px #0c0e12;
+  box-shadow:
+    0 0 0 2px #0c0e12,
+    inset 0 0 0 2px #0c0e12;
   pointer-events: none;
+}
+
+.rd-lb-scroll:focus-visible ~ .rd-lb-ring {
+  display: block;
+}
+
+/* Forced colours drop box-shadow, which leaves a one-colour ring that can
+   vanish on a white figure: keep both bands in the user's own colours. */
+@media (forced-colors: active) {
+  .rd-lb-ring {
+    border-color: CanvasText;
+    box-shadow:
+      0 0 0 2px Canvas,
+      inset 0 0 0 2px Canvas;
+    forced-color-adjust: none;
+  }
 }
 
 .rd-lb-in {
@@ -1455,12 +1489,17 @@ html:has(.rd) {
   width: max-content;
   min-width: 100%;
   min-height: 100%;
-  padding: 68px 28px 28px;
+  padding: 28px;
 }
 
 .rd-lb-in > :is(img, svg) {
   display: block;
   flex: 0 0 auto;
+  /* reading.ts sizes the figure after the dialog opens and measures the
+     result at once; the reduced-motion rule in global.css would otherwise
+     turn that resize into a 0.01 ms transition and the measurement would
+     see the old size. */
+  transition: none !important;
   max-width: none;
   margin: auto;
   border-radius: 6px;
@@ -1470,17 +1509,14 @@ html:has(.rd) {
 }
 
 .rd-lb-close {
-  position: fixed;
-  top: 12px;
-  right: 14px;
-  z-index: 1;
   display: grid;
+  flex: 0 0 auto;
   place-items: center;
   width: 44px;
   height: 44px;
   border: 1px solid rgb(255 255 255 / 40%);
   border-radius: 50%;
-  background: rgb(12 14 18 / 72%);
+  background: #1a1d23;
   padding: 0;
   color: #fff;
   font: 400 28px/1 var(--font-sans);
@@ -1489,25 +1525,27 @@ html:has(.rd) {
 
 .rd-lb-close:hover {
   border-color: rgb(255 255 255 / 75%);
-  background: rgb(46 50 58 / 92%);
+  background: #2e323a;
 }
 
+/* Two-tone ring: white, with a dark band on both sides. */
 .rd-lb-close:focus-visible {
+  border-radius: 50%; /* the global :focus-visible rule would square it */
   outline: 2px solid #fff;
-  outline-offset: 3px;
+  outline-offset: 2px;
+  box-shadow:
+    0 0 0 2px #0c0e12,
+    0 0 0 6px #0c0e12;
 }
 
 .rd-lb-tip {
-  position: fixed;
-  top: 20px;
-  left: 14px;
-  z-index: 1;
+  overflow: hidden;
+  min-width: 0;
   margin: 0;
-  border-radius: 999px;
-  background: rgb(12 14 18 / 78%);
-  padding: 6px 11px;
-  color: #e6e9ef;
+  color: #d5d9e1;
   font: 500 13px/1.3 var(--font-sans);
+  text-overflow: ellipsis;
+  white-space: nowrap;
   pointer-events: none;
 }
 
