@@ -88,7 +88,7 @@ const viewH = worldDots.rows;
           </div>
 
           <p class="stats-foot" data-stats-foot>
-            First-party analytics: no cookies, no fingerprinting. Refreshes every 60 seconds.
+            First-party analytics, no cookies. Visitors are counted by a hash that changes every day; IP addresses are never stored. Figures update every few minutes.
           </p>
         </>
       )
@@ -112,6 +112,10 @@ const viewH = worldDots.rows;
     };
 
     const fmt = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(1)}k` : String(n));
+    // Match the Worker's cache (workers/site-api STATS_TTL): polling faster
+    // only re-reads the cache and spends the Worker's daily request quota.
+    const MAIN_EVERY = 300_000;
+    const ACTIVE_EVERY = 60_000;
     let lastMain = 0;
     let lastActive = 0;
 
@@ -217,16 +221,16 @@ const viewH = worldDots.rows;
 
     setInterval(() => {
       if (document.visibilityState === "visible") refreshMain();
-    }, 60000);
+    }, MAIN_EVERY);
     setInterval(() => {
       if (document.visibilityState === "visible") refreshActive();
-    }, 10000);
+    }, ACTIVE_EVERY);
 
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState !== "visible") return;
       const now = Date.now();
-      if (now - lastMain >= 60000) refreshMain();
-      if (now - lastActive >= 10000) refreshActive();
+      if (now - lastMain >= MAIN_EVERY) refreshMain();
+      if (now - lastActive >= ACTIVE_EVERY) refreshActive();
     });
   }
 </script>

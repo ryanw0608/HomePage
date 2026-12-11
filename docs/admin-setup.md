@@ -18,19 +18,27 @@ The `/stats/` page (dot-matrix world map, live "online now", top countries / pag
 
 ### 2. Create a Cloudflare API Token
 
-1. `dash.cloudflare.com` → **My Profile → API Tokens → Create Token → Custom token**.
+1. Prefer an **account API token**: `dash.cloudflare.com` → **Manage account → Account API tokens → Create Token → Custom token**. (A user token under My Profile → API Tokens also works, but shares the Cloudflare API rate limit with your own dashboard use; see the comment in `workers/site-api/wrangler.toml`.)
 2. Name: `site-api-analytics`; Permissions: **Account · Account Analytics · Read** (nothing else); Account Resources: your account. Create and copy the token (shown once).
 3. Note your **Account ID** from the Workers & Pages overview page (32-character hex string).
 
 ### 3. Configure Worker Variables & Secrets
 
-In the `site-api` Worker → **Settings → Variables and Secrets**, set:
+In the `site-api` Worker → **Settings → Variables and Secrets**, set all three as type **Secret**:
 
-- `CF_ACCOUNT_ID` (text) = your Cloudflare Account ID
-- `CF_API_TOKEN` (secret) = the read-only analytics token from step 2
-- `HASH_SALT` (secret) = a random secret string used to salt the daily-rotating visitor hash
+- `CF_ACCOUNT_ID` = your Cloudflare Account ID. Use Secret, not Text: every deploy replaces dashboard Text variables with the `[vars]` in `wrangler.toml`, but leaves secrets alone.
+- `CF_API_TOKEN` = the read-only analytics token from step 2
+- `HASH_SALT` = a long random string (e.g. `openssl rand -hex 32`) that salts the daily-rotating visitor hash. **Required**: without it `/collect` answers 503 and nothing is counted.
 
-`ALLOWED_ORIGIN` is configured in `workers/site-api/wrangler.toml`.
+`ALLOWED_ORIGIN` and `PATH_PREFIX` (`/HomePage/`) are set under `[vars]` in `workers/site-api/wrangler.toml`. If the site ever moves to a new base path or its own domain, change both together, or every beacon is silently dropped.
+
+Also in `wrangler.toml`:
+
+- `/stats/*` answers are cached for 300 s (the `active` count for 60 s); the `/stats/` page polls at the same pace.
+- Workers Logs are on (for upstream-failure lines, which contain no ip or user agent); invocation logs are off, so request headers (including the visitor's ip) are not stored.
+- An optional `[[ratelimits]] COLLECT_LIMITER` binding is included, commented out; uncomment it to add Cloudflare's shared per-location limit on `/collect` writes on top of the Worker's in-memory limits.
+
+Details are in the comments of `wrangler.toml` and the header comment of `workers/site-api/index.js`.
 
 ### 4. Enable on the Site
 

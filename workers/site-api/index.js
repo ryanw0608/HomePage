@@ -43,9 +43,9 @@
  *   blob3 referrer  external hostname only ("" for direct / own site / invalid)
  *   blob4 country   request.cf.country, set by Cloudflare
  *   blob5 visitor   daily visitor hash (see requestKeys)
- *   blob6 (unused)  always "". The beacon still sends a per-tab `sid`; it is
- *                   accepted for compatibility but discarded. Kept as an empty
- *                   blob so the 6-blob layout stays stable.
+ *   blob6 (unused)  always "". Older beacons sent a per-tab `sid`; it is
+ *                   still accepted but discarded. Kept as an empty blob so
+ *                   the 6-blob layout stays stable.
  *
  * Privacy: no cookies. The visitor id is the first 64 bits of
  * SHA-256(HASH_SALT | UTC date | ip | user-agent); the raw ip and user agent
@@ -100,7 +100,7 @@ const METRICS = new Set(["summary", "countries", "pages", "referrers", "active"]
 
 const BOT_RE = /bot|crawl|spider|slurp|preview|headless|lighthouse|scrape|python-requests|curl\//i;
 
-// A real beacon body is ~150-300 bytes ({type, path, referrer, sid}).
+// A real beacon body is ~100-300 bytes ({type, path, referrer}).
 const BODY_MAX = 2048;
 const PATH_MAX = 128;
 const PATH_REST_RE = /^[a-z0-9/_-]*$/; // lowercase slugs after PATH_PREFIX (no dots: no page has one)
@@ -298,7 +298,7 @@ async function handleCollect(env, request) {
   const path = cleanPath(env, payload.path);
   if (!path) return noContent(env);
   const referrer = cleanReferrer(env, payload.referrer);
-  // payload.sid is accepted (the beacon sends it) but ignored; see blob6.
+  // payload.sid (sent by older beacons) is ignored; see blob6.
 
   const country = request.cf?.country || "";
   const { visitor, network } = await requestKeys(env, request);
