@@ -375,12 +375,22 @@ html:has(.rd) {
   letter-spacing: -0.005em;
 }
 
+/* content-visibility: rows far off screen skip style, layout and paint.
+   On a phone the page is ~140k px of text, formulas and SVG; laying it
+   all out on load kept the main thread busy for >10 s. The size hint is
+   a typical row ("auto" then remembers each row's real size once seen).
+   Paint containment clips at the row's padding box, so the row carries
+   the card's shadow inside 3px of bottom padding (margin shrunk to match).
+   reading.ts only measures rows that are on screen, which keeps it lazy. */
 .rd .row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) var(--rw);
   align-items: start;
   gap: 26px;
-  margin: 0 0 14px;
+  margin: 0 0 11px;
+  padding-bottom: 3px;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 700px;
 }
 
 .rd .row > * {
@@ -1316,7 +1326,8 @@ html:has(.rd) {
   .rd .row {
     grid-template-columns: minmax(0, 1fr);
     gap: 8px;
-    margin-bottom: 20px;
+    margin-bottom: 17px;
+    contain-intrinsic-size: auto 1500px;
   }
 
   .rd .R {
@@ -1374,6 +1385,10 @@ html:has(.rd) {
 }
 
 @media print {
+  .rd .row {
+    content-visibility: visible;
+  }
+
   .rd :is(.rd-toc, .R-prog, .R-more) {
     display: none !important;
   }
