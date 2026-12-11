@@ -34,7 +34,8 @@ const {
 const HeadingTag = headingLevel;
 const displayTags = tags.map((tag) => tagDefinitions[tag as keyof typeof tagDefinitions]?.label ?? tag);
 const langLabel = lang === "zh" ? "中文" : lang === "mixed" ? "EN · 中文" : lang === "en" ? "EN" : undefined;
-const stars = rating ? "●".repeat(rating) + "○".repeat(5 - rating) : undefined;
+const ratingValue = rating ? Math.min(5, Math.max(1, Math.round(rating))) : undefined;
+const ratingLabel = ratingValue ? `Rating ${ratingValue}/5` : undefined;
 
 // Status tone: color families shared with the article verdict chips.
 const statusTone: Record<string, string> = {
@@ -48,6 +49,7 @@ const statusTone: Record<string, string> = {
   evergreen: "cyan"
 };
 const tone = status ? statusTone[status] ?? "comment" : undefined;
+const hasFacts = Boolean(langLabel || (status && tone) || ratingLabel || minutes);
 ---
 
 <article class="entry-row">
@@ -59,20 +61,31 @@ const tone = status ? statusTone[status] ?? "comment" : undefined;
     {annotation && <p class="entry-annotation">{annotation}</p>}
     <p class="entry-summary">{summary}</p>
     {tldr && lang !== "en" && <p class="entry-tldr" lang="en">{tldr}</p>}
-    <p class="entry-data">
-      {langLabel && <span class="entry-lang">{langLabel}</span>}
-      {status && tone && <span class:list={["entry-status", `tone-${tone}`]}>{status}</span>}
-      {displayTags.map((tag) => <span class="entry-tag">{tag}</span>)}
-      {minutes && <span class="entry-minutes">{minutes} min read</span>}
-      {
-        stars && (
-          <span class="entry-rating">
-            <span aria-hidden="true">{stars}</span>
-            <span class="sr-only">rated {rating} out of 5</span>
-          </span>
-        )
-      }
-    </p>
+    {
+      (hasFacts || displayTags.length > 0) && (
+        <div class="entry-data">
+          {
+            hasFacts && (
+              <span class="entry-facts">
+                {langLabel && <span class="entry-lang">{langLabel}</span>}
+                {status && tone && <span class:list={["entry-status", `tone-${tone}`]}>{status}</span>}
+                {ratingLabel && <span class="entry-rating">{ratingLabel}</span>}
+                {minutes && <span class="entry-minutes">{minutes} min read</span>}
+              </span>
+            )
+          }
+          {
+            displayTags.length > 0 && (
+              <span class="entry-tags">
+                {displayTags.map((tag) => (
+                  <span class="entry-tag">{tag}</span>
+                ))}
+              </span>
+            )
+          }
+        </div>
+      )
+    }
   </div>
 </article>
 
@@ -146,20 +159,36 @@ const tone = status ? statusTone[status] ?? "comment" : undefined;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.35rem 0.5rem;
-    margin: 0.25rem 0 0;
+    gap: 0.45rem 0.9rem;
+    margin: 0.3rem 0 0;
     color: var(--faint);
     font-size: 0.78rem;
   }
 
+  .entry-facts,
+  .entry-tags {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.45rem;
+  }
+
   .entry-lang,
   .entry-status,
-  .entry-tag {
+  .entry-rating {
     border-radius: 999px;
     background: var(--surface);
     /* --faint on --surface is 4.49:1 in light; --muted keeps small text AA. */
     color: var(--muted);
     padding: 0.1rem 0.55rem;
+  }
+
+  .entry-tag {
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--muted);
+    padding: 0.08rem 0.55rem;
   }
 
   .entry-lang {
@@ -197,7 +226,8 @@ const tone = status ? statusTone[status] ?? "comment" : undefined;
 
   .entry-rating {
     color: var(--accent-2);
-    letter-spacing: 0.08em;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
   }
 
   @media (min-width: 720px) {
