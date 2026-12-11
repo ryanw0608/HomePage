@@ -1,27 +1,13 @@
 ---
 import PublicationEntry from "@/components/PublicationEntry.astro";
-import { profile } from "@/data/profile";
 import { publications } from "@/data/publications";
 import SiteShell from "@/layouts/SiteShell.astro";
-
-const scholar = profile.links.find((link) => link.label === "Google Scholar");
 ---
 
 <SiteShell title="Publications" description="Publications by Yongzhe (Ryan) Wang.">
   <section class="container pubs-page" aria-labelledby="pubs-page-title">
     <header class="rise">
       <h1 class="display-title" id="pubs-page-title">Publications</h1>
-      <p class="page-lede">
-        † marks core contributors.
-        {
-          scholar && (
-            <>
-              {" "}
-              Also on <a href={scholar.href} rel="noopener noreferrer">Google Scholar</a>.
-            </>
-          )
-        }
-      </p>
     </header>
     <div class="pub-list rise" style="--rise-order: 1;">
       {publications.map((pub) => <PublicationEntry pub={pub} headingLevel="h2" />)}
@@ -34,14 +20,6 @@ const scholar = profile.links.find((link) => link.label === "Google Scholar");
     display: grid;
     gap: 2.8rem;
     padding-top: clamp(3rem, 8vw, 5rem);
-  }
-
-  .page-lede a {
-    color: var(--accent);
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.2em;
-    text-decoration-color: color-mix(in oklab, var(--accent) 40%, transparent);
   }
 
   .pub-list {
