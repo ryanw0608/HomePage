@@ -39,7 +39,13 @@ const asset = (path: string) => `${base}${path.replace(/^\/+/, "")}`;
     </p>
     <p class="pub-venue">
       <span>{pub.venue}, {pub.year}</span>
-      {pub.authorNote && <span class="pub-note">{pub.authorNote}</span>}
+      {
+        pub.authorNote && (
+          <span class="pub-note">
+            {pub.authorNote.split(/(†)/).map((part) => (part === "†" ? <span class="pub-dagger">{part}</span> : part))}
+          </span>
+        )
+      }
     </p>
   </header>
 
@@ -360,6 +366,11 @@ const asset = (path: string) => `${base}${path.replace(/^\/+/, "")}`;
   .pub-authors strong {
     color: var(--fg);
     font-weight: 650;
+  }
+
+  .pub-authors sup,
+  .pub-dagger {
+    font-family: Georgia, "Times New Roman", serif;
   }
 
   .pub-authors sup {
