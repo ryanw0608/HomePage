@@ -307,13 +307,13 @@ const icons: Record<string, string> = {
   .news-list li {
     display: grid;
     grid-template-columns: 5.5rem minmax(0, 1fr);
+    align-items: baseline;
     gap: 1rem;
     font-size: 1rem;
     line-height: 1.65;
   }
 
   .news-list time {
-    padding-top: 0.12rem;
     color: var(--faint);
     font-family: var(--font-mono);
     font-size: 0.84rem;
@@ -370,6 +370,14 @@ const icons: Record<string, string> = {
 
   .reading-list {
     display: grid;
+  }
+
+  @media (min-width: 720px) {
+    /* Align the News text column with EntryRow's 7.5rem + 1.5rem grid below it. */
+    .news-list li {
+      grid-template-columns: 7.5rem minmax(0, 1fr);
+      column-gap: 1.5rem;
+    }
   }
 
   @media (min-width: 760px) {

@@ -333,6 +333,16 @@ const year = new Date().getFullYear();
     .nav-links a[aria-current="page"]::after {
       bottom: 0.45rem;
     }
+
+    .footer-links {
+      row-gap: 0;
+    }
+
+    .footer-links a {
+      display: inline-flex;
+      align-items: center;
+      min-block-size: 36px;
+    }
   }
 
   /* Narrow screens: brand on its own line, links below; not sticky. */
