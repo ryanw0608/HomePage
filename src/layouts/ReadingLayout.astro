@@ -13,7 +13,7 @@ import "@/styles/reading.css";
 import { profile } from "@/data/profile";
 import SiteShell from "@/layouts/SiteShell.astro";
 import { loadReading } from "@/lib/content";
-import { isoDate, ratingDots } from "@/lib/format";
+import { isoDate, jsonLd, ratingDots } from "@/lib/format";
 import { withBase } from "@/lib/paths";
 
 interface Props {
@@ -51,7 +51,7 @@ const unlisted = data.visibility === "unlisted";
 // name list lines up with the frontmatter list.
 const bylineNames = meta.byline ? meta.byline.split(" · ")[0].split(", ").map((name) => name.trim()) : [];
 const paperAuthors = bylineNames.length === data.authors.length ? bylineNames : data.authors;
-const jsonLd = {
+const articleLd = {
   "@context": "https://schema.org",
   "@type": "Article",
   headline: data.title,
@@ -68,8 +68,7 @@ const jsonLd = {
     ...(paperLink ? { url: paperLink.href } : {})
   }
 };
-// "<" escaped so no string in the data can close the script element.
-const jsonLdText = JSON.stringify(jsonLd).replace(/</g, "\\u003c");
+const jsonLdText = jsonLd(articleLd);
 ---
 
 <SiteShell

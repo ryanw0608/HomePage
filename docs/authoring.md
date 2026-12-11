@@ -38,7 +38,10 @@ fonts and light/dark themes, so every reading looks like part of the site and no
 generator has to change. The owner decided (2026-12-11) these reading excerpts may be published.
 
 1. Create `src/content/paper-reading/<slug>.mdx` with the usual frontmatter plus
-   `format: "html"` and **no body**.
+   `format: "html"` and **no body**. A draft may be committed before it is imported: a
+   `draft: true` or `visibility: "private"` html note that is not imported yet (or whose
+   `page.html` breaks the rules below) only prints a `[paper-reading] skipped …` warning and gets
+   no page; once it is published, the same problem fails the build.
 2. Import the page (re-run whenever the source page is regenerated):
 
    ```bash
@@ -58,8 +61,10 @@ What the import does (`scripts/import-reading.mjs`):
 - sanitizes the markup: only the elements in `READING_ELEMENTS`
   (`src/lib/schema/reading-html.mjs`) may appear — anything else fails the import and prints the
   element name (how to allow a new one is in that file's header comment); `on*` attributes are
-  dropped; links may only be `#anchors`, `http(s):` or `mailto:`; images must be base64-embedded
-  in the source page (an external image URL fails the import); the slug must match `SLUG_RE`;
+  dropped; HTML comments are removed; links may only be `#anchors`, `http(s):` or `mailto:`;
+  images must be base64-embedded PNG, JPEG, WebP or GIF in the source page (an external image
+  URL or an embedded SVG image fails the import); `<` and `>` inside attribute values are written
+  as `&#x3C;` / `&#x3E;`; the slug must match `SLUG_RE`;
 - fails loudly if the page structure is not the reading template's (`header.top`, `nav.toc`,
   `main.wrap`) or a formula does not render.
 
@@ -67,13 +72,24 @@ The look lives in `src/styles/reading.css` (the template's styles ported to site
 keep their drawn colours and sit on a light plate in dark mode), the page in
 `src/layouts/ReadingLayout.astro`, the optional JS (scrollspy, notes-column progress, figure
 zoom) in `src/scripts/reading.ts`. If the reading template gains new components, port their
-styles there. The build fails if an html note has not been imported, its `.mdx` has a body, or
-its `page.html` breaks the same sanitizing rules (`src/lib/content.ts` re-checks it at build time,
-so a hand edit cannot slip past the import).
+styles there. For a published note the build fails if it has not been imported, its `.mdx` has
+a body, or its `page.html` breaks the sanitizing rules (drafts and private notes only warn, see
+step 1). `src/lib/content.ts` re-checks `page.html` at build time. That check is a regex scan,
+not a parser, so it only accepts the exact shape the import writes; the rules are in the header
+comment of `src/lib/schema/reading-html.mjs`. In short: no comments or CDATA; attribute values
+double-quoted, with tags and attributes split only on HTML whitespace; no bare `<`, `>` or
+backslash in attribute values, and only the five lowercase named entities plus numeric ones;
+`img` `src` must be `img/<12 hex>.<png|jpg|webp|gif>`; `url()` may only point at an in-page
+`#id`; inline `style` may only use `var()`, `calc()` and `url(#id)`; no image-loading CSS
+functions in any attribute except human-readable text ones (`alt`, `title`, `aria-label`, …);
+`srcset`, `ping`, `attributionsrc` and other request-making attributes are not allowed. Always
+change `page.html` by re-importing, never by hand.
 
-On phones (≤ 880px) each paragraph's notes fold behind a "批注（N）" button, with a page-wide
-switch to show them all (remembered per device); without JavaScript every note is shown. Figures
-open in a native `<dialog>` zoom view.
+On phones (≤ 880px) each paragraph's notes fold behind a "批注（N）" button; a page-wide switch
+("按需展开 / 全部展开", default 按需展开) opens them all and is remembered per device. Without
+JavaScript every note is shown. Figures open in a native `<dialog>`: an opaque toolbar holds the
+hint and the close button above a separately scrolling area; arrow keys, PageUp/PageDown and
+Home/End pan the figure; on narrow screens an SVG figure opens at least as wide as its viewBox.
 
 ## Language policy
 

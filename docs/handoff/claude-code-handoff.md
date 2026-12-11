@@ -45,6 +45,32 @@ Owner decisions this session:
   (see `docs/authoring.md` → Paper readings). The generator in `~/reading/` was not changed.
   Owner: no special name/badge for these pages in the UI; CDN reachability in China to be
   tested later (the page itself no longer loads anything external).
+- **Overnight pass 2026-12-11 → 12 (owner asleep, authorized "optimize everything"; push still
+  needs the owner).** Lody roles: worker1 (reading page + pipeline) and worker2 (site pages +
+  design) on branches `night/worker1` / `night/worker2` in `~/sites/homepage-night/wt-*`, two
+  review rounds by master (engineering) and reviewer2 (design); reports and screenshots in
+  `~/sites/homepage-night/reports/` and `shots/`. Main changes:
+  - Reading page: rows render on demand (`content-visibility`; phone 4× load main thread ~13 s →
+    ~3 s, with longer frames on first scroll — needs a real-device check); figure zoom is a native
+    `<dialog>` with a toolbar; on phones each paragraph's notes fold ("按需展开 / 全部展开");
+    readable digest measure, sticky first table column on phones, equation scroll shadows, 44px
+    touch targets; `Article` JSON-LD.
+  - Import pipeline: element allowlist + URL rules at import, the same rules re-checked at build
+    (`src/lib/schema/reading-html.mjs`); drafts/private html notes only warn.
+  - Site: publication title/authors before the figure; Arbora figure static under reduced motion
+    plus a "Show static figure / Play animation" toggle; `†` in a system serif (no latin-ext font);
+    `/stats/` renders its unconfigured state at build time (map as one path per country, DOM
+    7k → 217) and polls at the Worker's cache pace; 44px touch targets; "Rating N/5" label;
+    `WebSite`/`ScholarlyArticle` JSON-LD via `jsonLd()`; shared `src/lib/paths.ts` /
+    `src/lib/format.ts`; short pages fit the viewport.
+  - Site address lives only in `astro.config.mjs` (`SITE`, `BASE`); robots.txt is generated;
+    RSS has language, self link and the English tldr; sitemap skips `/stats/` while unconfigured.
+  - Worker (`workers/site-api/`, code only, **not deployed**): path/referrer validation,
+    `HASH_SALT` required, rate limits, generic 502, failure caching, "online now" from visitor
+    hashes; the beacon sends no session id and the 404 page reports a fixed path.
+  - Workflows: least-privilege permissions, actions pinned by SHA (verified with `git ls-remote`),
+    deploy only from `master` — verifiable only after a push.
+  - Tried and dropped: preloading two fonts (slower FCP on throttled mobile).
 - **Self-hosting on this server is proposed, not approved.** Port 443 belongs to sing-box (proxy);
   8443/9443 are also taken; 80 is free; no nginx/Caddy installed. Do not touch the proxy setup.
 
