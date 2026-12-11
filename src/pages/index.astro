@@ -153,6 +153,7 @@ const icons: Record<string, string> = {
 <style>
   .home {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: clamp(3.5rem, 8vw, 5.5rem);
     padding-top: clamp(3rem, 9vw, 6.5rem);
   }
@@ -256,6 +257,8 @@ const icons: Record<string, string> = {
 
   .block {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-inline-size: 0;
     gap: 1.6rem;
   }
 
@@ -299,6 +302,8 @@ const icons: Record<string, string> = {
 
   .pub-list {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-inline-size: 0;
     gap: 3rem;
   }
 
