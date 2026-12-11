@@ -76,7 +76,8 @@ styles there. For a published note the build fails if it has not been imported, 
 a body, or its `page.html` breaks the sanitizing rules (drafts and private notes only warn, see
 step 1). `src/lib/content.ts` re-checks `page.html` at build time. That check is a regex scan,
 not a parser, so it only accepts the exact shape the import writes; the rules are in the header
-comment of `src/lib/schema/reading-html.mjs`. In short: no comments or CDATA; attribute values
+comment of `src/lib/schema/reading-html.mjs`. In short: no comments or CDATA; end tags plain
+`</name>`; no `name` attribute (it can shadow `document` methods the page script uses); attribute values
 double-quoted, with tags and attributes split only on HTML whitespace; no bare `<`, `>` or
 backslash in attribute values, and only the five lowercase named entities plus numeric ones;
 `img` `src` must be `img/<12 hex>.<png|jpg|webp|gif>`; `url()` may only point at an in-page

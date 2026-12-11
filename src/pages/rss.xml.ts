@@ -3,10 +3,11 @@ import type { APIContext } from "astro";
 import { getCollection } from "astro:content";
 
 import { absoluteEntryUrl, byDateDesc, listedEntries } from "@/lib/content";
+import { withBase } from "@/lib/paths";
 import { site } from "@/lib/site";
 
 export async function GET(context: APIContext) {
-  const home = new URL(import.meta.env.BASE_URL, context.site);
+  const home = new URL(withBase(), context.site);
   const feed = new URL("rss.xml", home);
 
   const items = listedEntries(await getCollection("paper-reading"))

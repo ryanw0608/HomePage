@@ -75,7 +75,6 @@ html {
 
 body {
   margin: 0;
-  min-height: 100vh;
   background: var(--bg);
   color: var(--fg);
   font-size: 1rem;
@@ -431,6 +430,11 @@ a {
 }
 
 @media print {
+  /* The screen shell is a flex column (SiteShell); paginate as plain blocks. */
+  body {
+    display: block;
+  }
+
   nav,
   footer,
   .no-print {

@@ -19,7 +19,9 @@
  * - tags and attributes are split on HTML whitespace only (tab, LF, FF,
  *   CR, space), as a browser does: U+00A0 and other Unicode spaces are
  *   part of a name or value, not separators;
- * - elements from READING_ELEMENTS only, no on* or loading attributes;
+ * - elements from READING_ELEMENTS only; end tags plain </name>; no on*
+ *   attributes, and none of the attributes that load, submit, run or
+ *   shadow something (FORBIDDEN_ATTRIBUTES, which includes name);
  * - links: #anchors, http(s): or mailto: on <a>, #anchors elsewhere;
  * - images: src is exactly img/<12 hex>.<png|jpg|webp|gif>;
  * - url() only to a local #id; no CSS function that loads an image
@@ -60,7 +62,9 @@ const FORBIDDEN_ATTRIBUTES = new Set([
   "srcdoc", "formaction", "action", "srcset", "ping", "poster", "background", "data",
   "codebase", "manifest", "xml:base", "xlink:arcrole", "xlink:role",
   // Attribution Reporting: Chrome sends a background request to this URL.
-  "attributionsrc"
+  "attributionsrc",
+  // <img name="querySelector"> replaces document.querySelector for the page's own scripts.
+  "name"
 ]);
 
 const LINK_SCHEMES = /^(?:https?:|mailto:)/i;
@@ -115,7 +119,7 @@ const squeeze = (value) => value.replace(/[\u0000- \u007f]+/g, "").toLowerCase()
  */
 export function attributeProblem(tag, name, value) {
   if (name.startsWith("on")) return "event-handler attribute";
-  if (FORBIDDEN_ATTRIBUTES.has(name)) return "attribute that loads, submits or runs something";
+  if (FORBIDDEN_ATTRIBUTES.has(name)) return "attribute that loads, submits, runs or shadows something";
   if (PROSE_ATTRIBUTES.has(name)) return null;
   // CSS escapes ("\\75rl(") and "\\\\host" URLs: the importer never writes a backslash.
   if (value.includes("\\")) return "backslash in an attribute value";
@@ -173,6 +177,9 @@ export function readingHtmlProblems(html) {
   // The importer drops comments; CDATA, doctype and processing instructions
   // never reach it. Their content is not markup to a browser.
   if (/<[!?]/.test(html)) problems.push("comment, CDATA, doctype or processing instruction");
+  // End tags are not scanned below, so they must be plain: an end tag with
+  // attributes can hold a quote that swallows the markup after it.
+  if (/<\/(?![a-zA-Z][a-zA-Z0-9-]*>)/.test(html)) problems.push("end tag that is not a plain </name>");
   for (let open = openRe.exec(html); open; open = openRe.exec(html)) {
     tagRe.lastIndex = open.index;
     const match = tagRe.exec(html);
