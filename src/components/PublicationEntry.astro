@@ -19,6 +19,9 @@ const { pub, headingLevel = "h3", showFigure = true } = Astro.props;
 const HeadingTag = headingLevel;
 const base = import.meta.env.BASE_URL;
 const asset = (path: string) => `${base}${path.replace(/^\/+/, "")}`;
+const hasLongAlt = Boolean(pub.figure && pub.figure.alt.length > 120);
+const figDescId = hasLongAlt ? `fig-desc-${pub.id}` : undefined;
+const imgAlt = pub.figure ? (hasLongAlt ? `Figure for ${pub.title}` : pub.figure.alt) : "";
 ---
 
 <article class="pub" id={pub.id}>
@@ -63,7 +66,8 @@ const asset = (path: string) => `${base}${path.replace(/^\/+/, "")}`;
           href={asset(pub.figure.dark)}
           data-anim-href={pub.figure.static ? asset(pub.figure.dark) : undefined}
           data-static-href={pub.figure.static ? asset(pub.figure.static.dark) : undefined}
-          title="Open full size"
+          aria-label="Open the figure full size"
+          aria-describedby={figDescId}
         >
           <picture>
             {pub.figure.static && (
@@ -71,7 +75,7 @@ const asset = (path: string) => `${base}${path.replace(/^\/+/, "")}`;
             )}
             <img
               src={asset(pub.figure.dark)}
-              alt={pub.figure.alt}
+              alt={imgAlt}
               width={pub.figure.width}
               height={pub.figure.height}
               loading="lazy"
@@ -84,7 +88,8 @@ const asset = (path: string) => `${base}${path.replace(/^\/+/, "")}`;
           href={asset(pub.figure.light)}
           data-anim-href={pub.figure.static ? asset(pub.figure.light) : undefined}
           data-static-href={pub.figure.static ? asset(pub.figure.static.light) : undefined}
-          title="Open full size"
+          aria-label="Open the figure full size"
+          aria-describedby={figDescId}
         >
           <picture>
             {pub.figure.static && (
@@ -92,7 +97,7 @@ const asset = (path: string) => `${base}${path.replace(/^\/+/, "")}`;
             )}
             <img
               src={asset(pub.figure.light)}
-              alt={pub.figure.alt}
+              alt={imgAlt}
               width={pub.figure.width}
               height={pub.figure.height}
               loading="lazy"
@@ -100,6 +105,7 @@ const asset = (path: string) => `${base}${path.replace(/^\/+/, "")}`;
             />
           </picture>
         </a>
+        {figDescId && <p id={figDescId} class="sr-only">{pub.figure.alt}</p>}
         {
           (pub.figure.caption || pub.figure.static) && (
             <figcaption class="pub-figcap">
