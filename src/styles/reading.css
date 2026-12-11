@@ -1252,49 +1252,188 @@ html:has(.rd) {
   display: none;
 }
 
-/* ---------- lightbox ---------- */
+/* ---------- figure zoom (reading.ts) ---------- */
+.rd .rd-zoomable {
+  position: relative;
+}
+
+.rd :is(.panel, .orig-body) > .rd-zoomable {
+  width: fit-content;
+  max-width: 100%;
+}
+
+.rd .orig-body > .rd-zoomable {
+  margin-inline: auto;
+}
+
+/* Shown on hover and keyboard focus; on touch screens the figure itself is
+   the tap target, so the button stays out of the drawing. */
+.rd .rd-zoom-btn {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  background: var(--raised);
+  padding: 0;
+  color: var(--fg);
+  cursor: zoom-in;
+  opacity: 0;
+  transition: opacity 140ms ease;
+}
+
+.rd .rd-zoomable:hover > .rd-zoom-btn,
+.rd .rd-zoom-btn:focus-visible {
+  opacity: 1;
+}
+
+.rd .rd-zoom-btn svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 1.6;
+}
+
+@media (pointer: coarse) {
+  .rd .rd-zoom-btn {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+/* The dialog covers the window and scrolls; the figure sits in a canvas
+   that grows to its full size, so a figure wider or taller than the window
+   can be scrolled to every edge (auto margins centre it only when it fits). */
 .rd-lb {
   position: fixed;
   inset: 0;
-  z-index: 100;
-  display: none;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
   overflow: auto;
-  background: rgb(12 14 18 / 88%);
+  overscroll-behavior: contain;
+  border: 0;
+  background: rgb(12 14 18 / 90%);
+  padding: 0;
+  color: #e6e9ef;
   cursor: zoom-out;
 }
 
-.rd-lb.on {
-  display: block;
+.rd-lb::backdrop {
+  background: transparent;
+}
+
+/* The dialog is a Tab stop when the figure overflows (arrow keys scroll it).
+   The site's outer focus ring would fall outside the window, so draw a
+   white-and-dark ring inside it, above the figure (visible on any colour). */
+.rd-lb:focus-visible {
+  outline: none;
+}
+
+.rd-lb:focus-visible::after {
+  content: "";
+  position: fixed;
+  inset: 4px;
+  z-index: 2;
+  border: 2px solid #fff;
+  border-radius: 6px;
+  box-shadow: 0 0 0 2px #0c0e12, inset 0 0 0 2px #0c0e12;
+  pointer-events: none;
 }
 
 .rd-lb-in {
   display: flex;
-  align-items: center;
-  justify-content: center;
   box-sizing: border-box;
+  width: max-content;
   min-width: 100%;
   min-height: 100%;
-  padding: 28px;
+  padding: 68px 28px 28px;
 }
 
-.rd-lb-in :is(img, svg) {
+.rd-lb-in > :is(img, svg) {
   display: block;
   flex: 0 0 auto;
   max-width: none;
+  margin: auto;
   border-radius: 6px;
   background: #fff;
   color-scheme: light;
   font-family: var(--font-sans);
 }
 
+.rd-lb-close {
+  position: fixed;
+  top: 12px;
+  right: 14px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgb(255 255 255 / 40%);
+  border-radius: 50%;
+  background: rgb(12 14 18 / 72%);
+  padding: 0;
+  color: #fff;
+  font: 400 28px/1 var(--font-sans);
+  cursor: pointer;
+}
+
+.rd-lb-close:hover {
+  border-color: rgb(255 255 255 / 75%);
+  background: rgb(46 50 58 / 92%);
+}
+
+.rd-lb-close:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
 .rd-lb-tip {
   position: fixed;
-  top: 10px;
-  right: 16px;
-  color: #dfe3ea;
-  font: 500 13px/1 var(--font-sans);
-  opacity: 0.85;
+  top: 20px;
+  left: 14px;
+  z-index: 1;
+  margin: 0;
+  border-radius: 999px;
+  background: rgb(12 14 18 / 78%);
+  padding: 6px 11px;
+  color: #e6e9ef;
+  font: 500 13px/1.3 var(--font-sans);
   pointer-events: none;
+}
+
+.rd-lb-tip .t {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  .rd-lb-tip .k {
+    display: none;
+  }
+
+  .rd-lb-tip .t {
+    display: inline;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rd-lb[open] {
+    animation: rd-lb-in 160ms ease-out;
+  }
+}
+
+@keyframes rd-lb-in {
+  from {
+    opacity: 0;
+  }
 }
 
 /* ---------- end of page ---------- */
