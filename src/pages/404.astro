@@ -3,7 +3,12 @@ import SiteShell from "@/layouts/SiteShell.astro";
 import { withBase } from "@/lib/paths";
 ---
 
-<SiteShell title="Page not found" description="The requested page could not be found." noindex>
+<SiteShell
+  title="Page not found"
+  description="The requested page could not be found."
+  noindex
+  trackPath={withBase("404/")}
+>
   <section class="container not-found" aria-labelledby="not-found-title">
     <p class="code" aria-hidden="true">404</p>
     <h1 class="display-title" id="not-found-title">This page doesn't exist</h1>

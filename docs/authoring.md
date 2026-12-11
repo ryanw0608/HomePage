@@ -53,7 +53,13 @@ What the import does (`scripts/import-reading.mjs`):
 - re-renders every formula from its TeX annotation with the site's KaTeX (no CDN, and the markup
   always matches the KaTeX CSS the site ships);
 - writes embedded base64 images to `public/paper-reading/<slug>/img/` (lazy-loaded);
-- marks the English original `lang="en"` and renames figure ids that clash between figures;
+- marks the English original `lang="en"`, adds `scope="col"` to table header cells, and renames
+  figure ids that clash between figures;
+- sanitizes the markup: only the elements in `READING_ELEMENTS`
+  (`src/lib/schema/reading-html.mjs`) may appear — anything else fails the import and prints the
+  element name (how to allow a new one is in that file's header comment); `on*` attributes are
+  dropped; links may only be `#anchors`, `http(s):` or `mailto:`; images must be base64-embedded
+  in the source page (an external image URL fails the import); the slug must match `SLUG_RE`;
 - fails loudly if the page structure is not the reading template's (`header.top`, `nav.toc`,
   `main.wrap`) or a formula does not render.
 
@@ -61,7 +67,13 @@ The look lives in `src/styles/reading.css` (the template's styles ported to site
 keep their drawn colours and sit on a light plate in dark mode), the page in
 `src/layouts/ReadingLayout.astro`, the optional JS (scrollspy, notes-column progress, figure
 zoom) in `src/scripts/reading.ts`. If the reading template gains new components, port their
-styles there. The build fails if an html note has not been imported or its `.mdx` has a body.
+styles there. The build fails if an html note has not been imported, its `.mdx` has a body, or
+its `page.html` breaks the same sanitizing rules (`src/lib/content.ts` re-checks it at build time,
+so a hand edit cannot slip past the import).
+
+On phones (≤ 880px) each paragraph's notes fold behind a "批注（N）" button, with a page-wide
+switch to show them all (remembered per device); without JavaScript every note is shown. Figures
+open in a native `<dialog>` zoom view.
 
 ## Language policy
 
