@@ -6,6 +6,7 @@
  * - sticky section nav: scrollspy, centring, arrows/masks, wheel and drag
  * - right (notes) column: overflow state, fade hint, per-row progress
  * - figure zoom: a button per figure opens a native modal <dialog>
+ * - narrow screens: each paragraph's notes folded behind a button
  */
 export function initReading(): void {
   const root = document.querySelector<HTMLElement>(".rd");
@@ -263,6 +264,73 @@ export function initReading(): void {
     el.addEventListener("click", () => openLb(el, button));
   }
 
+  /* ---------- narrow screens: notes folded per paragraph ---------- */
+  // On a phone the notes column falls under each paragraph (three cards,
+  // often taller than the paragraph itself). With JS, each paragraph's
+  // notes fold behind a "批注（N）" button; the header switch opens them all
+  // and is remembered. Folded notes use hidden="until-found", so find in
+  // page still reaches them (and opens them). Desktop is unchanged.
+  const NOTES_KEY = "yw-reading-notes";
+  type Fold = { body: HTMLElement; button: HTMLButtonElement };
+  const folds: Fold[] = [];
+  const pref = root.querySelector<HTMLElement>(".rd-notes-pref");
+  const prefButtons = Array.from(pref?.querySelectorAll<HTMLButtonElement>("button[data-notes]") ?? []);
+  let openAll = false;
+  try {
+    openAll = localStorage.getItem(NOTES_KEY) === "all";
+  } catch {
+    /* storage blocked: default to folded */
+  }
+
+  function setFold(fold: Fold, open: boolean): void {
+    fold.button.setAttribute("aria-expanded", String(open));
+    if (open) fold.body.removeAttribute("hidden");
+    else fold.body.setAttribute("hidden", "until-found");
+  }
+
+  function applyNotes(): void {
+    const folding = narrow.matches;
+    root!.classList.toggle("rd-notes-folding", folding);
+    for (const fold of folds) setFold(fold, !folding || openAll);
+    for (const button of prefButtons) {
+      button.setAttribute("aria-pressed", String((button.dataset.notes === "all") === openAll));
+    }
+  }
+
+  let foldId = 0;
+  for (const r of notes.values()) {
+    const body = r.querySelector<HTMLElement>(":scope > .R-body");
+    const count = body?.querySelectorAll(".card").length ?? 0;
+    if (!body || count === 0) continue;
+    body.id ||= `rd-notes-${(foldId += 1)}`;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "R-toggle";
+    button.setAttribute("aria-controls", body.id);
+    button.innerHTML = `<span>批注（${count}）</span><svg aria-hidden="true" viewBox="0 0 12 12" width="12" height="12"><path d="M3 4.5 6 7.5 9 4.5"/></svg>`;
+    r.prepend(button);
+    const fold = { body, button };
+    folds.push(fold);
+    button.addEventListener("click", () => setFold(fold, button.getAttribute("aria-expanded") !== "true"));
+    body.addEventListener("beforematch", () => setFold(fold, true));
+  }
+
+  if (pref && folds.length === 0) pref.hidden = true;
+  else if (pref) {
+    for (const button of prefButtons) {
+      button.addEventListener("click", () => {
+        openAll = button.dataset.notes === "all";
+        try {
+          localStorage.setItem(NOTES_KEY, openAll ? "all" : "fold");
+        } catch {
+          /* storage blocked: applies to this visit only */
+        }
+        applyNotes();
+      });
+    }
+  }
+  applyNotes();
+
   // Opening a details block changes only its own row.
   for (const details of root.querySelectorAll("details")) {
     const row = details.closest<HTMLElement>(".row");
@@ -298,7 +366,10 @@ export function initReading(): void {
   window.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("resize", relayout);
   new ResizeObserver(setNavH).observe(nav);
-  narrow.addEventListener("change", relayout);
+  narrow.addEventListener("change", () => {
+    applyNotes();
+    relayout();
+  });
   relayout();
   document.fonts?.ready.then(() => {
     relayout();
