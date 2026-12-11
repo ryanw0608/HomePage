@@ -1,4 +1,6 @@
 ---
+import "katex/dist/katex.min.css";
+
 import ArticleMeta from "@/components/ArticleMeta.astro";
 import ArticleTOC from "@/components/ArticleTOC.astro";
 import SiteShell from "@/layouts/SiteShell.astro";
@@ -27,6 +29,8 @@ interface Props {
   backLabel?: string;
   // visibility: "unlisted" pages are built but kept out of search engines.
   unlisted?: boolean;
+  published?: Date;
+  modified?: Date;
 }
 
 const {
@@ -39,13 +43,23 @@ const {
   readingMinutes,
   backHref = import.meta.env.BASE_URL,
   backLabel = "Back",
-  unlisted = false
+  unlisted = false,
+  published,
+  modified
 } = Astro.props;
 
 const tocHeadings = headings.filter((heading) => heading.depth === 2 || heading.depth === 3);
 ---
 
-<SiteShell title={title} description={description} lang={lang} noindex={unlisted}>
+<SiteShell
+  title={title}
+  description={description}
+  lang={lang}
+  noindex={unlisted}
+  ogType="article"
+  published={published}
+  modified={modified}
+>
   <article class="article-shell">
     <header class="article-header rise">
       <a class="back-link no-print" href={backHref}><span aria-hidden="true">←</span> {backLabel}</a>
