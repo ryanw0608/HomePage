@@ -9,30 +9,38 @@ Read this file first, then read:
 
 ## Current Mandate
 
-On 2026-07-06 the user explicitly chose a **Terminal Luxe** visual direction (overriding the earlier
-anti-terminal guidance in older docs): dark-first, all-monospace (JetBrains Mono), boot sequence on the
-homepage, prompt-path breadcrumb, status-bar footer, `⌘K` command palette with Pagefind search, and a
-speculative-decoding token-stream hero. Quality bar is Warp/Ghostty/Linear-grade modern terminal — sharp
-and matte, no CRT/scanline/glow kitsch, no typewriter-everything, `$` prompts only where a real
-command→output metaphor holds (homepage sections, `ls` indexes, code frames, 404).
+On 2026-12-11 the owner retired the earlier **Terminal Luxe** direction ("浮夸但不高级") and asked for
+a refined academic homepage with a genuinely comfortable reading experience; tasteful, purposeful
+animation may stay. Implemented as:
+
+- Themes follow the system by default; the header toggle pins light/dark (`yw-theme`). Tokens use
+  `light-dark()` in `src/styles/global.css`; warm paper / warm ink, one teal accent (matches the
+  Arbora figure), warm secondary for venues.
+- Type: Source Serif 4 for names/titles/section heads, Inter for reading and UI, JetBrains Mono
+  only for code and small data (dates). Chinese falls back to PingFang / Noto Sans SC.
+- Articles: one ~42rem column, 17px / 1.75 (zh 1.85), metadata card under the title, sticky
+  "On this page" TOC from 1200px, code frames with copy buttons; KaTeX keeps its own faces.
+- Motion: a short staggered fade-up on entry, hover micro-interactions, and the Arbora decoding
+  animation. Nothing loops except that figure; everything is static under reduced motion.
+- Gone: boot sequence, token-stream hero, `$` prompts, path breadcrumb, status-bar footer, ⌘K.
 
 Preserve:
 
-- The stable content model, routes, MDX authoring workflow, CI, and GitHub Pages deployment.
-- Long-form article readability (mono 1rem/1.75, 68ch measure; KaTeX keeps its own faces).
+- The content model, routes, MDX authoring workflow, CI, and GitHub Pages deployment.
 - Research focus data in `src/data/profile.ts` (efficient LLM inference, agentic systems, AI for
   condensed matter physics) — user-provided, keep truthful.
 
 ## Non-Negotiables
 
 - Do not add fake Publications, Projects, CV, or research-output sections.
-- Do not degrade the terminal aesthetic into CRT cosplay (scanlines, glow, ASCII banners, green-on-black
-  body text, per-character typing everywhere).
+- No decorative gimmicks (terminal cosplay, glow, looping background effects, typing effects).
 - Do not use a generic UI kit.
-- Do not break `/HomePage/` base-path deployment.
-- Do not rely on client-side JavaScript for core content (boot/hero/palette are enhancements only).
+- Do not break `/HomePage/` base-path deployment (until the owner approves self-hosting).
+- Do not rely on client-side JavaScript for core content (theme toggle, TOC scrollspy, code copy,
+  and the stats map are enhancements only).
 - Do not hide weak content behind decorative graphics.
-- Keep WCAG AA contrast and `prefers-reduced-motion` compliance (static final states, not sped-up motion).
+- Keep WCAG AA contrast in both themes and `prefers-reduced-motion` compliance (static final
+  states, not sped-up motion).
 
 ## Current Production State
 

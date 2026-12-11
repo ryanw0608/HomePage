@@ -13,18 +13,16 @@ const { items } = Astro.props;
 const isDataValue = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value) || /^\d+$/.test(value);
 ---
 
-{/* The article's own frontmatter, rendered as the YAML block it really is. */}
 <aside class="article-meta" aria-label="Article metadata">
-  <p class="fence" aria-hidden="true">---</p>
   <dl>
     {
       items.map((item) => (
         <div class="meta-row">
-          <dt>{item.label.toLowerCase()}:</dt>
+          <dt>{item.label}</dt>
           <dd class:list={{ "is-data": isDataValue(item.value) }}>
             {
               item.href ? (
-                <a href={item.href} rel="noopener noreferrer" target="_blank">{item.value} &nearr;</a>
+                <a href={item.href} rel="noopener noreferrer" target="_blank">{item.value} <span aria-hidden="true">↗</span></a>
               ) : (
                 item.value
               )
@@ -34,49 +32,46 @@ const isDataValue = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value) || /^\d
       ))
     }
   </dl>
-  <p class="fence" aria-hidden="true">---</p>
 </aside>
 
 <style>
   .article-meta {
-    border: 1px solid var(--line);
-    border-radius: 6px;
-    background: color-mix(in oklab, var(--surface) 70%, var(--bg));
-    padding: 0.8rem 1rem;
-    font-size: 0.78rem;
-    line-height: 1.6;
-  }
-
-  .fence {
-    margin: 0;
-    color: var(--faint);
-    user-select: none;
+    border-block: 1px solid var(--line);
+    padding-block: 0.9rem;
+    font-size: 0.9rem;
+    line-height: 1.55;
   }
 
   dl {
     display: grid;
-    gap: 0.3rem;
-    margin: 0.35rem 0;
+    gap: 0.45rem;
+    margin: 0;
   }
 
   .meta-row {
     display: grid;
-    grid-template-columns: 5.4rem minmax(0, 1fr);
-    column-gap: 0.6rem;
+    grid-template-columns: 6rem minmax(0, 1fr);
+    column-gap: 1rem;
   }
 
   dt {
-    color: var(--tk-cyan);
+    color: var(--faint);
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding-top: 0.1rem;
   }
 
   dd {
     margin: 0;
-    color: var(--tk-green);
+    color: var(--fg);
     overflow-wrap: break-word;
   }
 
   dd.is-data {
-    color: var(--tk-orange);
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
   }
 
   a {
@@ -86,6 +81,6 @@ const isDataValue = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value) || /^\d
 
   a:hover {
     text-decoration: underline;
-    text-underline-offset: 0.22em;
+    text-underline-offset: 0.2em;
   }
 </style>

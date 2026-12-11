@@ -15,13 +15,10 @@ const viewW = worldDots.cols;
 const viewH = worldDots.rows;
 ---
 
-<SiteShell title="Stats" description="Live visitor map and traffic stats for this site.">
+<SiteShell title="Visitors" description="Live visitor map and traffic stats for this site.">
   <section class="container stats-page" data-stats-page data-api={site.siteApi}>
-    <header class="stats-header">
-      <p class="prompt-line" aria-hidden="true">
-        <span class="prompt">$</span> <span class="cmd">./stats --live</span>
-      </p>
-      <h1>Visitors</h1>
+    <header class="stats-header rise">
+      <h1 class="display-title">Visitors</h1>
       <p class="stats-meta">
         <span class="live-dot" data-live-dot aria-hidden="true"></span>
         <span data-active-count>–</span> online now
@@ -50,29 +47,29 @@ const viewH = worldDots.rows;
         }
       </svg>
       <figcaption class="map-legend" data-map-legend>
-        <span class="legend-item"><span class="swatch sw-base" aria-hidden="true"></span>land</span>
-        <span class="legend-item"><span class="swatch sw-lit" aria-hidden="true"></span>visitors</span>
-        <span class="legend-note" data-map-note>waiting for data…</span>
+        <span class="legend-item"><span class="swatch sw-base" aria-hidden="true"></span>Land</span>
+        <span class="legend-item"><span class="swatch sw-lit" aria-hidden="true"></span>Visitors</span>
+        <span class="legend-note" data-map-note>Waiting for data…</span>
       </figcaption>
     </figure>
 
     <div class="stats-grid">
       <section aria-labelledby="countries-label">
-        <p class="term-label" id="countries-label">top countries</p>
+        <p class="term-label" id="countries-label">Top countries</p>
         <ol class="stat-list" data-list-countries></ol>
       </section>
       <section aria-labelledby="pages-label">
-        <p class="term-label" id="pages-label">top pages</p>
+        <p class="term-label" id="pages-label">Top pages</p>
         <ol class="stat-list" data-list-pages></ol>
       </section>
       <section aria-labelledby="referrers-label">
-        <p class="term-label" id="referrers-label">referrers</p>
+        <p class="term-label" id="referrers-label">Referrers</p>
         <ol class="stat-list" data-list-referrers></ol>
       </section>
     </div>
 
     <p class="stats-foot" data-stats-foot>
-      first-party analytics on the edge — no cookies, no fingerprinting · auto-refreshes every 60s
+      First-party analytics: no cookies, no fingerprinting. Refreshes every 60 seconds.
     </p>
   </section>
 </SiteShell>
@@ -86,7 +83,7 @@ const viewH = worldDots.rows;
   if (!page) {
     // no-op
   } else if (!api) {
-    if (note) note.textContent = "stats api not configured yet — see docs/admin-setup.md";
+    if (note) note.textContent = "Visitor statistics are not switched on yet.";
   } else {
     const regionNames = new Intl.DisplayNames(["en"], { type: "region" });
     const countryName = (cc: string) => {
@@ -127,7 +124,7 @@ const viewH = worldDots.rows;
       if (rows.length === 0) {
         const li = document.createElement("li");
         li.className = "row-empty";
-        li.textContent = "nothing yet";
+        li.textContent = "Nothing yet";
         el.append(li);
       }
     }
@@ -176,7 +173,7 @@ const viewH = worldDots.rows;
           (x) => x || "(direct)"
         );
       } catch {
-        if (note) note.textContent = "stats temporarily unavailable";
+        if (note) note.textContent = "Statistics are temporarily unavailable.";
       }
     }
 
@@ -203,7 +200,7 @@ const viewH = worldDots.rows;
   .stats-page {
     display: grid;
     gap: 1.6rem;
-    padding-block: clamp(2rem, 5vw, 3.25rem) 1rem;
+    padding-top: clamp(3rem, 8vw, 5rem);
   }
 
   .stats-header {
@@ -211,24 +208,10 @@ const viewH = worldDots.rows;
     gap: 0;
   }
 
-  h1 {
-    margin: 0.9rem 0 0;
-    font-size: 1.7rem;
-    font-weight: 700;
-    letter-spacing: -0.015em;
-    line-height: 1.2;
-  }
-
-  h1::before {
-    content: "# " / "";
-    color: var(--accent);
-    font-weight: 600;
-  }
-
   .stats-meta {
-    margin: 0.9rem 0 0;
+    margin: 1rem 0 0;
     color: var(--muted);
-    font-size: 0.85rem;
+    font-size: 0.95rem;
   }
 
   .stats-meta .sep {

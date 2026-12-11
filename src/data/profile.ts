@@ -7,7 +7,7 @@ export const profile = {
   location: "Sydney, Australia",
   email: "ywan0556@uni.sydney.edu.au",
   summary:
-    "I am a master's student in computer science at the University of Sydney, working on efficient LLM inference, agentic systems, and AI for condensed matter physics.",
+    "My research is on efficient LLM inference, mainly speculative decoding and serving systems, together with agentic systems and AI for condensed matter physics.",
   education: [
     {
       degree: "M.S. in Computer Science",

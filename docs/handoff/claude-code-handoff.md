@@ -30,10 +30,15 @@ Owner decisions this session:
 - The GLM agent had failed daily since ~Aug 2026 (Zhipu 429 "余额不足", Coding Plan lapsed).
   51 open `agent/*` PRs + the `agent-error-log` branch remain on GitHub; do not close or delete
   them without the owner. The `ZHIPU_API_KEY` Actions secret is now unused.
-- **Visual direction is being redone.** Owner: Terminal Luxe is "浮夸但不高级". Wanted: refined
-  look with a genuinely comfortable reading experience; tasteful animation may stay. Not yet
-  implemented — the chrome (boot sequence, token-stream hero, `$` prompts, breadcrumb,
-  status bar, all-mono type) is still the old one.
+- **Visual redesign done** (owner: Terminal Luxe was "浮夸但不高级"): refined academic look, see
+  `CLAUDE.md` → Current Mandate. Verified by build + headless screenshots (desktop 1280/1400,
+  mobile 390, light + dark, reduced motion) of home, publications, reading index, article, stats.
+  Screenshot recipe: serve `dist/` under `/HomePage/` (e.g. symlink into a temp dir +
+  `python3 -m http.server`), then the Playwright `chrome-headless-shell` in `~/.cache/ms-playwright`
+  with `--no-sandbox --force-prefers-reduced-motion --blink-settings=preferredColorScheme=0|1
+  --screenshot` (the browser-use MCP's Chromium crashes on this server).
+- **Self-hosting on this server is proposed, not approved.** Port 443 belongs to sing-box (proxy);
+  8443/9443 are also taken; 80 is free; no nginx/Caddy installed. Do not touch the proxy setup.
 
 
 ---

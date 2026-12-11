@@ -1,9 +1,8 @@
 ---
 import "../styles/global.css";
-import { getCollection } from "astro:content";
 
 import ThemeToggle from "@/components/ThemeToggle.astro";
-import { listedEntries } from "@/lib/content";
+import { profile } from "@/data/profile";
 import { site } from "@/lib/site";
 
 interface Props {
@@ -14,29 +13,19 @@ interface Props {
 }
 
 const { title = site.title, description = site.description, lang = "en", noindex = false } = Astro.props;
-const pageTitle = title === site.title ? title : `${title} | ${site.title}`;
+const pageTitle = title === site.title ? title : `${title} · ${site.title}`;
 const base = import.meta.env.BASE_URL;
 const href = (pathname = "") => `${base}${pathname.replace(/^\/+/, "")}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 
-// Prompt-path breadcrumb: ~ is home; detail pages read as the .md file they are.
-const relPath = Astro.url.pathname.replace(base, "").replace(/\/+$/, "");
-const segments = relPath ? relPath.split("/") : [];
-const crumbs = segments.map((segment, index) => ({
-  label: index === segments.length - 1 && index > 0 ? `${segment}.md` : segment,
-  href: `${base}${segments.slice(0, index + 1).join("/")}/`,
-  isCurrent: index === segments.length - 1
-}));
-
 const currentPath = Astro.url.pathname;
 const isActive = (pathname: string) => currentPath.startsWith(href(pathname));
 const navItems = [
-  { label: "publications", pathname: "publications/" },
-  { label: "paper-reading", pathname: "paper-reading/" },
-  { label: "about", pathname: "about/" }
+  { label: "Publications", pathname: "publications/" },
+  { label: "Reading", pathname: "paper-reading/" },
+  { label: "About", pathname: "about/" }
 ];
-
-const paperCount = listedEntries(await getCollection("paper-reading")).length;
+const year = new Date().getFullYear();
 ---
 
 <!doctype html>
@@ -50,6 +39,8 @@ const paperCount = listedEntries(await getCollection("paper-reading")).length;
     <link rel="canonical" href={canonical} />
     {noindex && <meta name="robots" content="noindex" />}
     <link rel="icon" type="image/svg+xml" href={href("favicon.svg")} />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fbfaf7" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f1012" />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
@@ -105,42 +96,42 @@ const paperCount = listedEntries(await getCollection("paper-reading")).length;
       )
     }
     <script is:inline>
+      // Theme: an explicit choice (stored by the toggle) wins; otherwise
+      // follow the system and keep following it while the page is open.
       (() => {
         const root = document.documentElement;
-        let storedTheme;
-
+        const media = window.matchMedia("(prefers-color-scheme: dark)");
+        let stored = null;
         try {
-          // Versioned key: older builds stored "theme" with a light-first
-          // default; ignore that value so dark-first applies cleanly.
-          storedTheme = window.localStorage?.getItem("yw-theme");
+          stored = window.localStorage?.getItem("yw-theme");
         } catch {
-          storedTheme = undefined;
+          stored = null;
         }
-
-        // Dark-first: dark is the designed default; light is an explicit choice.
-        root.dataset.theme = storedTheme === "light" || storedTheme === "dark" ? storedTheme : "dark";
+        if (stored === "light" || stored === "dark") {
+          root.dataset.theme = stored;
+          return;
+        }
+        const apply = () => {
+          root.dataset.theme = media.matches ? "dark" : "light";
+        };
+        apply();
+        media.addEventListener("change", () => {
+          let pinned = null;
+          try {
+            pinned = window.localStorage?.getItem("yw-theme");
+          } catch {
+            pinned = null;
+          }
+          if (!pinned) apply();
+        });
       })();
     </script>
   </head>
   <body>
     <a class="skip-link no-print" href="#main">Skip to content</a>
-    <header class="term-bar no-print">
-      <nav class="container bar-inner" aria-label="Primary navigation">
-        <p class="crumb" aria-label="Current path">
-          <a class="host" href={href()} aria-label={`${site.name} home`}>{site.handle}</a><span
-            class="sep">:</span><a class="tilde" href={href()} aria-hidden="true" tabindex="-1">~</a>{
-            crumbs.map((crumb) => (
-              <>
-                <span class="sep">/</span>
-                {crumb.isCurrent ? (
-                  <span class="crumb-current" aria-current="page">{crumb.label}</span>
-                ) : (
-                  <a href={crumb.href}>{crumb.label}</a>
-                )}
-              </>
-            ))
-          }
-        </p>
+    <header class="site-header no-print">
+      <nav class="container header-inner" aria-label="Primary navigation">
+        <a class="brand" href={href()}>{profile.displayName}</a>
         <div class="nav-links">
           {
             navItems.map((item) => (
@@ -149,26 +140,29 @@ const paperCount = listedEntries(await getCollection("paper-reading")).length;
               </a>
             ))
           }
+          <ThemeToggle />
         </div>
       </nav>
     </header>
     <main id="main">
       <slot />
     </main>
-    <footer class="status-bar no-print">
-      <div class="container status-inner">
-        <p class="status-left">
-          <span class="status-ok" aria-hidden="true">●</span>
-          {`© ${new Date().getFullYear()} ${site.name}`}
-          <span class="status-counts">
-            {` · ${paperCount} ${paperCount === 1 ? "reading" : "readings"}`}
-          </span>
-        </p>
-        <div class="status-right">
-          <a href={href("rss.xml")}>rss</a>
-          <a href="https://github.com/ryanw0608" rel="noopener noreferrer">github</a>
-          <a href={href("stats/")}>stats</a>
-          <ThemeToggle />
+    <footer class="site-footer no-print">
+      <div class="container footer-inner">
+        <p class="footer-copy">© {year} {profile.name}</p>
+        <div class="footer-links">
+          <a href={`mailto:${profile.email}`}>Email</a>
+          {
+            profile.links
+              .filter((link) => link.href.startsWith("http"))
+              .map((link) => (
+                <a href={link.href} rel="noopener noreferrer">
+                  {link.label}
+                </a>
+              ))
+          }
+          <a href={href("rss.xml")}>RSS</a>
+          <a href={href("stats/")}>Visitors</a>
         </div>
       </div>
     </footer>
@@ -183,100 +177,65 @@ const paperCount = listedEntries(await getCollection("paper-reading")).length;
     z-index: 80;
     transform: translateY(-300%);
     border: 1px solid var(--edge);
-    background: var(--surface);
+    border-radius: 6px;
+    background: var(--raised);
     padding: 0.5rem 0.75rem;
     color: var(--fg);
     text-decoration: none;
-    font-size: 0.85rem;
+    font-size: 0.875rem;
   }
 
   .skip-link:focus {
     transform: translateY(0);
   }
 
-  .term-bar {
+  .site-header {
     position: sticky;
     top: 0;
     z-index: 40;
-    border-bottom: 1px solid var(--line);
-    background: color-mix(in oklab, var(--bg) 90%, transparent);
-    backdrop-filter: blur(10px);
+    border-bottom: 1px solid color-mix(in oklab, var(--line) 80%, transparent);
+    background: color-mix(in oklab, var(--bg) 82%, transparent);
+    backdrop-filter: saturate(1.4) blur(12px);
+    -webkit-backdrop-filter: saturate(1.4) blur(12px);
   }
 
-  .bar-inner {
+  .header-inner {
     display: flex;
-    min-height: 3.25rem;
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
+    min-height: 3.6rem;
   }
 
-  .crumb {
-    margin: 0;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    font-size: 0.82rem;
-  }
-
-  .crumb a {
-    color: var(--muted);
-    text-decoration: none;
-    transition: color 140ms ease;
-  }
-
-  .crumb a:hover {
-    color: var(--accent);
-  }
-
-  .host {
-    color: var(--accent) !important;
-    font-weight: 600;
-  }
-
-  .host:hover {
-    text-decoration: underline;
-    text-underline-offset: 0.22em;
-  }
-
-  .sep {
-    color: var(--faint);
-  }
-
-  .tilde {
-    color: var(--fg) !important;
-  }
-
-  .crumb-current {
+  .brand {
     color: var(--fg);
-    font-weight: 500;
+    font-family: var(--font-serif);
+    font-size: 1.08rem;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+    text-decoration: none;
+    white-space: nowrap;
   }
 
   .nav-links {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    justify-content: flex-end;
-    column-gap: 1.25rem;
-    row-gap: 0.25rem;
+    gap: 0.25rem;
   }
 
   .nav-links a {
     position: relative;
+    border-radius: 6px;
+    padding: 0.35rem 0.6rem;
     color: var(--muted);
-    font-size: 0.82rem;
-    padding-block: 0.35rem;
+    font-size: 0.9rem;
+    font-weight: 500;
     text-decoration: none;
-    transition: color 140ms ease;
-  }
-
-  .nav-links a::before {
-    content: "./" / "";
-    color: var(--faint);
+    transition: color 160ms ease, background-color 160ms ease;
   }
 
   .nav-links a:hover {
+    background: var(--surface);
     color: var(--fg);
   }
 
@@ -287,100 +246,74 @@ const paperCount = listedEntries(await getCollection("paper-reading")).length;
   .nav-links a[aria-current="page"]::after {
     content: "";
     position: absolute;
-    left: 0;
-    right: 0;
-    bottom: -1px;
-    border-bottom: 2px solid var(--accent);
+    right: 0.6rem;
+    bottom: 0.1rem;
+    left: 0.6rem;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--accent);
   }
 
   main {
-    min-height: calc(100vh - 10rem);
-    padding-bottom: 4.5rem;
+    min-height: calc(100vh - 12rem);
   }
 
-  .status-bar {
-    position: fixed;
-    inset-inline: 0;
-    bottom: 0;
-    z-index: 40;
+  .site-footer {
+    margin-top: clamp(4rem, 10vw, 7rem);
     border-top: 1px solid var(--line);
-    background: color-mix(in oklab, var(--bg) 92%, transparent);
-    backdrop-filter: blur(10px);
   }
 
-  .status-inner {
+  .footer-inner {
     display: flex;
-    min-height: 2.1rem;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 1rem;
+    gap: 0.75rem 1.5rem;
+    padding-block: 1.6rem 2.2rem;
   }
 
-  .status-left {
+  .footer-copy {
     margin: 0;
     color: var(--faint);
-    font-size: 0.72rem;
-    letter-spacing: 0.02em;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    font-size: 0.85rem;
   }
 
-  .status-ok {
-    color: var(--accent);
-    margin-right: 0.2rem;
-  }
-
-  .status-right {
+  .footer-links {
     display: flex;
-    align-items: center;
-    gap: 0.9rem;
-    flex-shrink: 0;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.2rem;
   }
 
-  .status-right a {
-    color: var(--faint);
-    font-size: 0.72rem;
-    letter-spacing: 0.04em;
+  .footer-links a {
+    color: var(--muted);
+    font-size: 0.85rem;
     text-decoration: none;
-    transition: color 140ms ease;
+    transition: color 160ms ease;
   }
 
-  .status-right a:hover {
+  .footer-links a:hover {
     color: var(--accent);
   }
 
-  .k-chip {
-    border: 1px solid var(--edge);
-    border-radius: 4px;
-    background: transparent;
-    color: var(--faint);
-    font-family: inherit;
-    font-size: 0.66rem;
-    letter-spacing: 0.05em;
-    padding: 0.18rem 0.45rem;
-    cursor: pointer;
-    transition: color 140ms ease, border-color 140ms ease;
-  }
+  /* Narrow screens: brand on its own line, links below; not sticky. */
+  @media (max-width: 600px) {
+    .site-header {
+      position: static;
+    }
 
-  .k-chip:hover {
-    border-color: var(--accent);
-    color: var(--accent);
-  }
-
-  @media (max-width: 640px) {
-    .bar-inner {
+    .header-inner {
       flex-wrap: wrap;
-      padding-block: 0.55rem;
+      row-gap: 0.2rem;
+      padding-block: 0.75rem 0.45rem;
     }
 
     .nav-links {
-      justify-content: flex-start;
-      column-gap: 1rem;
+      width: 100%;
+      margin-left: -0.55rem;
     }
 
-    .status-counts {
-      display: none;
+    .nav-links :global(.theme-toggle) {
+      margin-left: auto;
     }
   }
 </style>

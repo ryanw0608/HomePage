@@ -43,15 +43,11 @@ Do not add a generic UI kit. The visual system must be custom enough to signal s
 
 ## Frontend Quality Bar
 
-The active visual direction (user-chosen on 2026-07-06) is **Terminal Luxe**: a dark-first, all-monospace
-"researcher's terminal" at Warp/Ghostty/Linear quality. JetBrains Mono, spring-green/amber accents on
-near-black, ANSI-inspired token colors for chrome, homepage boot sequence, prompt-path breadcrumb,
-status-bar footer, `⌘K` palette with Pagefind, speculative-decoding canvas hero.
-
-What keeps it premium instead of gimmicky: no scanlines/CRT/glow, no ASCII banners, no per-character
-typing outside the boot overlay, `$` prompts only where a command→output metaphor is truthful, warm-white
-body text (green reserved for accents), a deliberate mono weight/size ladder, and untouched long-form
-readability (68ch measure, KaTeX in its own faces, code frames with copy buttons).
+The active visual direction (owner decision 2026-12-11, replacing Terminal Luxe) is a **refined
+academic homepage**: system-following light/dark themes, Source Serif 4 display type, Inter for
+reading, JetBrains Mono only for code and small data, one teal accent, generous whitespace, and
+short purposeful motion (entry fade-up, hover feedback, the Arbora figure animation). See the
+Current Mandate section of `CLAUDE.md` for the full list.
 
 Core content must render without JavaScript; all motion respects `prefers-reduced-motion` with static
 final states; both themes pass WCAG AA.

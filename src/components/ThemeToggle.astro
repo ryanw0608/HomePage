@@ -1,24 +1,26 @@
-<button
-  class="theme-toggle no-print"
-  type="button"
-  data-theme-toggle
-  aria-label="Switch to light theme"
-  aria-pressed="true"
->
-  <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
-    <circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"></circle>
-    <path d="M8 1.75 A 6.25 6.25 0 0 1 8 14.25 Z" fill="currentColor"></path>
+<button class="theme-toggle no-print" type="button" data-theme-toggle aria-label="Switch theme">
+  <svg class="icon-sun" viewBox="0 0 20 20" width="17" height="17" aria-hidden="true">
+    <circle cx="10" cy="10" r="3.6" fill="none" stroke="currentColor" stroke-width="1.6"></circle>
+    <g stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+      <path d="M10 1.8v2M10 16.2v2M1.8 10h2M16.2 10h2M4.2 4.2l1.4 1.4M14.4 14.4l1.4 1.4M4.2 15.8l1.4-1.4M14.4 5.6l1.4-1.4"
+      ></path>
+    </g>
   </svg>
-  <span class="keycap-label">theme</span>
+  <svg class="icon-moon" viewBox="0 0 20 20" width="17" height="17" aria-hidden="true">
+    <path
+      d="M16.4 12.6A6.9 6.9 0 0 1 7.4 3.6a6.9 6.9 0 1 0 9 9Z"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.6"
+      stroke-linejoin="round"></path>
+  </svg>
 </button>
 
 <script>
-  const buttons = document.querySelectorAll("[data-theme-toggle]");
-  const syncThemeToggleState = () => {
-    const isDark = document.documentElement.dataset.theme !== "light";
-
+  const buttons = document.querySelectorAll<HTMLButtonElement>("[data-theme-toggle]");
+  const sync = () => {
+    const isDark = document.documentElement.dataset.theme === "dark";
     buttons.forEach((button) => {
-      button.setAttribute("aria-pressed", String(isDark));
       button.setAttribute("aria-label", isDark ? "Switch to light theme" : "Switch to dark theme");
     });
   };
@@ -26,45 +28,64 @@
   buttons.forEach((button) => {
     button.addEventListener("click", () => {
       const root = document.documentElement;
-      const nextTheme = root.dataset.theme === "light" ? "dark" : "light";
-
-      root.dataset.theme = nextTheme;
-      syncThemeToggleState();
-
+      const next = root.dataset.theme === "dark" ? "light" : "dark";
+      root.dataset.theme = next;
+      sync();
       try {
-        window.localStorage?.setItem("yw-theme", nextTheme);
+        window.localStorage?.setItem("yw-theme", next);
       } catch {
         // Storage can be unavailable in private or restricted browsing contexts.
       }
     });
   });
 
-  syncThemeToggleState();
+  // Keep the label right if the system theme changes while unpinned.
+  new MutationObserver(sync).observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["data-theme"]
+  });
+  sync();
 </script>
 
 <style>
   .theme-toggle {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.32rem;
-    border: 1px solid var(--edge);
-    border-radius: 4px;
+    display: inline-grid;
+    place-items: center;
+    width: 2.1rem;
+    height: 2.1rem;
+    margin-left: 0.35rem;
+    border: 1px solid transparent;
+    border-radius: 8px;
     background: transparent;
-    color: var(--faint);
-    font-family: inherit;
-    font-size: 0.68rem;
-    letter-spacing: 0.04em;
-    padding: 0.18rem 0.45rem;
+    color: var(--muted);
     cursor: pointer;
-    transition: color 140ms ease, border-color 140ms ease;
+    transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease;
   }
 
   .theme-toggle:hover {
-    border-color: var(--accent);
-    color: var(--accent);
+    border-color: var(--line);
+    background: var(--surface);
+    color: var(--fg);
   }
 
-  .keycap-label {
-    line-height: 1;
+  .theme-toggle svg {
+    grid-area: 1 / 1;
+    transition: transform 360ms var(--ease-out), opacity 200ms ease;
+  }
+
+  /* Show the moon in light mode (go dark), the sun in dark mode (go light). */
+  .icon-sun {
+    opacity: 0;
+    transform: rotate(-60deg) scale(0.7);
+  }
+
+  :global(:root[data-theme="dark"]) .icon-sun {
+    opacity: 1;
+    transform: none;
+  }
+
+  :global(:root[data-theme="dark"]) .icon-moon {
+    opacity: 0;
+    transform: rotate(40deg) scale(0.7);
   }
 </style>
