@@ -1,10 +1,11 @@
 ---
 /*
  * One publication: title, authors (owner bold, † core contributors), venue,
- * one-line summary, links, optional theme-aware animated figure, and a
- * no-JS BibTeX disclosure. The figure ships a light and a dark SVG; CSS shows
- * the one matching the site theme (the SVGs stop on their final frame under
- * prefers-reduced-motion by themselves).
+ * optional theme-aware animated figure with reduced-motion static fallback
+ * and pause/play toggle, one-line summary, links, and a no-JS BibTeX
+ * disclosure. The figure ships light and dark SVGs (animated + static final
+ * frame); CSS picks the active theme and <picture> picks the static frame
+ * under prefers-reduced-motion at the page level.
  */
 import type { Publication } from "@/data/publications";
 
@@ -46,31 +47,72 @@ const asset = (path: string) => `${base}${path.replace(/^\/+/, "")}`;
     showFigure && pub.figure && (
       <figure
         class="pub-figure"
+        data-anim-figure={pub.figure.static ? "" : undefined}
         style={pub.figure.background
           ? `--fig-bg-light: ${pub.figure.background.light}; --fig-bg-dark: ${pub.figure.background.dark};`
           : undefined}
       >
-        <a class="pub-fig-link pub-fig-dark" href={asset(pub.figure.dark)} title="Open full size">
-        <img
-          src={asset(pub.figure.dark)}
-          alt={pub.figure.alt}
-          width={pub.figure.width}
-          height={pub.figure.height}
-          loading="lazy"
-          decoding="async"
-        />
+        <a
+          class="pub-fig-link pub-fig-dark"
+          href={asset(pub.figure.dark)}
+          data-anim-href={pub.figure.static ? asset(pub.figure.dark) : undefined}
+          data-static-href={pub.figure.static ? asset(pub.figure.static.dark) : undefined}
+          title="Open full size"
+        >
+          <picture>
+            {pub.figure.static && (
+              <source media="(prefers-reduced-motion: reduce)" srcset={asset(pub.figure.static.dark)} />
+            )}
+            <img
+              src={asset(pub.figure.dark)}
+              alt={pub.figure.alt}
+              width={pub.figure.width}
+              height={pub.figure.height}
+              loading="lazy"
+              decoding="async"
+            />
+          </picture>
         </a>
-        <a class="pub-fig-link pub-fig-light" href={asset(pub.figure.light)} title="Open full size">
-        <img
-          src={asset(pub.figure.light)}
-          alt={pub.figure.alt}
-          width={pub.figure.width}
-          height={pub.figure.height}
-          loading="lazy"
-          decoding="async"
-        />
+        <a
+          class="pub-fig-link pub-fig-light"
+          href={asset(pub.figure.light)}
+          data-anim-href={pub.figure.static ? asset(pub.figure.light) : undefined}
+          data-static-href={pub.figure.static ? asset(pub.figure.static.light) : undefined}
+          title="Open full size"
+        >
+          <picture>
+            {pub.figure.static && (
+              <source media="(prefers-reduced-motion: reduce)" srcset={asset(pub.figure.static.light)} />
+            )}
+            <img
+              src={asset(pub.figure.light)}
+              alt={pub.figure.alt}
+              width={pub.figure.width}
+              height={pub.figure.height}
+              loading="lazy"
+              decoding="async"
+            />
+          </picture>
         </a>
-        {pub.figure.caption && <figcaption>{pub.figure.caption}</figcaption>}
+        {
+          (pub.figure.caption || pub.figure.static) && (
+            <figcaption class="pub-figcap">
+              {pub.figure.caption && <span class="pub-figcap-text">{pub.figure.caption}</span>}
+              {pub.figure.static && (
+                <button class="pub-anim-toggle no-print" type="button" data-anim-toggle hidden>
+                  <svg class="icon-pause" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
+                    <rect x="3.5" y="2.5" width="3" height="11" rx="0.8" fill="currentColor" />
+                    <rect x="9.5" y="2.5" width="3" height="11" rx="0.8" fill="currentColor" />
+                  </svg>
+                  <svg class="icon-play" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
+                    <path d="M4 2.8v10.4L13 8 4 2.8Z" fill="currentColor" />
+                  </svg>
+                  <span data-anim-label>Pause animation</span>
+                </button>
+              )}
+            </figcaption>
+          )
+        }
       </figure>
     )
   }
@@ -98,6 +140,50 @@ const asset = (path: string) => `${base}${path.replace(/^\/+/, "")}`;
   </div>
 </article>
 
+<script>
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  document.querySelectorAll<HTMLElement>("[data-anim-figure]").forEach((figure) => {
+    const button = figure.querySelector<HTMLButtonElement>("[data-anim-toggle]");
+    const label = figure.querySelector<HTMLElement>("[data-anim-label]");
+    const sources = Array.from(figure.querySelectorAll<HTMLSourceElement>("picture > source"));
+    const links = Array.from(figure.querySelectorAll<HTMLAnchorElement>("a[data-anim-href][data-static-href]"));
+    if (!button || !label || sources.length === 0) return;
+
+    let userPinned: boolean | null = null;
+
+    const applyState = (paused: boolean, explicit: boolean) => {
+      figure.dataset.animState = paused ? "paused" : "playing";
+      label.textContent = paused ? "Play animation" : "Pause animation";
+      button.setAttribute("aria-label", paused ? "Play figure animation" : "Pause figure animation");
+      if (explicit) {
+        sources.forEach((source) => {
+          source.media = paused ? "all" : "not all";
+        });
+      }
+      links.forEach((link) => {
+        const target = paused ? link.dataset.staticHref : link.dataset.animHref;
+        if (target) link.href = target;
+      });
+    };
+
+    applyState(reducedMotion.matches, false);
+    button.hidden = false;
+
+    button.addEventListener("click", () => {
+      const nextPaused = figure.dataset.animState !== "paused";
+      userPinned = nextPaused;
+      applyState(nextPaused, true);
+    });
+
+    reducedMotion.addEventListener("change", (event) => {
+      if (userPinned === null) {
+        applyState(event.matches, false);
+      }
+    });
+  });
+</script>
+
 <style>
   .pub {
     display: grid;
@@ -122,6 +208,10 @@ const asset = (path: string) => `${base}${path.replace(/^\/+/, "")}`;
     box-shadow:
       0 1px 2px color-mix(in oklab, var(--fg) 5%, transparent),
       0 12px 32px -18px color-mix(in oklab, var(--fg) 22%, transparent);
+  }
+
+  .pub-figure picture {
+    display: block;
   }
 
   .pub-figure img {
@@ -159,11 +249,65 @@ const asset = (path: string) => `${base}${path.replace(/^\/+/, "")}`;
     }
   }
 
-  .pub-figure figcaption {
+  .pub-figcap {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem 0.9rem;
     margin-top: 0.7rem;
     color: var(--faint);
     font-size: 0.8rem;
     text-align: center;
+  }
+
+  .pub-anim-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: transparent;
+    padding: 0.2rem 0.7rem;
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 0.76rem;
+    font-weight: 500;
+    line-height: 1.3;
+    cursor: pointer;
+    transition:
+      border-color 160ms ease,
+      color 160ms ease,
+      background-color 160ms ease;
+  }
+
+  .pub-anim-toggle[hidden] {
+    display: none;
+  }
+
+  .pub-anim-toggle:hover {
+    border-color: color-mix(in oklab, var(--accent) 60%, var(--line));
+    background: var(--surface);
+    color: var(--accent);
+  }
+
+  .pub-anim-toggle .icon-play {
+    display: none;
+  }
+
+  .pub-figure[data-anim-state="paused"] .pub-anim-toggle .icon-pause {
+    display: none;
+  }
+
+  .pub-figure[data-anim-state="paused"] .pub-anim-toggle .icon-play {
+    display: block;
+  }
+
+  @media (pointer: coarse) {
+    .pub-anim-toggle {
+      min-block-size: 36px;
+      padding-inline: 0.8rem;
+    }
   }
 
   .pub-body {

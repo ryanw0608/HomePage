@@ -30,6 +30,8 @@ export interface Publication {
   figure?: {
     light: string;
     dark: string;
+    /** Static final-frame SVGs for prefers-reduced-motion and the pause toggle. */
+    static?: { light: string; dark: string };
     alt: string;
     caption?: string;
     width: number;
@@ -68,6 +70,10 @@ export const publications: Publication[] = [
     figure: {
       light: "media/publications/arbora/arbora-light.svg",
       dark: "media/publications/arbora/arbora-dark.svg",
+      static: {
+        light: "media/publications/arbora/arbora-light-static.svg",
+        dark: "media/publications/arbora/arbora-dark-static.svg"
+      },
       alt: "One decoding step on a toy example, as an animation in five stages. One draft pass: the frozen block diffusion drafter proposes several candidate tokens at every position of the block. DFlash2: it keeps only the best next token at each position, so the target verifies one path and rejects a token although the correct token is a candidate. Path scorer: it scores each candidate given the token before it, and the highest-scoring paths form a tree. Arbora experts: each Arbora expert gives its own draft in the same batched pass and adds candidates. Verify Arbora's tree: the target verifies the whole tree in one forward pass. Tokens per step in this example: DFlash2 2, Arbora without experts 4, Arbora 5.",
       caption: "One decoding step on a toy example; tokens, scores and counts are illustrative.",
       width: 1000,
