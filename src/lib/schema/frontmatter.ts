@@ -61,10 +61,10 @@ export const paperReadingFields = sharedFields.extend({
   codeUrl: z.url().optional(),
   projectUrl: z.url().optional(),
   takeaways: z.array(z.string()).default([]),
-  // "html": the note IS a standalone page (e.g. a 双栏精读 annotated reading)
-  // copied to public/paper-reading/<slug>/index.html with
-  // `npm run html-note -- <slug> <file.html>`; the .mdx keeps only the
-  // frontmatter (index, RSS, sitemap) and its body must stay empty.
+  // "html": an imported paper reading (original text, translation and notes
+  // side by side). `npm run import-reading -- <slug> <file.html>` writes the
+  // content to src/readings/<slug>/ and ReadingLayout renders it; the .mdx
+  // keeps only the frontmatter and its body must stay empty.
   format: z.enum(["mdx", "html"]).default("mdx"),
   rating: z.number().int().min(1).max(5).optional(),
   recommendation: recommendationSchema.optional(),

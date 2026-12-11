@@ -90,9 +90,11 @@ The latest deployment succeeded after enabling GitHub Pages Source = GitHub Acti
 - Paper verdict fields (`rating`/`recommendation`/`reproducible`) live in frontmatter and render
   automatically — never hand-write a `<Verdict>` in a paper note.
 - Scaffold new notes with `npm run new:paper`.
-- `format: "html"` notes (双栏精读 pages) are a standalone HTML file in
-  `public/paper-reading/<slug>/index.html` plus a body-less `.mdx` for metadata; copy/refresh with
-  `npm run html-note -- <slug> <file.html>` (see `docs/authoring.md`). Never hand-edit the copy.
+- `format: "html"` notes are paper readings imported from the owner's generated HTML
+  (`npm run import-reading -- <slug> <file.html>` → `src/readings/<slug>/`, images in
+  `public/paper-reading/<slug>/img/`) and rendered by `ReadingLayout` with site chrome and
+  `src/styles/reading.css`; the `.mdx` keeps only frontmatter. Never hand-edit the imported files;
+  re-import instead. The owner does not want these pages given a special name in the UI.
 
 ## Model Policy
 

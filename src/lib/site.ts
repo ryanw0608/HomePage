@@ -7,7 +7,7 @@ export const site = {
   // Empty string disables the traffic beacon and leaves /stats/ in its
   // unconfigured state. Setup steps: docs/admin-setup.md Part B.
   siteApi: "",
-  title: "Yongzhe Wang",
+  title: "Yongzhe (Ryan) Wang",
   description: "Academic homepage of Yongzhe (Ryan) Wang: publications, research, and paper reading notes.",
   url: "https://ryanw0608.github.io/HomePage/"
 };

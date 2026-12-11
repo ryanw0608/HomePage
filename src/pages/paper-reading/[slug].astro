@@ -4,14 +4,14 @@ import { getCollection, render } from "astro:content";
 import { mdxComponents } from "@/components/mdx";
 import Verdict from "@/components/mdx/Verdict.astro";
 import ArticleLayout from "@/layouts/ArticleLayout.astro";
+import ReadingLayout from "@/layouts/ReadingLayout.astro";
 import { checkHtmlNote, entrySlug, isHtmlNote, publicEntries, readingTime } from "@/lib/content";
 import { htmlLang } from "@/lib/site";
 
 export async function getStaticPaths() {
   const all = await getCollection("paper-reading");
   all.forEach(checkHtmlNote);
-  // format: "html" notes are served from public/ as their own page.
-  const papers = publicEntries(all).filter((paper) => !isHtmlNote(paper));
+  const papers = publicEntries(all);
 
   return papers.map((paper) => ({
     params: { slug: entrySlug(paper) },
@@ -20,6 +20,8 @@ export async function getStaticPaths() {
 }
 
 const { paper } = Astro.props;
+// format: "html" notes are imported paper readings (ReadingLayout).
+const isReading = isHtmlNote(paper);
 const { Content, headings } = await render(paper);
 const lang = htmlLang(paper.data.language, paper.data.primaryLanguage);
 const kicker = ["Paper reading", paper.data.venue, String(paper.data.year)].filter(Boolean).join(" · ");
@@ -30,34 +32,40 @@ const minutes = readingTime(paper.body ?? "");
 const hasVerdict = Boolean(paper.data.rating || paper.data.recommendation || paper.data.reproducible);
 ---
 
-<ArticleLayout
-  title={paper.data.title}
-  description={paper.data.description}
-  lang={lang}
-  headings={headings}
-  kicker={kicker}
-  readingMinutes={minutes}
-  meta={[
-    { label: "Paper", value: paper.data.paperTitle },
-    { label: "Authors", value: paper.data.authors.join(", ") },
-    { label: "Reviewed", value: paper.data.date.toISOString().slice(0, 10) },
-    { label: "Status", value: paper.data.status },
-    ...(paper.data.arxivId ? [{ label: "arXiv", value: paper.data.arxivId, href: `https://arxiv.org/abs/${paper.data.arxivId}` }] : []),
-    ...(paper.data.paperUrl ? [{ label: "Source", value: "Open paper", href: paper.data.paperUrl }] : []),
-    ...(paper.data.codeUrl ? [{ label: "Code", value: "Repository", href: paper.data.codeUrl }] : [])
-  ]}
-  backHref={`${import.meta.env.BASE_URL}paper-reading/`}
-  backLabel="Paper reading"
-  unlisted={paper.data.visibility === "unlisted"}
->
-  {
-    hasVerdict && (
-      <Verdict
-        rating={paper.data.rating}
-        recommendation={paper.data.recommendation}
-        reproducible={paper.data.reproducible}
-      />
-    )
-  }
-  <Content components={mdxComponents} />
-</ArticleLayout>
+{
+  isReading ? (
+    <ReadingLayout paper={paper} />
+  ) : (
+    <ArticleLayout
+      title={paper.data.title}
+      description={paper.data.description}
+      lang={lang}
+      headings={headings}
+      kicker={kicker}
+      readingMinutes={minutes}
+      meta={[
+        { label: "Paper", value: paper.data.paperTitle },
+        { label: "Authors", value: paper.data.authors.join(", ") },
+        { label: "Reviewed", value: paper.data.date.toISOString().slice(0, 10) },
+        { label: "Status", value: paper.data.status },
+        ...(paper.data.arxivId ? [{ label: "arXiv", value: paper.data.arxivId, href: `https://arxiv.org/abs/${paper.data.arxivId}` }] : []),
+        ...(paper.data.paperUrl ? [{ label: "Source", value: "Open paper", href: paper.data.paperUrl }] : []),
+        ...(paper.data.codeUrl ? [{ label: "Code", value: "Repository", href: paper.data.codeUrl }] : [])
+      ]}
+      backHref={`${import.meta.env.BASE_URL}paper-reading/`}
+      backLabel="Paper reading"
+      unlisted={paper.data.visibility === "unlisted"}
+    >
+      {
+        hasVerdict && (
+          <Verdict
+            rating={paper.data.rating}
+            recommendation={paper.data.recommendation}
+            reproducible={paper.data.reproducible}
+          />
+        )
+      }
+      <Content components={mdxComponents} />
+    </ArticleLayout>
+  )
+}

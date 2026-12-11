@@ -1,0 +1,100 @@
+{
+  "source": "Attention Is All You Need.html",
+  "title": "Attention Is All You Need",
+  "kicker": "arXiv:1706.03762v7 [cs.CL] · 2023-08-02（v1：2017-06-12） · 31st Conference on Neural Information Processing Systems (NIPS 2017), Long Beach",
+  "byline": "Ashish Vaswani, Noam Shazeer, Niki Parmar, Jakob Uszkoreit, Llion Jones, Aidan N. Gomez, Łukasz Kaiser, Illia Polosukhin · Google Brain / Google Research / University of Toronto",
+  "toc": [
+    {
+      "href": "#digest",
+      "n": "",
+      "label": "速览"
+    },
+    {
+      "href": "#sec-front",
+      "n": "",
+      "label": "前置"
+    },
+    {
+      "href": "#sec-abs",
+      "n": "",
+      "label": "摘要"
+    },
+    {
+      "href": "#sec-1",
+      "n": "1",
+      "label": "引言"
+    },
+    {
+      "href": "#sec-2",
+      "n": "2",
+      "label": "背景"
+    },
+    {
+      "href": "#sec-3",
+      "n": "3",
+      "label": "模型结构"
+    },
+    {
+      "href": "#sec-4",
+      "n": "4",
+      "label": "为何自注意力"
+    },
+    {
+      "href": "#sec-5",
+      "n": "5",
+      "label": "训练"
+    },
+    {
+      "href": "#sec-6",
+      "n": "6",
+      "label": "结果"
+    },
+    {
+      "href": "#sec-7",
+      "n": "7",
+      "label": "结论"
+    },
+    {
+      "href": "#sec-refs",
+      "n": "",
+      "label": "参考文献"
+    },
+    {
+      "href": "#sec-app",
+      "n": "",
+      "label": "附录 可视化"
+    },
+    {
+      "href": "#overview",
+      "n": "",
+      "label": "总览"
+    }
+  ],
+  "legend": [
+    {
+      "className": "hl-claim",
+      "label": "主张",
+      "description": "核心主张 / 结论"
+    },
+    {
+      "className": "hl-term",
+      "label": "概念",
+      "description": "关键概念 / 术语"
+    },
+    {
+      "className": "hl-evid",
+      "label": "证据",
+      "description": "证据 / 数据 / 例子"
+    },
+    {
+      "className": "hl-limit",
+      "label": "限定",
+      "description": "限定条件 / 局限 / 易错点"
+    },
+    {
+      "className": "hl-meth",
+      "label": "方法",
+      "description": "方法 / 机制"
+    }
+  ]
+}

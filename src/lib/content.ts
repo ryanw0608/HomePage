@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 
 import type { CollectionEntry } from "astro:content";
 
@@ -42,29 +42,45 @@ export function entryPath(collection: "paper-reading", entry: { id: string }): s
 type HtmlNoteEntry = {
   id: string;
   body?: string;
-  data: { format?: "mdx" | "html"; draft?: boolean; visibility?: "public" | "unlisted" | "private" };
+  data: { format?: "mdx" | "html" };
 };
 
 export function isHtmlNote(entry: HtmlNoteEntry): boolean {
   return entry.data.format === "html";
 }
 
-// Guard for `format: "html"` notes, whose page is a static file in public/
-// (always shipped as-is). Fails the build when the page is missing, when
-// the .mdx still has a body that would silently never render, or when the
-// note is draft/private while its public page would still be published.
+// A `format: "html"` note is an imported paper reading: its content lives in
+// src/readings/<id>/ (written by `npm run import-reading`) and is rendered by
+// ReadingLayout. Fails the build when the import is missing or when the .mdx
+// still has a body, which would silently never render.
+export interface ReadingMeta {
+  source: string;
+  title: string;
+  kicker: string;
+  byline: string;
+  toc: { href: string; n: string; label: string }[];
+  legend: { className: string; label: string; description: string }[];
+}
+
+const readingDir = (id: string) => `src/readings/${id}`;
+
 export function checkHtmlNote(entry: HtmlNoteEntry): void {
   if (!isHtmlNote(entry)) return;
-  const file = `public/paper-reading/${entry.id}/index.html`;
-  if (!existsSync(file)) {
-    throw new Error(`${entry.id}: format "html" but ${file} is missing (npm run html-note -- ${entry.id} <file.html>)`);
+  const dir = readingDir(entry.id);
+  if (!existsSync(`${dir}/page.html`) || !existsSync(`${dir}/meta.json`)) {
+    throw new Error(`${entry.id}: format "html" but ${dir}/ is missing (npm run import-reading -- ${entry.id} <file.html>)`);
   }
   if ((entry.body ?? "").trim() !== "") {
-    throw new Error(`${entry.id}: format "html" notes keep only frontmatter; move the body into the HTML page`);
+    throw new Error(`${entry.id}: format "html" notes keep only frontmatter; the content comes from the imported page`);
   }
-  if (entry.data.draft || entry.data.visibility === "private") {
-    throw new Error(`${entry.id}: draft/private, but ${file} would still be published; remove it or publish the note`);
-  }
+}
+
+export function loadReading(id: string): { html: string; meta: ReadingMeta } {
+  const dir = readingDir(id);
+  return {
+    html: readFileSync(`${dir}/page.html`, "utf8"),
+    meta: JSON.parse(readFileSync(`${dir}/meta.json`, "utf8")) as ReadingMeta
+  };
 }
 
 export function absoluteEntryUrl(collection: "paper-reading", entry: { id: string }): string {

@@ -120,7 +120,7 @@ const icons: Record<string, string> = {
                 minutes={isHtmlNote(entry) ? undefined : readingTime(entry.body ?? "")}
                 lang={entry.data.language}
                 headingLevel="h3"
-                badge={isHtmlNote(entry) ? "双栏精读" : undefined}
+                tldr={entry.data.tldr}
               />
             ))}
           </div>

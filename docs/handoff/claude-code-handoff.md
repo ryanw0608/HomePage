@@ -37,12 +37,15 @@ Owner decisions this session:
   `python3 -m http.server`), then the Playwright `chrome-headless-shell` in `~/.cache/ms-playwright`
   with `--no-sandbox --force-prefers-reduced-motion --blink-settings=preferredColorScheme=0|1
   --screenshot` (the browser-use MCP's Chromium crashes on this server).
-- **Attention Is All You Need is now an HTML note**: the owner's 双栏精读 page
-  (`~/reading/attention/`, reading excerpts + translation + notes; owner decided it may be
-  published) *is* the entry at `/paper-reading/attention-is-all-you-need/`; the old short MDX note
-  was dropped. Mechanism: `format: "html"` + empty body, `npm run html-note` (injects a back bar),
-  see `docs/authoring.md` → HTML notes. Owner finds the integration with the site weak; a
-  Lody "master" review was requested for suggestions.
+- **Paper readings are imported HTML rendered by the site.** The owner's reading page for
+  Attention Is All You Need (`~/reading/attention/`, reading excerpts + translation + notes; owner
+  decided it may be published) *is* the entry at `/paper-reading/attention-is-all-you-need/`; the
+  old short MDX note was dropped. After a Lody "master" review of the first version (pasted the
+  page as-is), the owner chose the "site renders it" approach so every future reading fits the
+  site with one command: `npm run import-reading` + `ReadingLayout` + `src/styles/reading.css`
+  (see `docs/authoring.md` → Paper readings). The generator in `~/reading/` was not changed.
+  Owner: no special name/badge for these pages in the UI; CDN reachability in China to be
+  tested later (the page itself no longer loads anything external).
 - **Self-hosting on this server is proposed, not approved.** Port 443 belongs to sing-box (proxy);
   8443/9443 are also taken; 80 is free; no nginx/Caddy installed. Do not touch the proxy setup.
 
