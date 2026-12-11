@@ -5,8 +5,9 @@ export const profile = {
   secondaryName: "Wang Yongzhe",
   role: "Master's student in computer science, University of Sydney",
   location: "Sydney, Australia",
+  email: "ywan0556@uni.sydney.edu.au",
   summary:
-    "I am a master's student in computer science at the University of Sydney, building a public record of course notes, paper reading, and research across efficient LLM inference, agentic systems, and AI for condensed matter physics.",
+    "I am a master's student in computer science at the University of Sydney, working on efficient LLM inference, agentic systems, and AI for condensed matter physics.",
   education: [
     {
       degree: "M.S. in Computer Science",
@@ -28,6 +29,8 @@ export const profile = {
     { name: "Shuaiwen Leon Song", href: "https://shuaiwen-leon-song.github.io/" }
   ],
   links: [
+    { label: "Email", href: "mailto:ywan0556@uni.sydney.edu.au" },
+    { label: "Google Scholar", href: "https://scholar.google.com/citations?user=Tu8xOHsAAAAJ" },
     { label: "GitHub", href: "https://github.com/ryanw0608" }
   ],
   currentFocus: [

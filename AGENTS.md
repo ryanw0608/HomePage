@@ -8,10 +8,10 @@ Canonical handoff for the next agent: `docs/handoff/claude-code-handoff.md`.
 
 ## Project Structure & Module Organization
 
-- `src/pages/` contains Astro routes: home, about, 404, RSS, course notes, and paper reading.
-- `src/content/course-notes/*.mdx` and `src/content/paper-reading/*.mdx` contain long-form authored content.
+- `src/pages/` contains Astro routes: home, publications, about, 404, RSS, stats, digest, and paper reading.
+- `src/content/paper-reading/*.mdx` contains long-form authored content; `src/data/publications.ts` holds publications and news.
 - `src/content.config.ts` defines Astro content collection schemas.
-- `src/data/` stores profile, taxonomy, and learning-map data.
+- `src/data/` stores profile, publications/news, and taxonomy data.
 - `src/layouts/` owns page shells and article layout.
 - `src/components/` owns reusable Astro components and MDX components.
 - `src/styles/global.css` owns global tokens, typography, and responsive styling.
@@ -21,8 +21,8 @@ Canonical handoff for the next agent: `docs/handoff/claude-code-handoff.md`.
 ## Authoring Content
 
 All note-writing workflow (scaffolds, frontmatter reference, MDX component catalog, Notion export
-checklist, language policy) lives in `docs/authoring.md`. Scaffold with `npm run new:paper` or
-`npm run new:note`; taxonomy keys must be registered in `src/data/taxonomy.ts` before use.
+checklist, language policy) lives in `docs/authoring.md`. Scaffold with `npm run new:paper`;
+taxonomy keys must be registered in `src/data/taxonomy.ts` before use.
 
 ## Build, Test, and Development Commands
 

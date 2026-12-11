@@ -1,5 +1,5 @@
 /*
- * site-api — one Worker, three jobs (first-party analytics + AI proxy):
+ * site-api — first-party analytics for the homepage, two endpoints:
  *
  *   POST /collect          traffic beacon sent by the site itself. Stores
  *                          [type, path, referrer, country, visitor, session]
@@ -14,10 +14,6 @@
  *                          the site. (Not caches.default — the Cache API is a
  *                          no-op on *.workers.dev hosts.)
  *
- *   POST /ai/chat          GLM (Zhipu) chat proxy for the Studio editor.
- *                          Requires a GitHub token with push access to the
- *                          repo (the same collaborator gate as content writes).
- *
  * Bindings (wrangler.toml):
  *   TRAFFIC          Analytics Engine dataset `homepage_traffic`
  *
@@ -25,13 +21,9 @@
  *   CF_ACCOUNT_ID   (text)    Cloudflare account id (for the Analytics SQL API)
  *   CF_API_TOKEN    (secret)  API token with permission "Account Analytics: Read"
  *   HASH_SALT       (secret)  any random string; salts the daily visitor hash
- *   ZHIPU_API_KEY   (secret)  GLM coding-plan key
- *   GLM_MODEL       (text, optional, default glm-5.2)
- *   GLM_BASE_URL    (text, optional, default https://open.bigmodel.cn/api/coding/paas/v4)
  *   ALLOWED_ORIGIN  (text, default https://ryanw0608.github.io)
  */
 
-const GH_REPO = "ryanw0608/HomePage";
 const DATASET = "homepage_traffic";
 
 const STATS_TTL = { active: 10, default: 60 };
@@ -209,56 +201,6 @@ async function handleStats(env, metric) {
   return json(env, body, 200, ttl);
 }
 
-/* --------------------------------------------------------------------- ai */
-
-async function verifyCollaborator(request) {
-  const auth = request.headers.get("authorization") || "";
-  if (!auth.startsWith("Bearer ")) return false;
-  const res = await fetch(`https://api.github.com/repos/${GH_REPO}`, {
-    headers: {
-      authorization: auth,
-      accept: "application/vnd.github+json",
-      "user-agent": "site-api-worker"
-    }
-  });
-  if (!res.ok) return false;
-  const repo = await res.json();
-  return repo?.permissions?.push === true;
-}
-
-async function handleAi(env, request) {
-  if (!env.ZHIPU_API_KEY) return json(env, { error: "ai not configured" }, 503);
-  if (!(await verifyCollaborator(request))) {
-    return json(env, { error: "forbidden: repo write access required" }, 403);
-  }
-
-  const payload = await request.json();
-  const base = (env.GLM_BASE_URL || "https://open.bigmodel.cn/api/coding/paas/v4").replace(/\/$/, "");
-  const upstream = await fetch(`${base}/chat/completions`, {
-    method: "POST",
-    headers: {
-      "content-type": "application/json",
-      authorization: `Bearer ${env.ZHIPU_API_KEY}`
-    },
-    body: JSON.stringify({
-      model: env.GLM_MODEL || "glm-5.2",
-      temperature: payload.temperature ?? 0.4,
-      stream: payload.stream ?? true,
-      // Single-user plan: always run with thinking enabled (1M-context model).
-      thinking: payload.thinking ?? { type: "enabled" },
-      messages: payload.messages ?? []
-    })
-  });
-
-  // Pass the (possibly streaming SSE) body straight through.
-  return new Response(upstream.body, {
-    status: upstream.status,
-    headers: corsHeaders(env, {
-      "content-type": upstream.headers.get("content-type") || "application/json"
-    })
-  });
-}
-
 /* ------------------------------------------------------------------ entry */
 
 export default {
@@ -277,13 +219,10 @@ export default {
       if (statsMatch && request.method === "GET") {
         return await handleStats(env, statsMatch[1]);
       }
-      if (url.pathname === "/ai/chat" && request.method === "POST") {
-        return await handleAi(env, request);
-      }
       return json(env, {
         ok: true,
         service: "site-api",
-        endpoints: ["/collect", "/stats/:metric", "/ai/chat"]
+        endpoints: ["/collect", "/stats/:metric"]
       });
     } catch (err) {
       return json(env, { error: String(err?.message || err).slice(0, 300) }, 502);

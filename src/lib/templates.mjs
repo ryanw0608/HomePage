@@ -1,7 +1,5 @@
 /*
- * Note scaffolding templates — the single source used by both the CLI
- * (scripts/new-entry.mjs) and the Studio editor's "new note" action.
- * Plain .mjs so Node can import it directly and Vite can bundle it.
+ * Note scaffolding template used by scripts/new-entry.mjs (npm run new:paper).
  */
 
 export const SLUG_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -69,53 +67,5 @@ draft: true
 ## References
 
 - <!-- 引用 -->
-`;
-}
-
-export function courseTemplate(title, today) {
-  return `---
-title: "${title}"
-description: "<one line for SEO and share cards>"
-summary: "<2-3 sentence blurb shown on the index page>"
-tldr: "<one-sentence takeaway>"
-course: "ml-foundations"
-date: "${today}"
-# revisit: "YYYY-MM-DD"
-language: "en"
-status: "active"
-order: 1
-tags: ["optimization"]
-areas: ["machine-learning"]
-math: true
-draft: true
----
-
-<Tldr>
-  <!-- one-sentence takeaway -->
-</Tldr>
-
-## Overview
-
-## Key Concepts
-
-{/* <Callout type="definition" title="def · term">...</Callout> */}
-
-## Detailed Notes
-
-{/* <Derivation title="derivation · ..." steps={[{ text: "...", math: "..." }]} /> */}
-
-## Mistakes And Confusions
-
-{/* <Callout type="exam" title="exam-trap · ...">...</Callout> */}
-
-## Active Recall
-
-{/* <Recall items={[{ q: "...", a: "..." }]} /> */}
-
-## Summary
-
-<KeyTakeaways items={["<takeaway 1>"]} />
-
-## References
 `;
 }

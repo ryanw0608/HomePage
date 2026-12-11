@@ -3,7 +3,6 @@ import { readFileSync, readdirSync } from "node:fs";
 import { defineConfig } from "astro/config";
 import { unified } from "@astrojs/markdown-remark";
 import mdx from "@astrojs/mdx";
-import react from "@astrojs/react";
 import sitemap from "@astrojs/sitemap";
 import tailwindcss from "@tailwindcss/vite";
 import remarkMath from "remark-math";
@@ -14,7 +13,7 @@ import rehypeKatex from "rehype-katex";
 // to every crawler, so their URLs have to be filtered out of it here.
 function unlistedPathnames() {
   const paths = new Set();
-  for (const collection of ["course-notes", "paper-reading"]) {
+  for (const collection of ["paper-reading"]) {
     const dir = `src/content/${collection}`;
     let files = [];
     try {
@@ -56,12 +55,11 @@ export default defineConfig({
   },
   integrations: [
     mdx(),
-    react(),
     sitemap({
       filter: (page) => {
         const { pathname } = new URL(page);
-        // Studio is a private tool page; unlisted notes are link-only.
-        return !pathname.startsWith("/HomePage/studio/") && !unlisted.has(pathname);
+        // Unlisted notes are link-only.
+        return !unlisted.has(pathname);
       }
     })
   ],

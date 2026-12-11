@@ -1,16 +1,15 @@
 # Authoring Handbook
 
-How to write and publish course notes and paper-reading notes on this site.
+How to write and publish paper-reading notes and publications on this site.
 
-Three authoring surfaces, one source of truth (git-versioned MDX):
+The site has no web editor (Studio was removed 2026-12-11). One source of truth, git-versioned MDX:
 
-1. **Studio** — `https://ryanw0608.github.io/HomePage/studio/` (Notion-grade block editor,
-   GitHub login, works on the phone; under construction — replaces the retired Sveltia `/admin`).
-   Every save is a git commit: full history on GitHub, mirrored locally by the daily backup task.
-2. **Editor + git** — VS Code/Obsidian with the `npm run new:*` scaffolds. Best for: the long,
-   math-heavy deep dives.
-3. **Notion** — capture inbox only, never authoritative. Promote captures via the scaffold
+1. **Editor + git** — VS Code/Obsidian with the `npm run new:paper` scaffold.
+2. **Notion** — capture inbox only, never authoritative. Promote captures via the scaffold
    (checklist below).
+
+Publications and homepage news are plain data in `src/data/publications.ts` (real, public papers
+only; keep `venue: "arXiv preprint"` until a paper is accepted).
 
 Per-note visibility (frontmatter): `draft: true` = work-in-progress, never built;
 `visibility: "unlisted"` = built but reachable by URL only (no indexes/RSS/search/robots);
@@ -20,8 +19,6 @@ Per-note visibility (frontmatter): `draft: true` = work-in-progress, never built
 
 ```bash
 npm run new:paper lynx-kv-transfer "Lynx: Progressive Speculative Quantization"
-# or
-npm run new:note ml-foundations-backprop "Backpropagation"
 
 # edit src/content/<collection>/<slug>.mdx, then:
 npm run check     # schema + types
@@ -38,12 +35,11 @@ ASCII kebab-case and permanent once published.
   format follows the FutureMLS reading-note tradition.
 - **Every zh note must fill the English `tldr` field** — it feeds the index, RSS, and share cards so
   international readers always get the one-line takeaway.
-- **Course notes: English** (`language: "en"`) unless the course itself was taught in Chinese.
 - `language: "mixed"` requires `primaryLanguage: "zh" | "en"`.
 
 ## Frontmatter reference
 
-Shared fields (both collections):
+Shared fields:
 
 | Field | Required | Notes |
 |---|---|---|
@@ -59,9 +55,6 @@ Shared fields (both collections):
 | `related` | no | Slugs of other notes in the same collection (build-verified) |
 | `featured`, `draft`, `math` | no | Booleans |
 
-Course notes add: `course` (taxonomy key), `status` (`active|complete|evergreen`), `term`, `order`
-(position within the course — drives prev/next navigation), `areas`.
-
 Paper reading adds: `paperTitle`, `authors[]`, `year`, `venue`, `status`
 (`queued|reading|skimmed|reviewed|revisit`; `queued` must stay `draft`), `area`, `doi`, `arxivId`,
 `paperUrl`, `codeUrl`, `projectUrl`, `takeaways[]`, and the verdict trio:
@@ -73,7 +66,7 @@ Paper reading adds: `paperTitle`, `authors[]`, `year`, `venue`, `status`
 The verdict strip renders automatically at the top of the article from these fields — never write a
 `<Verdict>` manually in a paper note.
 
-## Adding a tag / area / course
+## Adding a tag / area
 
 Edit `src/data/taxonomy.ts` first. Unknown keys **fail the build on purpose** — this keeps the tag
 space curated. Keys are kebab-case; labels are display text.
@@ -138,27 +131,12 @@ Components need **no imports** — write them directly in any `.mdx` file.
 11. `## Appendix` + `<FormulaCard>` — optional
 12. `## References` — recommended
 
-**Course note:**
-
-1. `<Tldr>` — required
-2. `## Overview` — required
-3. `## Key Concepts` (+ `definition` callouts) — required
-4. `## Detailed Notes` (+ `<Derivation>`) — optional
-5. `## Worked Examples` — optional
-6. `## Mistakes And Confusions` (+ `exam` callouts) — optional
-7. `## Active Recall` + `<Recall>` — recommended (pairs with `revisit` date)
-8. `## Summary` + `<KeyTakeaways>` — required
-9. `## References` — optional
-
-Multi-part courses: set `order: 1, 2, …` — prev/next navigation and "part N of M" render
-automatically.
-
 ## Notion export checklist
 
 Notion → Export → **Markdown & CSV** → unzip, then:
 
 1. Rename the `.md` to your kebab-case slug and change extension to `.mdx`.
-2. Paste frontmatter (scaffold a twin file with `npm run new:*` and copy its header).
+2. Paste frontmatter (scaffold a twin file with `npm run new:paper` and copy its header).
 3. Move images from the export folder to `public/media/<collection>/<slug>/` and replace
    `![](...)` with `<Figure src="media/<collection>/<slug>/name.png" alt="..." caption="..." />`.
 4. Convert Notion callouts (`> 💡 ...`) to `<Callout type="insight">...</Callout>`.

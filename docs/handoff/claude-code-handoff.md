@@ -1,5 +1,43 @@
 # Claude Code Handoff
 
+## CURRENT — 2026-12-11 (read this first; everything below "HISTORY" is superseded where it conflicts)
+
+Repo now lives on the owner's contabo server at `~/sites/homepage` (clone of `ryanw0608/HomePage`).
+Server rules: no heavy CPU/GPU work there; ask the owner before the first `npm ci` /
+`astro build` / `npm run dev`; never run test suites there; commits fine, but ask before any push
+(push to `master` = production deploy), branch deletion, or GitHub settings change.
+
+Owner decisions this session:
+
+- **Studio removed** (`src/studio/`, `/studio/`, `notes.json`, vitest + converter tests, the
+  Worker's `/ai/chat` GLM proxy, React integration). The site has no note-editing feature.
+  The now-unused npm deps (React, BlockNote, unified/remark/rehype extras, acorn, yaml,
+  vitest, jsdom…) are still in `package.json` — prune them together with a lockfile refresh the
+  first time `npm` is allowed to run. GitHub App + `cms-auth` Worker (external) are untouched.
+- **Course notes and learning map removed.** Remaining collections: `paper-reading`, `digest`.
+- **Publications added**: `src/data/publications.ts` (+ `news`), `PublicationEntry.astro`,
+  homepage Publications/News sections, `/publications/` page. Arbora (arXiv:2611.38735) with the
+  lab README's animated figure in light/dark (`public/media/publications/arbora/`, copied from
+  `FutureMLS-Lab/Arbora` `docs/assets/arbora-{light,dark}.svg`; they freeze on the final frame
+  under reduced motion). Venue: "arXiv preprint" until accepted.
+- Profile: email `ywan0556@uni.sydney.edu.au`, Google Scholar link added; no avatar, no CV yet.
+- **Visitor statistics must stay** (`/stats/` + beacon). Still inactive: `site.siteApi` is empty
+  because the `site-api` Worker was never deployed (owner step, `docs/admin-setup.md` Part B) —
+  or replace it with self-hosted analytics if the site moves to the server.
+- **GLM site agent** (overview/digest) has failed daily since ~Aug 2026: Zhipu returns 429
+  "余额不足或无可用资源包" (the GLM Coding Plan lapsed). 51 open `agent/*` PRs remain; do not close
+  or delete them without the owner. Owner is deciding whether to drop or replace it.
+- **Visual direction is being redone.** Owner: Terminal Luxe is "浮夸但不高级". Wanted: refined
+  look with a genuinely comfortable reading experience; tasteful animation may stay. Not yet
+  implemented — the chrome (boot sequence, token-stream hero, `$` prompts, breadcrumb,
+  status bar, all-mono type) is still the old one.
+
+Not yet verified by a build (no `node_modules` on the server yet).
+
+---
+
+# HISTORY (2026-07)
+
 Current as of 2026-07-07 (post Studio P0/P1a; earlier: Terminal Luxe redesign + content system v2).
 
 ## Where work paused (2026-07-07, resume here)

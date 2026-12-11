@@ -17,8 +17,8 @@ const resolvedSrc = /^(https?:)?\/\//.test(src) || src.startsWith("/")
   ? src
   : `${import.meta.env.BASE_URL}${src}`;
 
-// Honour width/align. Only a whitelisted width unit is applied (keeps the three
-// renderers — site, Studio preview, Studio editor — pixel-identical and safe).
+// Honour width/align. Only a whitelisted width unit is applied (keeps the
+// inline style safe).
 const safeWidth = typeof width === "string" && /^\d+(\.\d+)?(%|px|rem|em|vw|ch)$/.test(width.trim())
   ? width.trim()
   : undefined;

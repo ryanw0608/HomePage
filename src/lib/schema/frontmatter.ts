@@ -1,14 +1,10 @@
 /*
- * Shared frontmatter field schemas — the single source of truth for note
- * metadata, consumed by BOTH build-time validation (src/content.config.ts)
- * and the Studio editor's browser-side Properties panel. Keep this module
- * free of Astro-only imports (`astro:content` reference()/defineCollection
- * live in content.config.ts); "astro/zod" is a plain zod re-export that
- * bundles fine for the browser.
+ * Frontmatter field schemas for the content collections, consumed by
+ * src/content.config.ts (which adds Astro-only helpers such as reference()).
  */
 import { z } from "astro/zod";
 
-import { areas, courses, tags } from "@/data/taxonomy";
+import { areas, tags } from "@/data/taxonomy";
 
 export const languageSchema = z.enum(["zh", "en", "mixed"]);
 export const primaryLanguageSchema = z.enum(["zh", "en"]);
@@ -19,15 +15,12 @@ export const primaryLanguageSchema = z.enum(["zh", "en"]);
 // working; use it for work-in-progress, `visibility` for published pages.
 export const visibilitySchema = z.enum(["public", "unlisted", "private"]);
 
-const courseIds = Object.keys(courses) as [keyof typeof courses, ...(keyof typeof courses)[]];
 const areaIds = Object.keys(areas) as [keyof typeof areas, ...(keyof typeof areas)[]];
 const tagIds = Object.keys(tags) as [keyof typeof tags, ...(keyof typeof tags)[]];
 
-export const courseIdSchema = z.enum(courseIds);
 export const areaIdSchema = z.enum(areaIds);
 export const tagIdSchema = z.enum(tagIds);
 
-export const courseNoteStatusSchema = z.enum(["active", "complete", "evergreen"]);
 export const paperStatusSchema = z.enum(["queued", "reading", "skimmed", "reviewed", "revisit"]);
 export const recommendationSchema = z.enum(["skip", "skim", "read", "must-read"]);
 export const reproducibleSchema = z.enum(["code+weights", "code-only", "partial", "none"]);
@@ -53,14 +46,7 @@ export const sharedFields = z.object({
 });
 
 // `related` (cross-note references) is added in content.config.ts with
-// Astro's reference() helper; Studio treats it as a plain slug array.
-export const courseNoteFields = sharedFields.extend({
-  course: courseIdSchema,
-  status: courseNoteStatusSchema,
-  term: z.string().optional(),
-  order: z.number().optional(),
-  areas: z.array(areaIdSchema).default([])
-});
+// Astro's reference() helper.
 
 export const paperReadingFields = sharedFields.extend({
   paperTitle: z.string().min(1),

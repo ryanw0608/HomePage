@@ -3,12 +3,12 @@ export const site = {
   secondaryName: "Wang Yongzhe",
   // Terminal prompt identity used in the header breadcrumb and boot sequence.
   handle: "ryan@wang",
-  // site-api Worker base URL (first-party analytics + Studio AI proxy).
+  // site-api Worker base URL (first-party analytics).
   // Empty string disables the traffic beacon and leaves /stats/ in its
   // unconfigured state. Setup steps: docs/admin-setup.md Part B.
   siteApi: "",
   title: "Yongzhe Wang",
-  description: "Academic homepage, course notes, and paper reading notes by Yongzhe Wang.",
+  description: "Academic homepage of Yongzhe (Ryan) Wang: publications, research, and paper reading notes.",
   url: "https://ryanw0608.github.io/HomePage/"
 };
 

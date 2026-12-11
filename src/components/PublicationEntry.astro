@@ -1,0 +1,261 @@
+---
+/*
+ * One publication: title, authors (owner bold, † core contributors), venue,
+ * one-line summary, links, optional theme-aware animated figure, and a
+ * no-JS BibTeX disclosure. The figure ships a light and a dark SVG; CSS shows
+ * the one matching the site theme (the SVGs stop on their final frame under
+ * prefers-reduced-motion by themselves).
+ */
+import type { Publication } from "@/data/publications";
+
+interface Props {
+  pub: Publication;
+  headingLevel?: "h2" | "h3";
+  showFigure?: boolean;
+}
+
+const { pub, headingLevel = "h3", showFigure = true } = Astro.props;
+const HeadingTag = headingLevel;
+const base = import.meta.env.BASE_URL;
+const asset = (path: string) => `${base}${path.replace(/^\/+/, "")}`;
+---
+
+<article class="pub" id={pub.id}>
+  {
+    showFigure && pub.figure && (
+      <figure class="pub-figure">
+        <img
+          class="pub-fig-dark"
+          src={asset(pub.figure.dark)}
+          alt={pub.figure.alt}
+          width={pub.figure.width}
+          height={pub.figure.height}
+          loading="lazy"
+          decoding="async"
+        />
+        <img
+          class="pub-fig-light"
+          src={asset(pub.figure.light)}
+          alt={pub.figure.alt}
+          width={pub.figure.width}
+          height={pub.figure.height}
+          loading="lazy"
+          decoding="async"
+        />
+        {pub.figure.caption && <figcaption>{pub.figure.caption}</figcaption>}
+      </figure>
+    )
+  }
+
+  <div class="pub-body">
+    <HeadingTag class="pub-title">
+      <a href={pub.links[0]?.href} rel="noopener noreferrer">{pub.title}</a>
+    </HeadingTag>
+    <p class="pub-authors">
+      {
+        pub.authors.map((author, index) => (
+          <>
+            {author.me ? <strong>{author.name}</strong> : author.name}
+            {author.core && <sup>†</sup>}
+            {index < pub.authors.length - 1 && ", "}
+          </>
+        ))
+      }
+    </p>
+    <p class="pub-venue">
+      <span>{pub.venue}, {pub.year}</span>
+      {pub.authorNote && <span class="pub-note">{pub.authorNote}</span>}
+    </p>
+    <p class="pub-summary">{pub.summary}</p>
+    {pub.highlight && <p class="pub-highlight">{pub.highlight}</p>}
+    <div class="pub-links">
+      {
+        pub.links.map((link) => (
+          <a href={link.href} rel="noopener noreferrer">
+            {link.label}
+          </a>
+        ))
+      }
+      {
+        pub.bibtex && (
+          <details class="pub-bib">
+            <summary>BibTeX</summary>
+            <pre><code>{pub.bibtex}</code></pre>
+          </details>
+        )
+      }
+    </div>
+  </div>
+</article>
+
+<style>
+  .pub {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .pub-figure {
+    margin: 0;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+    padding: clamp(0.5rem, 2vw, 1rem);
+  }
+
+  .pub-figure img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .pub-fig-light {
+    display: none !important;
+  }
+
+  :global(:root[data-theme="light"]) .pub-fig-light {
+    display: block !important;
+  }
+
+  :global(:root[data-theme="light"]) .pub-fig-dark {
+    display: none !important;
+  }
+
+  .pub-figure figcaption {
+    margin-top: 0.6rem;
+    color: var(--faint);
+    font-size: 0.78rem;
+    text-align: center;
+  }
+
+  .pub-body {
+    display: grid;
+    gap: 0.45rem;
+  }
+
+  .pub-title {
+    margin: 0;
+    font-size: 1.08rem;
+    font-weight: 650;
+    line-height: 1.4;
+  }
+
+  .pub-title a {
+    color: var(--fg);
+    text-decoration: none;
+  }
+
+  .pub-title a:hover {
+    color: var(--accent);
+  }
+
+  .pub-authors,
+  .pub-venue,
+  .pub-summary,
+  .pub-highlight {
+    margin: 0;
+  }
+
+  .pub-authors {
+    color: var(--muted);
+    font-size: 0.9rem;
+    line-height: 1.6;
+  }
+
+  .pub-authors strong {
+    color: var(--fg);
+    font-weight: 650;
+  }
+
+  .pub-authors sup {
+    font-size: 0.7em;
+  }
+
+  .pub-venue {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    color: var(--accent-2);
+    font-size: 0.85rem;
+    font-style: italic;
+  }
+
+  .pub-note {
+    color: var(--faint);
+    font-style: normal;
+  }
+
+  .pub-summary {
+    max-width: 72ch;
+    color: var(--muted);
+    font-size: 0.92rem;
+    line-height: 1.7;
+  }
+
+  .pub-highlight {
+    max-width: 72ch;
+    color: var(--muted);
+    font-size: 0.85rem;
+    line-height: 1.6;
+  }
+
+  .pub-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.4rem 0.6rem;
+    margin-top: 0.3rem;
+  }
+
+  .pub-links > a,
+  .pub-bib summary {
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 0.12rem 0.7rem;
+    color: var(--fg);
+    font-size: 0.8rem;
+    text-decoration: none;
+    cursor: pointer;
+    transition: border-color 140ms ease, color 140ms ease;
+  }
+
+  .pub-links > a:hover,
+  .pub-bib summary:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .pub-bib[open] {
+    flex-basis: 100%;
+  }
+
+  .pub-bib summary {
+    display: inline-block;
+  }
+
+  .pub-bib summary {
+    list-style: none;
+  }
+
+  .pub-bib summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .pub-bib[open] pre {
+    flex-basis: 100%;
+    overflow-x: auto;
+    margin: 0.4rem 0 0;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--surface);
+    padding: 0.9rem 1rem;
+    font-size: 0.75rem;
+    line-height: 1.55;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pub-links > a,
+    .pub-bib summary {
+      transition: none;
+    }
+  }
+</style>
