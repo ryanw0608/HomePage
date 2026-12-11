@@ -1252,6 +1252,91 @@ html:has(.rd) {
   display: none;
 }
 
+/* ---------- notes folding on narrow screens (reading.ts) ---------- */
+.rd-notes-pref {
+  display: none;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.7rem;
+}
+
+.rd-notes-pref .rd-legend-label {
+  color: var(--faint);
+  font-size: 0.8rem;
+}
+
+.rd-seg {
+  display: inline-flex;
+  gap: 2px;
+  border: 1px solid var(--edge);
+  border-radius: 999px;
+  background: var(--raised);
+  padding: 2px;
+}
+
+.rd-seg button {
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  padding: 0.3rem 0.8rem;
+  color: var(--muted);
+  font: 500 0.8rem/1.4 var(--font-sans);
+  cursor: pointer;
+}
+
+.rd-seg button:hover {
+  color: var(--fg);
+}
+
+.rd-seg button[aria-pressed="true"] {
+  background: var(--fg);
+  color: var(--bg);
+}
+
+.rd .R-toggle {
+  display: none;
+}
+
+.rd.rd-notes-folding .R-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 36px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--raised);
+  padding: 0 0.9rem;
+  color: var(--accent);
+  font: 500 0.85rem/1.4 var(--font-sans);
+  cursor: pointer;
+}
+
+.rd.rd-notes-folding .R-toggle:hover {
+  border-color: color-mix(in oklab, var(--accent) 45%, var(--line));
+}
+
+.rd .R-toggle svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.5;
+  transition: transform 160ms var(--ease-out);
+}
+
+.rd .R-toggle[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
+/* The button names the notes; the column's own heading would repeat it. */
+.rd.rd-notes-folding .R-head {
+  display: none;
+}
+
+.rd.rd-notes-folding .R-toggle[aria-expanded="true"] ~ .R-body {
+  margin-top: 8px;
+}
+
 /* ---------- figure zoom (reading.ts) ---------- */
 .rd .rd-zoomable {
   position: relative;
@@ -1507,6 +1592,19 @@ html:has(.rd) {
   .rd-header .rd-legend-head {
     display: flex;
   }
+
+  /* .rd-js is set by an inline script before the header is parsed, so the
+     switch takes its space from the first paint. */
+  :root.rd-js .rd-notes-pref {
+    display: flex;
+  }
+}
+
+@media (pointer: coarse) {
+  .rd.rd-notes-folding .R-toggle,
+  .rd-seg button {
+    min-height: 44px;
+  }
 }
 
 @media (max-width: 600px) {
@@ -1526,6 +1624,19 @@ html:has(.rd) {
 @media print {
   .rd .row {
     content-visibility: visible;
+  }
+
+  .rd .R-body[hidden] {
+    display: block !important;
+    content-visibility: visible !important;
+  }
+
+  .rd.rd-notes-folding .R-head {
+    display: block;
+  }
+
+  .rd .R-toggle {
+    display: none !important;
   }
 
   .rd :is(.rd-toc, .R-prog, .R-more) {
