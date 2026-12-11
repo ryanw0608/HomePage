@@ -23,8 +23,9 @@
  * - links: #anchors, http(s): or mailto: on <a>, #anchors elsewhere;
  * - images: src is exactly img/<12 hex>.<png|jpg|webp|gif>;
  * - url() only to a local #id; no CSS function that loads an image
- *   (image-set() and the like) in any attribute; inline styles use no
- *   function but var(), calc() and url(#id).
+ *   (image-set() and the like) in any attribute but the prose ones (alt,
+ *   title, aria-label, …); inline styles use no function but var(),
+ *   calc() and url(#id).
  *
  * To allow a new element, check that it cannot run script, load a resource
  * or submit anything, then add it to READING_ELEMENTS with a note. To allow
@@ -63,6 +64,13 @@ const FORBIDDEN_ATTRIBUTES = new Set([
 ]);
 
 const LINK_SCHEMES = /^(?:https?:|mailto:)/i;
+
+// Attributes that only ever hold text for people (never a URL or a CSS
+// value), so prose such as "image(s)", "element(s)" or TeX with backslashes
+// is fine in them. Every other attribute is checked as if it could be CSS.
+const PROSE_ATTRIBUTES = new Set([
+  "alt", "title", "aria-label", "aria-description", "aria-roledescription", "aria-valuetext", "aria-placeholder"
+]);
 
 // The importer writes images as img/<first 12 hex of their sha256>.<ext>.
 const IMAGE_SRC = /^img\/[0-9a-f]{12}\.(?:png|jpg|webp|gif)$/;
@@ -108,6 +116,7 @@ const squeeze = (value) => value.replace(/[\u0000- \u007f]+/g, "").toLowerCase()
 export function attributeProblem(tag, name, value) {
   if (name.startsWith("on")) return "event-handler attribute";
   if (FORBIDDEN_ATTRIBUTES.has(name)) return "attribute that loads, submits or runs something";
+  if (PROSE_ATTRIBUTES.has(name)) return null;
   // CSS escapes ("\\75rl(") and "\\\\host" URLs: the importer never writes a backslash.
   if (value.includes("\\")) return "backslash in an attribute value";
   const v = squeeze(value);
