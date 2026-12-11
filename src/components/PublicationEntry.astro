@@ -467,4 +467,11 @@ const imgAlt = pub.figure ? (hasLongAlt ? `Figure for ${pub.title}` : pub.figure
     font-size: 0.76rem;
     line-height: 1.6;
   }
+
+  @media (pointer: coarse) {
+    .pub-links > .pill-link,
+    .pub-bib summary.pill-link {
+      padding: 0.36rem 0.85rem;
+    }
+  }
 </style>
