@@ -15,7 +15,19 @@
  * - every formula is re-rendered from its TeX source with the site's own
  *   KaTeX, so it matches the KaTeX CSS the site ships (no CDN)
  * - base64 images -> public/paper-reading/<slug>/img/<hash>.<ext>, lazy
- * - English original text is marked lang="en"
+ * - English original text is marked lang="en"; header cells of a table's
+ *   <thead> get scope="col"
+ *
+ * Safety: the content is third-party text run through a generator and goes
+ * into the page with set:html, so the import is strict (rules shared with
+ * the build check, src/lib/schema/reading-html.mjs):
+ * - only allowlisted elements; anything else stops the import and names
+ *   the element (to allow one, see the note in reading-html.mjs);
+ * - <script>, <style> and <link> are dropped, on* attributes removed;
+ * - links must be #anchors, http(s): or mailto:; references outside <a>
+ *   must be #anchors; url() only to a local #id;
+ * - images must be embedded (base64) in the source page; any other src,
+ *   including http(s), stops the import.
  *
  * The note src/content/paper-reading/<slug>.mdx must exist with
  * `format: "html"` and no body. Re-run after every regeneration of the
@@ -25,24 +37,35 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import process from "node:process";
+import { fileURLToPath } from "node:url";
 
 import { fromHtml } from "hast-util-from-html";
 import { toHtml } from "hast-util-to-html";
 import katex from "katex";
 import { CONTINUE, EXIT, SKIP, visit } from "unist-util-visit";
 
+import { READING_ELEMENTS, readingHtmlProblems } from "../src/lib/schema/reading-html.mjs";
+import { SLUG_RE } from "../src/lib/templates.mjs";
+
 function fail(message) {
   console.error(`import-reading: ${message}`);
   process.exit(1);
 }
 
+// Repository paths are resolved from this file, so the script works from
+// any directory; the source path is taken relative to where it is run.
+const ROOT = fileURLToPath(new URL("..", import.meta.url));
+
 const [slug, source] = process.argv.slice(2);
 if (!slug || !source) fail('usage: npm run import-reading -- <slug> "<path/to/page.html>"');
+// The slug becomes a directory that is deleted and rewritten below.
+if (!SLUG_RE.test(slug)) fail(`slug must be lower-case words joined by hyphens (got ${JSON.stringify(slug)})`);
 
-const notePath = path.join("src", "content", "paper-reading", `${slug}.mdx`);
+const notePath = path.join(ROOT, "src", "content", "paper-reading", `${slug}.mdx`);
 if (!existsSync(notePath)) fail(`no paper note named ${slug} in src/content/paper-reading/`);
+const notePathShown = path.relative(ROOT, notePath);
 const note = readFileSync(notePath, "utf8");
-if (!/^format:\s*["']?html["']?\s*$/m.test(note)) fail(`${notePath} needs \`format: "html"\` in its frontmatter`);
+if (!/^format:\s*["']?html["']?\s*$/m.test(note)) fail(`${notePathShown} needs \`format: "html"\` in its frontmatter`);
 if (!existsSync(source)) fail(`source not found: ${source}`);
 
 // ---------- helpers ----------
@@ -111,8 +134,9 @@ const legendItems = legend
   : [];
 
 // ---------- rewrite the content ----------
-const imgDir = path.join("public", "paper-reading", slug, "img");
-rmSync(imgDir, { recursive: true, force: true });
+// Images are written only after every check has passed (see "write").
+const imgDir = path.join(ROOT, "public", "paper-reading", slug, "img");
+const imageFiles = new Map();
 
 const mimeExt = { "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp", "image/gif": "gif", "image/svg+xml": "svg" };
 const englishClasses = new Set(["en", "sec-en", "suben"]);
@@ -120,6 +144,9 @@ const formulaErrors = [];
 let formulas = 0;
 let images = 0;
 let removed = 0;
+let handlers = 0;
+let scoped = 0;
+const unknown = new Map();
 
 visit(main, "element", (node, index, parent) => {
   // Formulas: re-render from the TeX annotation with the site's KaTeX.
@@ -151,21 +178,35 @@ visit(main, "element", (node, index, parent) => {
     return [SKIP, index];
   }
 
+  // `main` itself is only the container; its children are what gets written.
+  if (node !== main && !READING_ELEMENTS.has(node.tagName.toLowerCase())) {
+    unknown.set(node.tagName, (unknown.get(node.tagName) ?? 0) + 1);
+  }
+
+  for (const key of Object.keys(node.properties ?? {})) {
+    if (/^on/i.test(key)) {
+      delete node.properties[key];
+      handlers += 1;
+    }
+  }
+
   if (node.tagName === "img") {
     const src = String(node.properties?.src ?? "");
     const match = /^data:([\w+./-]+);base64,(.*)$/s.exec(src);
-    if (match) {
-      const ext = mimeExt[match[1]];
-      if (!ext) fail(`unsupported embedded image type ${match[1]}`);
-      const bytes = Buffer.from(match[2], "base64");
-      const name = `${createHash("sha256").update(bytes).digest("hex").slice(0, 12)}.${ext}`;
-      mkdirSync(imgDir, { recursive: true });
-      writeFileSync(path.join(imgDir, name), bytes);
-      node.properties.src = `img/${name}`;
-      images += 1;
-    } else if (!/^https?:/.test(src)) {
-      fail(`image with a relative src (${src.slice(0, 60)}) would break; embed it in the source page`);
+    if (!match) {
+      fail(
+        /^(?:https?:)?\/\//i.test(src)
+          ? `image from another site (${src.slice(0, 80)}): the page must not load anything from elsewhere; embed it in the source page`
+          : `image with a src that is not embedded (${src.slice(0, 60)}) would break; embed it in the source page`
+      );
     }
+    const ext = mimeExt[match[1]];
+    if (!ext) fail(`unsupported embedded image type ${match[1]}`);
+    const bytes = Buffer.from(match[2], "base64");
+    const name = `${createHash("sha256").update(bytes).digest("hex").slice(0, 12)}.${ext}`;
+    imageFiles.set(name, bytes);
+    node.properties.src = `img/${name}`;
+    images += 1;
     node.properties.loading = "lazy";
     node.properties.decoding = "async";
   }
@@ -179,6 +220,25 @@ visit(main, "element", (node, index, parent) => {
   }
   return CONTINUE;
 });
+
+if (unknown.size > 0) {
+  fail(
+    `elements that are not allowed on a reading page: ${[...unknown].map(([tag, n]) => `<${tag}> ×${n}`).join(", ")}.\n` +
+      "  Fix the source page, or, if the element is harmless (no scripts, no loading, no forms), add it to\n" +
+      "  READING_ELEMENTS in src/lib/schema/reading-html.mjs."
+  );
+}
+
+// Header cells of a table's header rows: tell screen readers which way they
+// apply (the generator does not set it).
+for (const thead of findAll(main, (n) => n.tagName === "thead")) {
+  for (const th of findAll(thead, (n) => n.tagName === "th")) {
+    if (!th.properties.scope) {
+      th.properties.scope = "col";
+      scoped += 1;
+    }
+  }
+}
 
 if (formulaErrors.length > 0) {
   fail(`${formulaErrors.length} formula(s) failed to render with the site's KaTeX ${katex.version}:\n  ${formulaErrors.slice(0, 10).join("\n  ")}`);
@@ -226,20 +286,29 @@ if (missing.length > 0) fail(`section nav points at missing ids: ${missing.map((
 
 const paperTitle = /^paperTitle:\s*["']?(.+?)["']?\s*$/m.exec(note)?.[1];
 if (paperTitle && paperTitle !== title) {
-  console.warn(`import-reading: page title "${title}" differs from paperTitle "${paperTitle}" in ${notePath}`);
+  console.warn(`import-reading: page title "${title}" differs from paperTitle "${paperTitle}" in ${notePathShown}`);
 }
 
 // ---------- write ----------
-const outDir = path.join("src", "readings", slug);
-mkdirSync(outDir, { recursive: true });
+const outDir = path.join(ROOT, "src", "readings", slug);
 const body = toHtml({ type: "root", children: main.children });
+const problems = readingHtmlProblems(body);
+if (problems.length > 0) {
+  fail(`the page breaks the reading-page rules (src/lib/schema/reading-html.mjs), nothing written:\n  ${problems.slice(0, 20).join("\n  ")}`);
+}
+rmSync(imgDir, { recursive: true, force: true });
+if (imageFiles.size > 0) mkdirSync(imgDir, { recursive: true });
+for (const [name, bytes] of imageFiles) writeFileSync(path.join(imgDir, name), bytes);
+mkdirSync(outDir, { recursive: true });
 writeFileSync(path.join(outDir, "page.html"), `${body.trim()}\n`);
 const meta = { source: path.basename(source), title, kicker, byline, toc, legend: legendItems };
 writeFileSync(path.join(outDir, "meta.json"), `${JSON.stringify(meta, null, 2)}\n`);
 
 console.log(
-  `imported ${path.basename(source)} -> ${outDir}/ (${(Buffer.byteLength(body) / 1e6).toFixed(2)} MB HTML, ` +
-    `${formulas} formulas re-rendered with KaTeX ${katex.version}, ${images} images -> ${imgDir}/` +
+  `imported ${path.basename(source)} -> ${path.relative(ROOT, outDir)}/ (${(Buffer.byteLength(body) / 1e6).toFixed(2)} MB HTML, ` +
+    `${formulas} formulas re-rendered with KaTeX ${katex.version}, ${images} images -> ${path.relative(ROOT, imgDir)}/` +
     `${renamedIds ? `, ${renamedIds} clashing figure ids renamed` : ""}` +
-    `${removed ? `, ${removed} script/style tags dropped` : ""})`
+    `${removed ? `, ${removed} script/style tags dropped` : ""}` +
+    `${handlers ? `, ${handlers} event-handler attributes removed` : ""}` +
+    `${scoped ? `, scope="col" on ${scoped} header cells` : ""})`
 );
