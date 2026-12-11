@@ -322,6 +322,20 @@ const year = new Date().getFullYear();
     position: static;
   }
 
+  /* Touch devices: comfortable 44 px hit targets for header nav and brand. */
+  @media (pointer: coarse) {
+    .brand,
+    .nav-links a {
+      display: inline-flex;
+      align-items: center;
+      min-block-size: 44px;
+    }
+
+    .nav-links a[aria-current="page"]::after {
+      bottom: 0.45rem;
+    }
+  }
+
   /* Narrow screens: brand on its own line, links below; not sticky. */
   @media (max-width: 600px) {
     .site-header {
@@ -336,11 +350,22 @@ const year = new Date().getFullYear();
 
     .nav-links {
       width: 100%;
-      margin-left: -0.55rem;
+      margin-left: -0.6rem;
     }
 
     .nav-links :global(.theme-toggle) {
       margin-left: auto;
+    }
+  }
+
+  @media (max-width: 600px) and (pointer: coarse) {
+    .header-inner {
+      row-gap: 0;
+      padding-block: 0.25rem 0.15rem;
+    }
+
+    .nav-links :global(.theme-toggle) {
+      margin-right: -0.5rem;
     }
   }
 </style>
