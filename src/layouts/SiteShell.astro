@@ -2,7 +2,6 @@
 import "../styles/global.css";
 import { getCollection } from "astro:content";
 
-import CommandPalette from "@/components/CommandPalette.astro";
 import ThemeToggle from "@/components/ThemeToggle.astro";
 import { listedEntries } from "@/lib/content";
 import { site } from "@/lib/site";
@@ -169,14 +168,10 @@ const paperCount = listedEntries(await getCollection("paper-reading")).length;
           <a href={href("rss.xml")}>rss</a>
           <a href="https://github.com/ryanw0608" rel="noopener noreferrer">github</a>
           <a href={href("stats/")}>stats</a>
-          <button class="k-chip" type="button" data-palette-open hidden aria-label="Open command palette">
-            &#8984;K
-          </button>
           <ThemeToggle />
         </div>
       </div>
     </footer>
-    <CommandPalette />
   </body>
 </html>
 

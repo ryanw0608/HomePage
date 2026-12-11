@@ -14,7 +14,10 @@ Owner decisions this session:
   The now-unused npm deps (React, BlockNote, unified/remark/rehype extras, acorn, yaml,
   vitest, jsdom…) are still in `package.json` — prune them together with a lockfile refresh the
   first time `npm` is allowed to run. GitHub App + `cms-auth` Worker (external) are untouched.
-- **Course notes and learning map removed.** Remaining collections: `paper-reading`, `digest`.
+- **Course notes and learning map removed.** **⌘K search (Pagefind) removed.** **GLM site agent
+  removed** (overview block, `/digest/`, `scripts/agent/`, the CI `agent` job and its schedules;
+  CI is now build-only). Only collection: `paper-reading`. Unused npm deps pruned (lockfile
+  refreshed); `npm run build` passes on the server (~10 s).
 - **Publications added**: `src/data/publications.ts` (+ `news`), `PublicationEntry.astro`,
   homepage Publications/News sections, `/publications/` page. Arbora (arXiv:2611.38735) with the
   lab README's animated figure in light/dark (`public/media/publications/arbora/`, copied from
@@ -24,15 +27,14 @@ Owner decisions this session:
 - **Visitor statistics must stay** (`/stats/` + beacon). Still inactive: `site.siteApi` is empty
   because the `site-api` Worker was never deployed (owner step, `docs/admin-setup.md` Part B) —
   or replace it with self-hosted analytics if the site moves to the server.
-- **GLM site agent** (overview/digest) has failed daily since ~Aug 2026: Zhipu returns 429
-  "余额不足或无可用资源包" (the GLM Coding Plan lapsed). 51 open `agent/*` PRs remain; do not close
-  or delete them without the owner. Owner is deciding whether to drop or replace it.
+- The GLM agent had failed daily since ~Aug 2026 (Zhipu 429 "余额不足", Coding Plan lapsed).
+  51 open `agent/*` PRs + the `agent-error-log` branch remain on GitHub; do not close or delete
+  them without the owner. The `ZHIPU_API_KEY` Actions secret is now unused.
 - **Visual direction is being redone.** Owner: Terminal Luxe is "浮夸但不高级". Wanted: refined
   look with a genuinely comfortable reading experience; tasteful animation may stay. Not yet
   implemented — the chrome (boot sequence, token-stream hero, `$` prompts, breadcrumb,
   status bar, all-mono type) is still the old one.
 
-Not yet verified by a build (no `node_modules` on the server yet).
 
 ---
 

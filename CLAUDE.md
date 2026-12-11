@@ -50,7 +50,8 @@ The latest deployment succeeded after enabling GitHub Pages Source = GitHub Acti
 
 - Studio (`/studio/` web editor) is **removed for good** — the site has no note-editing
   feature. Notes are written locally as MDX (`npm run new:paper`) and published by push.
-- Course notes and the learning map are **removed**. Collections left: `paper-reading`, `digest`.
+- Course notes, the learning map, ⌘K search (Pagefind), and the GLM site agent (overview +
+  weekly digest) are **removed**. The only content collection is `paper-reading`.
 - **Publications** are live data in `src/data/publications.ts` (Arbora, arXiv:2611.38735, with
   the lab README's light/dark animated figure). Venue stays "arXiv preprint" until acceptance.
 - Visitor statistics (`/stats/`) **must be kept**.
@@ -62,9 +63,6 @@ The latest deployment succeeded after enabling GitHub Pages Source = GitHub Acti
 
 - No web editor (Studio removed 2026-12-11). Schemas live in `src/lib/schema/frontmatter.ts`,
   the paper-note template in `src/lib/templates.mjs`.
-- Site agent: `agent` job in `.github/workflows/ci.yml` + `scripts/agent/` — GLM (Zhipu API) refreshes
-  `src/data/overview.json` daily and writes `/digest/` weekly, always via reviewed PRs, always
-  derived from committed notes only. Requires `ZHIPU_API_KEY` Actions secret.
 - Analytics: fully first-party + live visitor world map at `/stats/` (terminal dot-matrix,
   real-time online count). An inline beacon in `SiteShell.astro` (gated on `site.siteApi`) posts
   to the `site-api` Cloudflare Worker (`workers/site-api/`), which stores events in Cloudflare
@@ -79,7 +77,7 @@ The latest deployment succeeded after enabling GitHub Pages Source = GitHub Acti
 - Frontmatter schemas: edit `src/lib/schema/frontmatter.ts` (consumed by content.config.ts) —
   never fork field definitions.
 - Visibility: `draft: true` = WIP never built; `visibility: unlisted` = URL-only (excluded from
-  indexes/RSS/Pagefind/robots); `visibility: private` = never built. Agent summarizes public only.
+  indexes/RSS/sitemap/robots); `visibility: private` = never built.
 - Language policy: paper deep-dives zh with a mandatory English `tldr`.
 - Paper verdict fields (`rating`/`recommendation`/`reproducible`) live in frontmatter and render
   automatically — never hand-write a `<Verdict>` in a paper note.

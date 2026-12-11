@@ -66,13 +66,6 @@ export const paperReadingFields = sharedFields.extend({
   reproducible: reproducibleSchema.optional()
 });
 
-export const digestFields = z.object({
-  title: z.string().min(1),
-  date: z.coerce.date(),
-  summary: z.string().min(1),
-  model: z.string().optional()
-});
-
 type LanguageEntry = {
   language: z.infer<typeof languageSchema>;
   primaryLanguage?: z.infer<typeof primaryLanguageSchema>;

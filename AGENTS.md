@@ -8,7 +8,7 @@ Canonical handoff for the next agent: `docs/handoff/claude-code-handoff.md`.
 
 ## Project Structure & Module Organization
 
-- `src/pages/` contains Astro routes: home, publications, about, 404, RSS, stats, digest, and paper reading.
+- `src/pages/` contains Astro routes: home, publications, about, 404, RSS, stats, and paper reading.
 - `src/content/paper-reading/*.mdx` contains long-form authored content; `src/data/publications.ts` holds publications and news.
 - `src/content.config.ts` defines Astro content collection schemas.
 - `src/data/` stores profile, publications/news, and taxonomy data.
@@ -29,7 +29,7 @@ taxonomy keys must be registered in `src/data/taxonomy.ts` before use.
 - `npm ci` installs locked dependencies.
 - `npm run dev` starts local Astro development.
 - `npm run check` runs Astro and TypeScript validation.
-- `npm run build` runs `astro check`, builds static output, then runs Pagefind over `dist/`.
+- `npm run build` runs `astro check`, then builds static output into `dist/`.
 - `npm run preview` serves the built site locally.
 - `git diff --check` catches whitespace and patch formatting errors before commit.
 
