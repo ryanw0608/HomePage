@@ -3,7 +3,6 @@ import { glob } from "astro/loaders";
 import { z } from "astro/zod";
 
 import {
-  digestFields,
   paperReadingFields,
   refineLanguage,
   refinePaperVisibility
@@ -28,18 +27,6 @@ const paperReading = defineCollection({
     })
 });
 
-// Agent-written weekly digests: derived summaries of the real notes,
-// authored by scripts/agent/run.mjs and merged via reviewed pull requests.
-const digest = defineCollection({
-  loader: glob({
-    pattern: "content/digest/*.{md,mdx}",
-    base: "./src",
-    generateId: contentId("digest")
-  }),
-  schema: digestFields
-});
-
 export const collections = {
-  "paper-reading": paperReading,
-  digest
+  "paper-reading": paperReading
 };

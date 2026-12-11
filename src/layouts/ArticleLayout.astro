@@ -79,7 +79,7 @@ const filePath = `${relPath}.md`;
           </details>
         )
       }
-      <div class="article-body" data-article-body data-pagefind-body={unlisted ? undefined : ""} lang={lang}>
+      <div class="article-body" data-article-body lang={lang}>
         <slot />
       </div>
       <slot name="after-body" />
