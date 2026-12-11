@@ -1,8 +1,6 @@
-import { existsSync, readFileSync } from "node:fs";
-
 import type { CollectionEntry } from "astro:content";
 
-import { site } from "@/lib/site";
+import { readingHtmlProblems } from "@/lib/schema/reading-html.mjs";
 
 type VisibilityData = { draft?: boolean; visibility?: "public" | "unlisted" | "private" };
 
@@ -51,8 +49,10 @@ export function isHtmlNote(entry: HtmlNoteEntry): boolean {
 
 // A `format: "html"` note is an imported paper reading: its content lives in
 // src/readings/<id>/ (written by `npm run import-reading`) and is rendered by
-// ReadingLayout. Fails the build when the import is missing or when the .mdx
-// still has a body, which would silently never render.
+// ReadingLayout. Fails the build when the import is missing, when the .mdx
+// still has a body (which would silently never render), or when page.html
+// breaks the rules in src/lib/schema/reading-html.mjs (it is injected with
+// set:html, so a hand edit must not be able to add script or remote loads).
 export interface ReadingMeta {
   source: string;
   title: string;
@@ -62,29 +62,53 @@ export interface ReadingMeta {
   legend: { className: string; label: string; description: string }[];
 }
 
+// Bundled by Vite from the project root, so nothing depends on the directory
+// the build is started from (and dev reloads when a page is re-imported).
+const readingPages = import.meta.glob<string>("/src/readings/*/page.html", {
+  query: "?raw",
+  import: "default",
+  eager: true
+});
+const readingMetas = import.meta.glob<ReadingMeta>("/src/readings/*/meta.json", {
+  import: "default",
+  eager: true
+});
 const readingDir = (id: string) => `src/readings/${id}`;
+
+function readingFiles(id: string): { html?: string; meta?: ReadingMeta } {
+  return { html: readingPages[`/${readingDir(id)}/page.html`], meta: readingMetas[`/${readingDir(id)}/meta.json`] };
+}
 
 export function checkHtmlNote(entry: HtmlNoteEntry): void {
   if (!isHtmlNote(entry)) return;
   const dir = readingDir(entry.id);
-  if (!existsSync(`${dir}/page.html`) || !existsSync(`${dir}/meta.json`)) {
+  const { html, meta } = readingFiles(entry.id);
+  if (html === undefined || meta === undefined) {
     throw new Error(`${entry.id}: format "html" but ${dir}/ is missing (npm run import-reading -- ${entry.id} <file.html>)`);
   }
   if ((entry.body ?? "").trim() !== "") {
     throw new Error(`${entry.id}: format "html" notes keep only frontmatter; the content comes from the imported page`);
   }
+  const problems = readingHtmlProblems(html);
+  if (problems.length > 0) {
+    const shown = problems.slice(0, 10).map((problem) => `  - ${problem}`).join("\n");
+    const more = problems.length > 10 ? `\n  … and ${problems.length - 10} more` : "";
+    throw new Error(
+      `${entry.id}: ${dir}/page.html breaks the reading-page rules (src/lib/schema/reading-html.mjs):\n${shown}${more}\n` +
+        "Re-import with `npm run import-reading`, or fix the file by hand."
+    );
+  }
 }
 
 export function loadReading(id: string): { html: string; meta: ReadingMeta } {
-  const dir = readingDir(id);
-  return {
-    html: readFileSync(`${dir}/page.html`, "utf8"),
-    meta: JSON.parse(readFileSync(`${dir}/meta.json`, "utf8")) as ReadingMeta
-  };
+  const { html, meta } = readingFiles(id);
+  if (html === undefined || meta === undefined) throw new Error(`${id}: ${readingDir(id)}/ is missing`);
+  return { html, meta };
 }
 
+// From `site` and `base` in astro.config.mjs.
 export function absoluteEntryUrl(collection: "paper-reading", entry: { id: string }): string {
-  return new URL(`${collection}/${entry.id}/`, site.url).toString();
+  return new URL(entryPath(collection, entry), import.meta.env.SITE).toString();
 }
 
 export type PaperReading = CollectionEntry<"paper-reading">;

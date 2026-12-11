@@ -6,15 +6,65 @@ compatibility_date = "2026-07-01"
 # repository with root directory `workers/site-api`, or locally:
 #   cd workers/site-api && npx wrangler deploy
 #
-# Then set (Settings -> Variables and Secrets):
-#   CF_ACCOUNT_ID  (text)    Cloudflare account id
-#   CF_API_TOKEN   (secret)  API token with "Account Analytics: Read"
-#   HASH_SALT      (secret)  any random string (salts the daily visitor hash)
+# Then set (Settings -> Variables and Secrets), all as type "Secret":
+#   CF_ACCOUNT_ID  Cloudflare account id. A secret, not a "Text" variable:
+#                  each deploy replaces dashboard text variables with [vars]
+#                  below, but leaves secrets alone.
+#   CF_API_TOKEN   API token with "Account Analytics: Read". Prefer an account
+#                  API token (Manage account -> Account API tokens; the docs list
+#                  Account Analytics as supported) over a user token: the
+#                  Cloudflare API limit of 1,200 requests / 5 minutes is
+#                  counted per user (dashboard and all of that user's tokens
+#                  together) or per account token, so a separate token keeps
+#                  the Worker's queries from sharing that budget with your own
+#                  dashboard and API use.
+#                  https://developers.cloudflare.com/fundamentals/api/reference/limits/
+#   HASH_SALT      long random string (e.g. `openssl rand -hex 32`); salts the
+#                  daily visitor hash. Required: /collect answers 503 without it.
 
 [vars]
 ALLOWED_ORIGIN = "https://ryanw0608.github.io"
+# Base path every counted page must start with. If the site moves (new base
+# path or its own domain), change this together with ALLOWED_ORIGIN, or
+# /collect will silently drop every beacon.
+PATH_PREFIX = "/HomePage/"
 
-# First-party traffic storage (free tier: ~100k writes/day, 90-day retention).
+# Workers Logs, so console.error output (upstream failures) can be read in the
+# dashboard. Invocation logs are off: they would store every request's
+# headers, including the visitor's ip (cf-connecting-ip), for up to 7 days.
+# https://developers.cloudflare.com/workers/observability/logs/workers-logs/
+[observability]
+enabled = true
+
+[observability.logs]
+enabled = true
+invocation_logs = false
+
+# First-party traffic storage. Workers Free: 100,000 data points written and
+# 10,000 read queries (SQL API calls) a day; data is kept three months.
+# https://developers.cloudflare.com/analytics/analytics-engine/pricing/
 [[analytics_engine_datasets]]
 binding = "TRAFFIC"
 dataset = "homepage_traffic"
+
+# Optional: Workers Rate Limiting binding, a limit on /collect writes per
+# network (salted hash of the ip, or of its IPv6 /64; index.js uses it only if
+# COLLECT_LIMITER exists). Unlike the in-isolate limits in index.js it is
+# shared by all isolates in a Cloudflare location, so it also holds when one
+# client's requests land on many isolates (counts sync in the background, so
+# bursts can overshoot). Limits are approximate and per location.
+# Cloudflare's docs advise against ip keys because many people can share one
+# ip; 120 writes a minute is far above what a shared NAT sends to this site,
+# and beacons over the limit are only not counted. Needs Wrangler >= 4.36.0;
+# period must be 10 or 60 seconds; namespace_id is any positive integer (as a
+# string) not used by another rate limiter in the account. The docs page does
+# not say which plans include it, so check on first deploy.
+# https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/
+#
+# [[ratelimits]]
+# name = "COLLECT_LIMITER"
+# namespace_id = "1001"
+#
+#   [ratelimits.simple]
+#   limit = 120
+#   period = 60
