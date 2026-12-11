@@ -3,74 +3,96 @@ import SiteShell from "@/layouts/SiteShell.astro";
 import { site } from "@/lib/site";
 import worldDots from "@/data/world-dots.json";
 
-// Group dots per country so the client lights whole countries by toggling
-// one <g> class. Rendered at build time: the map shape needs no JavaScript.
+const configured = Boolean(site.siteApi);
+
+// Group dots into one <path> per country (M x y h0 + round stroke-linecap
+// renders identical circles while cutting the SVG from ~7,031 nodes to ~170).
+// Rendered at build time: the map shape needs no JavaScript.
 const groups = new Map<string, [number, number][]>();
 for (const [col, row, cc] of worldDots.dots as [number, number, string][]) {
   if (!groups.has(cc)) groups.set(cc, []);
   groups.get(cc)!.push([col, row]);
 }
-const countries = [...groups.entries()];
+const countryPaths = [...groups.entries()].map(([cc, dots]) => ({
+  cc,
+  d: dots.map(([x, y]) => `M${x + 0.5} ${y + 0.5}h0`).join("")
+}));
 const viewW = worldDots.cols;
 const viewH = worldDots.rows;
 ---
 
-<SiteShell title="Visitors" description="Live visitor map and traffic stats for this site.">
+<SiteShell
+  title="Visitors"
+  description={configured
+    ? "Live visitor map and traffic stats for this site."
+    : "Visitor statistics for this site (not switched on yet)."}
+  noindex={!configured}
+>
   <section class="container stats-page" data-stats-page data-api={site.siteApi}>
     <header class="stats-header rise">
       <h1 class="display-title">Visitors</h1>
-      <p class="stats-meta">
-        <span class="live-dot" data-live-dot aria-hidden="true"></span>
-        <span data-active-count>–</span> online now
-        <span class="sep">·</span>
-        <span data-total-visitors>–</span> visitors / 30 days
-        <span class="sep">·</span>
-        <span data-total-views>–</span> pageviews
-      </p>
+      {
+        configured ? (
+          <p class="stats-meta">
+            <span class="live-dot" data-live-dot aria-hidden="true"></span>
+            <span data-active-count>–</span> online now
+            <span class="sep">·</span>
+            <span data-total-visitors>–</span> visitors / 30 days
+            <span class="sep">·</span>
+            <span data-total-views>–</span> pageviews
+          </p>
+        ) : (
+          <p class="page-lede">Visitor statistics are not switched on yet.</p>
+        )
+      }
     </header>
 
-    <figure class="map-frame">
+    <figure class:list={["map-frame", { "map-frame-static": !configured }]}>
       <svg
         viewBox={`0 0 ${viewW} ${viewH}`}
         role="img"
-        aria-label="Dot-matrix world map highlighting countries visitors come from"
+        aria-label={configured
+          ? "Dot-matrix world map highlighting countries visitors come from"
+          : "Dot-matrix world map"}
         data-world-map
       >
-        {
-          countries.map(([cc, dots]) => (
-            <g data-cc={cc}>
-              {dots.map(([x, y]) => (
-                <circle cx={x + 0.5} cy={y + 0.5} r="0.42" />
-              ))}
-            </g>
-          ))
-        }
+        {countryPaths.map(({ cc, d }) => <path data-cc={cc} d={d} />)}
       </svg>
-      <figcaption class="map-legend" data-map-legend>
-        <span class="legend-item"><span class="swatch sw-base" aria-hidden="true"></span>Land</span>
-        <span class="legend-item"><span class="swatch sw-lit" aria-hidden="true"></span>Visitors</span>
-        <span class="legend-note" data-map-note>Waiting for data…</span>
-      </figcaption>
+      {
+        configured && (
+          <figcaption class="map-legend" data-map-legend>
+            <span class="legend-item"><span class="swatch sw-base" aria-hidden="true"></span>Land</span>
+            <span class="legend-item"><span class="swatch sw-lit" aria-hidden="true"></span>Visitors</span>
+            <span class="legend-note" data-map-note>Waiting for data…</span>
+          </figcaption>
+        )
+      }
     </figure>
 
-    <div class="stats-grid">
-      <section aria-labelledby="countries-label">
-        <p class="term-label" id="countries-label">Top countries</p>
-        <ol class="stat-list" data-list-countries></ol>
-      </section>
-      <section aria-labelledby="pages-label">
-        <p class="term-label" id="pages-label">Top pages</p>
-        <ol class="stat-list" data-list-pages></ol>
-      </section>
-      <section aria-labelledby="referrers-label">
-        <p class="term-label" id="referrers-label">Referrers</p>
-        <ol class="stat-list" data-list-referrers></ol>
-      </section>
-    </div>
+    {
+      configured && (
+        <>
+          <div class="stats-grid">
+            <section aria-labelledby="countries-label">
+              <p class="term-label" id="countries-label">Top countries</p>
+              <ol class="stat-list" data-list-countries></ol>
+            </section>
+            <section aria-labelledby="pages-label">
+              <p class="term-label" id="pages-label">Top pages</p>
+              <ol class="stat-list" data-list-pages></ol>
+            </section>
+            <section aria-labelledby="referrers-label">
+              <p class="term-label" id="referrers-label">Referrers</p>
+              <ol class="stat-list" data-list-referrers></ol>
+            </section>
+          </div>
 
-    <p class="stats-foot" data-stats-foot>
-      First-party analytics: no cookies, no fingerprinting. Refreshes every 60 seconds.
-    </p>
+          <p class="stats-foot" data-stats-foot>
+            First-party analytics: no cookies, no fingerprinting. Refreshes every 60 seconds.
+          </p>
+        </>
+      )
+    }
   </section>
 </SiteShell>
 
@@ -78,13 +100,8 @@ const viewH = worldDots.rows;
   const page = document.querySelector<HTMLElement>("[data-stats-page]");
   const api = page?.dataset.api;
 
-  const note = document.querySelector<HTMLElement>("[data-map-note]");
-
-  if (!page) {
-    // no-op
-  } else if (!api) {
-    if (note) note.textContent = "Visitor statistics are not switched on yet.";
-  } else {
+  if (page && api) {
+    const note = document.querySelector<HTMLElement>("[data-map-note]");
     const regionNames = new Intl.DisplayNames(["en"], { type: "region" });
     const countryName = (cc: string) => {
       try {
@@ -95,6 +112,8 @@ const viewH = worldDots.rows;
     };
 
     const fmt = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(1)}k` : String(n));
+    let lastMain = 0;
+    let lastActive = 0;
 
     async function get(metric: string) {
       const res = await fetch(`${api}/stats/${metric}`);
@@ -130,6 +149,7 @@ const viewH = worldDots.rows;
     }
 
     async function refreshMain() {
+      lastMain = Date.now();
       try {
         const [summary, countries, pages, referrers] = await Promise.all([
           get("summary"),
@@ -147,18 +167,18 @@ const viewH = worldDots.rows;
 
         const rows: { x: string; y: number }[] = Array.isArray(countries) ? countries : [];
         const max = rows[0]?.y || 1;
-        document.querySelectorAll<SVGGElement>("[data-cc]").forEach((g) => {
-          g.classList.remove("lit-1", "lit-2", "lit-3");
+        document.querySelectorAll<SVGPathElement>("[data-cc]").forEach((el) => {
+          el.classList.remove("lit-1", "lit-2", "lit-3");
         });
         rows.forEach((row) => {
-          const g = document.querySelector<SVGGElement>(`[data-cc="${row.x}"]`);
-          if (!g) return;
+          const el = document.querySelector<SVGPathElement>(`[data-cc="${CSS.escape(row.x)}"]`);
+          if (!el) return;
           const ratio = row.y / max;
-          g.classList.add(ratio > 0.66 ? "lit-3" : ratio > 0.25 ? "lit-2" : "lit-1");
-          g.querySelector("title")?.remove();
+          el.classList.add(ratio > 0.66 ? "lit-3" : ratio > 0.25 ? "lit-2" : "lit-1");
+          el.querySelector("title")?.remove();
           const title = document.createElementNS("http://www.w3.org/2000/svg", "title");
           title.textContent = `${countryName(row.x)} — ${row.y} ${row.y === 1 ? "visitor" : "visitors"}`;
-          g.prepend(title);
+          el.prepend(title);
         });
 
         if (note) {
@@ -178,6 +198,7 @@ const viewH = worldDots.rows;
     }
 
     async function refreshActive() {
+      lastActive = Date.now();
       try {
         const active = await get("active");
         const count = active?.visitors ?? 0;
@@ -189,16 +210,31 @@ const viewH = worldDots.rows;
       }
     }
 
-    refreshMain();
-    refreshActive();
-    setInterval(refreshMain, 60000);
-    setInterval(refreshActive, 10000);
+    if (document.visibilityState === "visible") {
+      refreshMain();
+      refreshActive();
+    }
+
+    setInterval(() => {
+      if (document.visibilityState === "visible") refreshMain();
+    }, 60000);
+    setInterval(() => {
+      if (document.visibilityState === "visible") refreshActive();
+    }, 10000);
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState !== "visible") return;
+      const now = Date.now();
+      if (now - lastMain >= 60000) refreshMain();
+      if (now - lastActive >= 10000) refreshActive();
+    });
   }
 </script>
 
 <style>
   .stats-page {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 1.6rem;
     padding-top: clamp(3rem, 8vw, 5rem);
   }
@@ -256,27 +292,34 @@ const viewH = worldDots.rows;
     padding: 1rem 1rem 0.75rem;
   }
 
+  .map-frame-static {
+    padding: 1rem;
+  }
+
   svg {
     display: block;
     width: 100%;
     height: auto;
   }
 
-  svg circle {
-    fill: color-mix(in oklab, var(--fg) 14%, transparent);
-    transition: fill 400ms ease;
+  svg path[data-cc] {
+    fill: none;
+    stroke: color-mix(in oklab, var(--fg) 14%, transparent);
+    stroke-width: 0.84;
+    stroke-linecap: round;
+    transition: stroke 400ms ease;
   }
 
-  svg g.lit-1 circle {
-    fill: color-mix(in oklab, var(--accent) 45%, transparent);
+  svg path.lit-1 {
+    stroke: color-mix(in oklab, var(--accent) 45%, transparent);
   }
 
-  svg g.lit-2 circle {
-    fill: color-mix(in oklab, var(--accent) 72%, transparent);
+  svg path.lit-2 {
+    stroke: color-mix(in oklab, var(--accent) 72%, transparent);
   }
 
-  svg g.lit-3 circle {
-    fill: var(--accent);
+  svg path.lit-3 {
+    stroke: var(--accent);
   }
 
   .map-legend {
