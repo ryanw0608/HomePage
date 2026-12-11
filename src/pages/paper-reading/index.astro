@@ -3,7 +3,7 @@ import { getCollection } from "astro:content";
 
 import EntryRow from "@/components/EntryRow.astro";
 import SiteShell from "@/layouts/SiteShell.astro";
-import { byDateDesc, entryPath, listedEntries, readingTime } from "@/lib/content";
+import { annotatedPath, byDateDesc, entryPath, listedEntries, readingTime } from "@/lib/content";
 
 const papers = listedEntries(await getCollection("paper-reading")).sort(byDateDesc);
 
@@ -46,6 +46,7 @@ const groups = reviewYears.map((year) => ({
                 lang={paper.data.language}
                 status={paper.data.status}
                 rating={paper.data.rating}
+                annotatedHref={annotatedPath(paper)}
               />
             ))}
           </div>

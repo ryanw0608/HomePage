@@ -4,7 +4,7 @@ import { getCollection, render } from "astro:content";
 import { mdxComponents } from "@/components/mdx";
 import Verdict from "@/components/mdx/Verdict.astro";
 import ArticleLayout from "@/layouts/ArticleLayout.astro";
-import { entrySlug, publicEntries, readingTime } from "@/lib/content";
+import { annotatedPath, entrySlug, publicEntries, readingTime } from "@/lib/content";
 import { htmlLang } from "@/lib/site";
 
 export async function getStaticPaths() {
@@ -24,6 +24,7 @@ const minutes = readingTime(paper.body ?? "");
 
 // The verdict strip renders automatically from frontmatter — authors never
 // duplicate rating/recommendation/reproducible inside the MDX body.
+const annotatedHref = annotatedPath(paper);
 const hasVerdict = Boolean(paper.data.rating || paper.data.recommendation || paper.data.reproducible);
 ---
 
@@ -48,6 +49,17 @@ const hasVerdict = Boolean(paper.data.rating || paper.data.recommendation || pap
   unlisted={paper.data.visibility === "unlisted"}
 >
   {
+    annotatedHref && (
+      <a class="annotated-card" href={annotatedHref}>
+        <span class="annotated-kicker">双栏精读 · Annotated edition</span>
+        <span class="annotated-title">Read the paper side by side: original, Chinese translation, and notes →</span>
+        <span class="annotated-desc">
+          逐段英文原文对照中文译文和批注，配重画的图和图解。
+        </span>
+      </a>
+    )
+  }
+  {
     hasVerdict && (
       <Verdict
         rating={paper.data.rating}
@@ -58,3 +70,46 @@ const hasVerdict = Boolean(paper.data.rating || paper.data.recommendation || pap
   }
   <Content components={mdxComponents} />
 </ArticleLayout>
+
+<style>
+  .annotated-card {
+    display: grid;
+    gap: 0.3rem;
+    margin-block: 0 1.6rem;
+    border: 1px solid color-mix(in oklab, var(--accent) 35%, var(--line));
+    border-radius: 14px;
+    background: color-mix(in oklab, var(--accent) 7%, var(--bg));
+    padding: 1.05rem 1.25rem 1.15rem;
+    color: var(--fg);
+    text-decoration: none;
+    transition:
+      border-color 180ms ease,
+      transform 240ms var(--ease-out);
+  }
+
+  .annotated-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }
+
+  .annotated-kicker {
+    color: var(--accent);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+  }
+
+  .annotated-title {
+    font-family: var(--font-serif);
+    font-size: 1.2rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .annotated-desc {
+    color: var(--muted);
+    font-size: 0.92rem;
+    line-height: 1.6;
+  }
+</style>
+

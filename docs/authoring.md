@@ -29,6 +29,21 @@ npm run dev       # live preview at localhost:4321/HomePage/
 The scaffold stamps today's date, `draft: true`, and enum defaults that pass validation. Slugs are
 ASCII kebab-case and permanent once published.
 
+## Annotated editions (双栏精读)
+
+A paper note can link to a standalone, self-contained annotated page (original text, Chinese
+translation, and paragraph notes side by side — e.g. the pages built under `~/reading/<name>/`):
+
+```bash
+npm run annotated -- attention-is-all-you-need "/home/ryanw/reading/attention/Attention Is All You Need.html"
+```
+
+This copies the page to `public/paper-reading/<slug>/annotated/index.html` (served at
+`/paper-reading/<slug>/annotated/`). Then set `annotated: true` in the note's frontmatter: the
+reading index, the homepage, and the note itself show the entry point. The build fails if a note
+says `annotated: true` but the page is missing. Re-run the command whenever the source page is
+regenerated.
+
 ## Language policy
 
 - **Paper-reading deep notes: Chinese** (`language: "zh"`). The deep-dive audience is the lab; the

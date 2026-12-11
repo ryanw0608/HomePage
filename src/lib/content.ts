@@ -1,3 +1,5 @@
+import { existsSync } from "node:fs";
+
 import type { CollectionEntry } from "astro:content";
 
 import { site } from "@/lib/site";
@@ -35,6 +37,17 @@ export function entrySlug(entry: { id: string }): string {
 
 export function entryPath(collection: "paper-reading", entry: { id: string }): string {
   return `${import.meta.env.BASE_URL}${collection}/${entry.id}/`;
+}
+
+// Link to a paper note's annotated edition, or undefined. Fails the build
+// when a note claims `annotated: true` but the page was never copied in.
+export function annotatedPath(entry: { id: string; data: { annotated?: boolean } }): string | undefined {
+  if (!entry.data.annotated) return undefined;
+  const file = `public/paper-reading/${entry.id}/annotated/index.html`;
+  if (!existsSync(file)) {
+    throw new Error(`${entry.id}: annotated: true but ${file} is missing (npm run annotated -- ${entry.id} <file.html>)`);
+  }
+  return `${import.meta.env.BASE_URL}paper-reading/${entry.id}/annotated/`;
 }
 
 export function absoluteEntryUrl(collection: "paper-reading", entry: { id: string }): string {
