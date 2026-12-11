@@ -188,18 +188,23 @@ export function initReading(): void {
   /* ---------- figure zoom: a button per figure, native modal dialog ---------- */
   // showModal() makes the page behind inert (Tab stays in the dialog), Esc
   // closes it natively, and focus goes back to the figure's button. The
-  // dialog itself scrolls, so arrow keys pan a large figure while the close
-  // button has focus. The figures keep their own image semantics; the
-  // button next to each one is the control (mouse users can also click the
-  // figure itself).
+  // dialog is an opaque bar (tip and close button) above a separate scroll
+  // area, so the controls never cover the figure. Arrow, Page and Home/End
+  // keys pan the figure whether the close button or the scroll area has
+  // focus. The figures keep their own image semantics; the button next to
+  // each one is the control (mouse users can also click the figure itself).
   const lb = document.createElement("dialog");
   lb.className = "rd-lb";
   lb.setAttribute("aria-label", "放大的图");
   lb.innerHTML =
+    '<div class="rd-lb-bar">' +
+    '<p class="rd-lb-tip" aria-hidden="true"><span class="k">点击任意处或按 Esc 关闭</span><span class="t">轻点任意处关闭</span></p>' +
     '<button class="rd-lb-close" type="button" aria-label="关闭放大的图"><span aria-hidden="true">×</span></button>' +
-    '<div class="rd-lb-in"></div>' +
-    '<p class="rd-lb-tip" aria-hidden="true"><span class="k">点击任意处或按 Esc 关闭</span><span class="t">轻点任意处关闭</span></p>';
+    "</div>" +
+    '<div class="rd-lb-scroll" role="group" aria-label="放大的图，方向键可平移"><div class="rd-lb-in"></div></div>' +
+    '<div class="rd-lb-ring" aria-hidden="true"></div>';
   root.appendChild(lb);
+  const lbScroll = lb.querySelector<HTMLElement>(".rd-lb-scroll")!;
   const lbIn = lb.querySelector<HTMLElement>(".rd-lb-in")!;
   let opener: HTMLButtonElement | null = null;
 
@@ -234,7 +239,11 @@ export function initReading(): void {
     }
     opener = button;
     lb.showModal();
-    lb.scrollTo(0, 0);
+    lbScroll.scrollTo(0, 0);
+    // A Tab stop (with its own focus ring) only when there is something to pan.
+    const pans = lbScroll.scrollWidth > lbScroll.clientWidth || lbScroll.scrollHeight > lbScroll.clientHeight;
+    if (pans) lbScroll.tabIndex = 0;
+    else lbScroll.removeAttribute("tabindex");
   }
 
   lb.addEventListener("close", () => {
@@ -244,6 +253,28 @@ export function initReading(): void {
   });
   // Anywhere, the close button included.
   lb.addEventListener("click", () => lb.close());
+  // Keys that scroll: the scroll area handles them itself when it has focus;
+  // from the close button they are passed on to it (the page behind must not
+  // move).
+  lb.addEventListener("keydown", (event) => {
+    if (event.target === lbScroll || event.altKey || event.ctrlKey || event.metaKey) return;
+    const line = 40;
+    const page = lbScroll.clientHeight * 0.875;
+    const delta: Record<string, [number, number]> = {
+      ArrowLeft: [-line, 0],
+      ArrowRight: [line, 0],
+      ArrowUp: [0, -line],
+      ArrowDown: [0, line],
+      PageUp: [0, -page],
+      PageDown: [0, page],
+      Home: [0, -lbScroll.scrollHeight],
+      End: [0, lbScroll.scrollHeight]
+    };
+    const step = delta[event.key];
+    if (!step) return;
+    event.preventDefault();
+    lbScroll.scrollBy(step[0], step[1]);
+  });
 
   const zoomIcon =
     '<svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18"><circle cx="8.5" cy="8.5" r="5.25"/><path d="M12.4 12.4 17 17M8.5 6.2v4.6M6.2 8.5h4.6"/></svg>';
