@@ -18,12 +18,15 @@ import SiteShell from "@/layouts/SiteShell.astro";
 <style>
   .pubs-page {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 2.8rem;
     padding-top: clamp(3rem, 8vw, 5rem);
   }
 
   .pub-list {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-inline-size: 0;
     gap: 3.5rem;
   }
 </style>

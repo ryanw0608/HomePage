@@ -98,6 +98,8 @@ const asset = (path: string) => `${base}${path.replace(/^\/+/, "")}`;
 <style>
   .pub {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-inline-size: 0;
     gap: 1.4rem;
   }
 
@@ -156,6 +158,8 @@ const asset = (path: string) => `${base}${path.replace(/^\/+/, "")}`;
 
   .pub-body {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-inline-size: 0;
     gap: 0.5rem;
   }
 
@@ -247,6 +251,7 @@ const asset = (path: string) => `${base}${path.replace(/^\/+/, "")}`;
     flex-wrap: wrap;
     align-items: baseline;
     gap: 0.5rem;
+    min-inline-size: 0;
     margin-top: 0.5rem;
   }
 
@@ -272,8 +277,14 @@ const asset = (path: string) => `${base}${path.replace(/^\/+/, "")}`;
     color: var(--accent);
   }
 
+  .pub-bib {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+
   .pub-bib[open] {
     flex-basis: 100%;
+    inline-size: 100%;
   }
 
   .pub-bib summary {
@@ -291,6 +302,7 @@ const asset = (path: string) => `${base}${path.replace(/^\/+/, "")}`;
   }
 
   .pub-bib pre {
+    max-inline-size: 100%;
     overflow-x: auto;
     margin: 0.6rem 0 0;
     border: 1px solid var(--line);
