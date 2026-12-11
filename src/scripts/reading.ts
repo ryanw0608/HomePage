@@ -5,7 +5,7 @@
  *
  * - sticky section nav: scrollspy, centring, arrows/masks, wheel and drag
  * - right (notes) column: overflow state, fade hint, per-row progress
- * - figure lightbox, keyboard accessible
+ * - figure zoom: a button per figure opens a native modal <dialog>
  */
 export function initReading(): void {
   const root = document.querySelector<HTMLElement>(".rd");
@@ -184,34 +184,42 @@ export function initReading(): void {
   );
   track.addEventListener("dragstart", (event) => event.preventDefault());
 
-  /* ---------- lightbox (img + inline svg), keyboard accessible ---------- */
-  const lb = document.createElement("div");
+  /* ---------- figure zoom: a button per figure, native modal dialog ---------- */
+  // showModal() makes the page behind inert (Tab stays in the dialog), Esc
+  // closes it natively, and focus goes back to the figure's button. The
+  // dialog itself scrolls, so arrow keys pan a large figure while the close
+  // button has focus. The figures keep their own image semantics; the
+  // button next to each one is the control (mouse users can also click the
+  // figure itself).
+  const lb = document.createElement("dialog");
   lb.className = "rd-lb";
-  lb.setAttribute("role", "dialog");
-  lb.setAttribute("aria-modal", "true");
   lb.setAttribute("aria-label", "放大的图");
-  lb.tabIndex = -1;
-  lb.innerHTML = '<div class="rd-lb-in"></div><div class="rd-lb-tip">点击任意处或按 Esc 关闭</div>';
+  lb.innerHTML =
+    '<button class="rd-lb-close" type="button" aria-label="关闭放大的图"><span aria-hidden="true">×</span></button>' +
+    '<div class="rd-lb-in"></div>' +
+    '<p class="rd-lb-tip" aria-hidden="true"><span class="k">点击任意处或按 Esc 关闭</span><span class="t">轻点任意处关闭</span></p>';
   root.appendChild(lb);
-  const lbIn = lb.firstElementChild as HTMLElement;
-  let opener: HTMLElement | SVGElement | null = null;
+  const lbIn = lb.querySelector<HTMLElement>(".rd-lb-in")!;
+  let opener: HTMLButtonElement | null = null;
 
-  function openLb(el: HTMLElement | SVGElement): void {
-    lbIn.innerHTML = "";
+  function openLb(el: HTMLImageElement | SVGSVGElement, button: HTMLButtonElement): void {
+    if (lb.open) return;
     const shown = el.getBoundingClientRect();
     if (el instanceof HTMLImageElement) {
+      // Larger than on the page, at most the file's own size: fit the
+      // window on a desktop, about twice the page size on a phone.
       const img = new Image();
       img.src = el.currentSrc || el.src;
       img.alt = el.alt;
       const nw = el.naturalWidth || shown.width;
       const nh = el.naturalHeight || shown.height;
-      const w = Math.max(nw, shown.width);
+      const w = Math.max(shown.width, Math.min(nw, Math.max(window.innerWidth - 56, shown.width * 2)));
       img.style.width = `${w}px`;
       img.style.height = `${(w * nh) / nw}px`;
-      lbIn.appendChild(img);
+      lbIn.replaceChildren(img);
     } else {
       const svg = el.cloneNode(true) as SVGSVGElement;
-      const vb = (el as SVGSVGElement).viewBox?.baseVal;
+      const vb = el.viewBox?.baseVal;
       const ratio = vb && vb.width ? vb.height / vb.width : shown.height / shown.width;
       const w = Math.max(shown.width, Math.min(window.innerWidth * 0.94, shown.width * 2.2));
       svg.setAttribute("width", String(w));
@@ -219,45 +227,40 @@ export function initReading(): void {
       svg.style.width = `${w}px`;
       svg.style.height = `${w * ratio}px`;
       svg.style.minWidth = "0";
+      svg.style.maxWidth = "none";
       svg.removeAttribute("class");
-      svg.removeAttribute("tabindex");
-      svg.removeAttribute("role");
-      lbIn.appendChild(svg);
+      lbIn.replaceChildren(svg);
     }
-    opener = el;
-    lb.classList.add("on");
-    lb.scrollTop = 0;
-    lb.scrollLeft = 0;
-    lb.focus();
+    opener = button;
+    lb.showModal();
+    lb.scrollTo(0, 0);
   }
 
-  function closeLb(): void {
-    if (!lb.classList.contains("on")) return;
-    lb.classList.remove("on");
-    lbIn.innerHTML = "";
-    opener?.focus();
+  lb.addEventListener("close", () => {
+    lbIn.replaceChildren();
+    opener?.focus({ preventScroll: true });
     opener = null;
-  }
-
-  lb.addEventListener("click", closeLb);
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") closeLb();
   });
+  // Anywhere, the close button included.
+  lb.addEventListener("click", () => lb.close());
 
-  for (const el of root.querySelectorAll<HTMLElement | SVGElement>("img.zoom, svg.zoom")) {
-    el.tabIndex = 0;
-    if (el instanceof HTMLImageElement) el.setAttribute("role", "button");
-    el.setAttribute("aria-haspopup", "dialog");
-    el.addEventListener("click", (event) => {
-      event.preventDefault();
-      openLb(el);
-    });
-    el.addEventListener("keydown", (event) => {
-      const key = (event as KeyboardEvent).key;
-      if (key !== "Enter" && key !== " ") return;
-      event.preventDefault();
-      openLb(el);
-    });
+  const zoomIcon =
+    '<svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18"><circle cx="8.5" cy="8.5" r="5.25"/><path d="M12.4 12.4 17 17M8.5 6.2v4.6M6.2 8.5h4.6"/></svg>';
+  for (const el of root.querySelectorAll<HTMLImageElement | SVGSVGElement>("img.zoom, svg.zoom")) {
+    const box = el.closest<HTMLElement>(".svgwrap") ?? el;
+    const wrap = document.createElement("div");
+    wrap.className = "rd-zoomable";
+    box.replaceWith(wrap);
+    wrap.append(box);
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "rd-zoom-btn";
+    button.setAttribute("aria-haspopup", "dialog");
+    button.setAttribute("aria-label", "放大这张图");
+    button.innerHTML = zoomIcon;
+    wrap.append(button);
+    button.addEventListener("click", () => openLb(el, button));
+    el.addEventListener("click", () => openLb(el, button));
   }
 
   // Opening a details block changes only its own row.
