@@ -33,13 +33,12 @@ export function entrySlug(entry: { id: string }): string {
   return entry.id;
 }
 
-export function entryPath(collection: "course-notes" | "paper-reading", entry: { id: string }): string {
+export function entryPath(collection: "paper-reading", entry: { id: string }): string {
   return `${import.meta.env.BASE_URL}${collection}/${entry.id}/`;
 }
 
-export function absoluteEntryUrl(collection: "course-notes" | "paper-reading", entry: { id: string }): string {
+export function absoluteEntryUrl(collection: "paper-reading", entry: { id: string }): string {
   return new URL(`${collection}/${entry.id}/`, site.url).toString();
 }
 
-export type CourseNote = CollectionEntry<"course-notes">;
 export type PaperReading = CollectionEntry<"paper-reading">;

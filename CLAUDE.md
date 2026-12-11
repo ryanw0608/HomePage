@@ -46,39 +46,44 @@ The latest deployment succeeded after enabling GitHub Pages Source = GitHub Acti
 
 ## Suggested First Action
 
-**Active project: Studio (Notion-grade editor at `/studio/`).** P0 + P1a are live; the "Where
-work paused" section of `docs/handoff/claude-code-handoff.md` says exactly what is done, what
-is next (P1b: live preview, diff review, properties panel), and which owner-side setup steps
-are still pending. For content sessions instead, open `docs/authoring.md`.
+**2026-12-11 owner decisions (override older sections below and in the handoff doc):**
+
+- Studio (`/studio/` web editor) is **removed for good** — the site has no note-editing
+  feature. Notes are written locally as MDX (`npm run new:paper`) and published by push.
+- Course notes and the learning map are **removed**. Collections left: `paper-reading`, `digest`.
+- **Publications** are live data in `src/data/publications.ts` (Arbora, arXiv:2611.38735, with
+  the lab README's light/dark animated figure). Venue stays "arXiv preprint" until acceptance.
+- Visitor statistics (`/stats/`) **must be kept**.
+- Visual direction is being redone: owner finds Terminal Luxe "浮夸但不高级". Wanted: refined,
+  comfortable reading experience; tasteful, purposeful animation is fine (not required to be
+  quiet). Read the top section of `docs/handoff/claude-code-handoff.md` for the current state.
 
 ## Authoring & Automation Surfaces
 
-- Web editor: **Studio** at `/studio/` (Notion-grade block editor, in progress; plan in
-  `~/.claude/plans/bright-bouncing-aurora.md`). Sveltia `/admin` retired 2026-07-07 (P0) —
-  shared schemas now live in `src/lib/schema/frontmatter.ts`, templates in
-  `src/lib/templates.mjs`, note index endpoint at `/studio/notes.json`.
+- No web editor (Studio removed 2026-12-11). Schemas live in `src/lib/schema/frontmatter.ts`,
+  the paper-note template in `src/lib/templates.mjs`.
 - Site agent: `agent` job in `.github/workflows/ci.yml` + `scripts/agent/` — GLM (Zhipu API) refreshes
   `src/data/overview.json` daily and writes `/digest/` weekly, always via reviewed PRs, always
   derived from committed notes only. Requires `ZHIPU_API_KEY` Actions secret.
 - Analytics: fully first-party + live visitor world map at `/stats/` (terminal dot-matrix,
   real-time online count). An inline beacon in `SiteShell.astro` (gated on `site.siteApi`) posts
   to the `site-api` Cloudflare Worker (`workers/site-api/`), which stores events in Cloudflare
-  Analytics Engine and serves the map's queries; the same Worker hosts the Studio AI proxy.
+  Analytics Engine and serves the map's queries.
   No cookies; daily-salted visitor hash. Owner setup: `docs/admin-setup.md` Part B.
 
 ## Content System Rules
 
 - MDX components are injected globally via `src/components/mdx/index.ts` — notes never import them.
-- Taxonomy keys (`src/data/taxonomy.ts`) are strict enums; register new tags/areas/courses there
+- Taxonomy keys (`src/data/taxonomy.ts`) are strict enums; register new tags/areas there
   first or the build fails (intended).
-- Frontmatter schemas are shared: edit `src/lib/schema/frontmatter.ts` (consumed by
-  content.config.ts and Studio) — never fork field definitions.
+- Frontmatter schemas: edit `src/lib/schema/frontmatter.ts` (consumed by content.config.ts) —
+  never fork field definitions.
 - Visibility: `draft: true` = WIP never built; `visibility: unlisted` = URL-only (excluded from
   indexes/RSS/Pagefind/robots); `visibility: private` = never built. Agent summarizes public only.
-- Language policy: paper deep-dives zh with a mandatory English `tldr`; course notes en.
+- Language policy: paper deep-dives zh with a mandatory English `tldr`.
 - Paper verdict fields (`rating`/`recommendation`/`reproducible`) live in frontmatter and render
   automatically — never hand-write a `<Verdict>` in a paper note.
-- Scaffold new notes with `npm run new:paper` / `npm run new:note`.
+- Scaffold new notes with `npm run new:paper`.
 
 ## Model Policy
 

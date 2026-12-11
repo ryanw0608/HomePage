@@ -8,13 +8,6 @@ export const areas = {
   "frontend-engineering": { label: "Frontend Engineering" }
 } as const;
 
-export const courses = {
-  "ml-foundations": {
-    label: "Machine Learning Foundations",
-    area: "machine-learning"
-  }
-} as const satisfies Record<string, { label: string; area: keyof typeof areas }>;
-
 export const tags = {
   optimization: { label: "Optimization" },
   gradients: { label: "Gradients" },
@@ -32,6 +25,5 @@ export const tags = {
   "materials-science": { label: "Materials Science" }
 } as const;
 
-export type CourseId = keyof typeof courses;
 export type AreaId = keyof typeof areas;
 export type TagId = keyof typeof tags;

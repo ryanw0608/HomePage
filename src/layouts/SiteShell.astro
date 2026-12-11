@@ -32,12 +32,11 @@ const crumbs = segments.map((segment, index) => ({
 const currentPath = Astro.url.pathname;
 const isActive = (pathname: string) => currentPath.startsWith(href(pathname));
 const navItems = [
-  { label: "course-notes", pathname: "course-notes/" },
+  { label: "publications", pathname: "publications/" },
   { label: "paper-reading", pathname: "paper-reading/" },
   { label: "about", pathname: "about/" }
 ];
 
-const noteCount = listedEntries(await getCollection("course-notes")).length;
 const paperCount = listedEntries(await getCollection("paper-reading")).length;
 ---
 
@@ -163,7 +162,7 @@ const paperCount = listedEntries(await getCollection("paper-reading")).length;
           <span class="status-ok" aria-hidden="true">●</span>
           {`© ${new Date().getFullYear()} ${site.name}`}
           <span class="status-counts">
-            {` · ${noteCount} ${noteCount === 1 ? "note" : "notes"} · ${paperCount} ${paperCount === 1 ? "reading" : "readings"}`}
+            {` · ${paperCount} ${paperCount === 1 ? "reading" : "readings"}`}
           </span>
         </p>
         <div class="status-right">

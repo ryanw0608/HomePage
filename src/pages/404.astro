@@ -14,7 +14,6 @@ const href = (pathname = "") => `${base}${pathname.replace(/^\/+/, "")}`;
     <p class="hint">The requested page could not be found. It may have moved, or the address may be mistyped.</p>
     <nav aria-label="Helpful links">
       <a href={href()}>cd ~/</a>
-      <a href={href("course-notes/")}>cd course-notes/</a>
       <a href={href("paper-reading/")}>cd paper-reading/</a>
     </nav>
   </section>

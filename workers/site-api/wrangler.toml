@@ -10,7 +10,6 @@ compatibility_date = "2026-07-01"
 #   CF_ACCOUNT_ID  (text)    Cloudflare account id
 #   CF_API_TOKEN   (secret)  API token with "Account Analytics: Read"
 #   HASH_SALT      (secret)  any random string (salts the daily visitor hash)
-#   ZHIPU_API_KEY  (secret)  GLM coding-plan key (Studio AI; optional until then)
 
 [vars]
 ALLOWED_ORIGIN = "https://ryanw0608.github.io"

@@ -15,7 +15,7 @@ const mode = process.argv.includes("--digest") ? "digest" : "overview";
 
 function loadNotes() {
   const notes = [];
-  for (const collection of ["course-notes", "paper-reading"]) {
+  for (const collection of ["paper-reading"]) {
     const dir = path.join("src", "content", collection);
     if (!existsSync(dir)) continue;
     for (const file of readdirSync(dir)) {

@@ -3,7 +3,6 @@ import { glob } from "astro/loaders";
 import { z } from "astro/zod";
 
 import {
-  courseNoteFields,
   digestFields,
   paperReadingFields,
   refineLanguage,
@@ -14,17 +13,6 @@ function contentId(collectionPath: string) {
   return ({ entry }: { entry: string }) =>
     entry.replace(new RegExp(`^content/${collectionPath}/`), "").replace(/\.(md|mdx)$/u, "");
 }
-
-const courseNotes = defineCollection({
-  loader: glob({
-    pattern: "content/course-notes/*.{md,mdx}",
-    base: "./src",
-    generateId: contentId("course-notes")
-  }),
-  schema: courseNoteFields
-    .extend({ related: z.array(reference("course-notes")).default([]) })
-    .superRefine(refineLanguage)
-});
 
 const paperReading = defineCollection({
   loader: glob({
@@ -52,7 +40,6 @@ const digest = defineCollection({
 });
 
 export const collections = {
-  "course-notes": courseNotes,
   "paper-reading": paperReading,
   digest
 };

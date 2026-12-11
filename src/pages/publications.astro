@@ -1,0 +1,33 @@
+---
+import PublicationEntry from "@/components/PublicationEntry.astro";
+import { publications } from "@/data/publications";
+import SiteShell from "@/layouts/SiteShell.astro";
+---
+
+<SiteShell title="Publications" description="Publications by Yongzhe (Ryan) Wang.">
+  <section class="container pubs-page" aria-labelledby="pubs-page-title">
+    <h1 id="pubs-page-title">Publications</h1>
+    <div class="pub-list">
+      {publications.map((pub) => <PublicationEntry pub={pub} headingLevel="h2" />)}
+    </div>
+  </section>
+</SiteShell>
+
+<style>
+  .pubs-page {
+    display: grid;
+    gap: 2rem;
+    padding-block: clamp(2.5rem, 6vw, 4rem) 1rem;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: 1.7rem;
+    font-weight: 700;
+  }
+
+  .pub-list {
+    display: grid;
+    gap: 3rem;
+  }
+</style>

@@ -8,11 +8,8 @@
     "build": "astro check && astro build && pagefind --site dist",
     "preview": "astro preview",
     "check": "astro check",
-    "test": "vitest run",
-    "test:watch": "vitest",
     "verify": "npm run build",
     "new:paper": "node scripts/new-entry.mjs paper",
-    "new:note": "node scripts/new-entry.mjs course",
     "agent:overview": "node scripts/agent/run.mjs --overview",
     "agent:digest": "node scripts/agent/run.mjs --digest"
   },
