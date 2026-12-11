@@ -33,14 +33,19 @@ const viewH = worldDots.rows;
       <h1 class="display-title">Visitors</h1>
       {
         configured ? (
-          <p class="stats-meta">
-            <span class="live-dot" data-live-dot aria-hidden="true"></span>
-            <span data-active-count>–</span> online now
-            <span class="sep">·</span>
-            <span data-total-visitors>–</span> visitors / 30 days
-            <span class="sep">·</span>
-            <span data-total-views>–</span> pageviews
-          </p>
+          <>
+            <p class="stats-meta">
+              <span class="live-dot" data-live-dot aria-hidden="true"></span>
+              <span data-active-count>–</span> online now
+              <span class="sep">·</span>
+              <span data-total-visitors>–</span> visitors / 30 days
+              <span class="sep">·</span>
+              <span data-total-views>–</span> pageviews
+            </p>
+            <noscript>
+              <p class="stats-noscript">Live visitor numbers require JavaScript.</p>
+            </noscript>
+          </>
         ) : (
           <p class="page-lede">Visitor statistics are not switched on yet.</p>
         )
@@ -257,6 +262,17 @@ const viewH = worldDots.rows;
   .stats-meta .sep {
     color: var(--faint);
     margin-inline: 0.5rem;
+  }
+
+  .stats-noscript {
+    margin: 0.9rem 0 0;
+    border-left: 2px solid var(--accent);
+    border-radius: 0 6px 6px 0;
+    background: var(--surface);
+    padding: 0.6rem 0.9rem;
+    color: var(--fg);
+    font-size: 0.9rem;
+    line-height: 1.55;
   }
 
   .live-dot {
