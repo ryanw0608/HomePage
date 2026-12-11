@@ -11,9 +11,7 @@ Owner decisions this session:
 
 - **Studio removed** (`src/studio/`, `/studio/`, `notes.json`, vitest + converter tests, the
   Worker's `/ai/chat` GLM proxy, React integration). The site has no note-editing feature.
-  The now-unused npm deps (React, BlockNote, unified/remark/rehype extras, acorn, yaml,
-  vitest, jsdom…) are still in `package.json` — prune them together with a lockfile refresh the
-  first time `npm` is allowed to run. GitHub App + `cms-auth` Worker (external) are untouched.
+  GitHub App + `cms-auth` Worker (external) are untouched.
 - **Course notes and learning map removed.** **⌘K search (Pagefind) removed.** **GLM site agent
   removed** (overview block, `/digest/`, `scripts/agent/`, the CI `agent` job and its schedules;
   CI is now build-only). Only collection: `paper-reading`. Unused npm deps pruned (lockfile
@@ -25,7 +23,8 @@ Owner decisions this session:
   under reduced motion). Venue: "arXiv preprint" until accepted.
 - Profile: email `ywan0556@uni.sydney.edu.au`, Google Scholar link added; no avatar, no CV yet.
 - **Visitor statistics must stay** (`/stats/` + beacon). Still inactive: `site.siteApi` is empty
-  because the `site-api` Worker was never deployed (owner step, `docs/admin-setup.md` Part B) —
+  because the `site-api` Worker was never deployed (owner step, `docs/admin-setup.md` →
+  Visitor Statistics) —
   or replace it with self-hosted analytics if the site moves to the server.
 - The GLM agent had failed daily since ~Aug 2026 (Zhipu 429 "余额不足", Coding Plan lapsed).
   51 open `agent/*` PRs + the `agent-error-log` branch remain on GitHub; do not close or delete
