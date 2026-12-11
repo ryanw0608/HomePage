@@ -1,5 +1,6 @@
 import type { CollectionEntry } from "astro:content";
 
+import { withBase } from "@/lib/paths";
 import { readingHtmlProblems } from "@/lib/schema/reading-html.mjs";
 
 type VisibilityData = { draft?: boolean; visibility?: "public" | "unlisted" | "private" };
@@ -34,7 +35,7 @@ export function entrySlug(entry: { id: string }): string {
 }
 
 export function entryPath(collection: "paper-reading", entry: { id: string }): string {
-  return `${import.meta.env.BASE_URL}${collection}/${entry.id}/`;
+  return withBase(`${collection}/${entry.id}/`);
 }
 
 type HtmlNoteEntry = {

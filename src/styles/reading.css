@@ -70,29 +70,9 @@ html:has(.rd) {
 
 .rd-back,
 .rd-end a {
-  display: inline-flex;
-  gap: 0.4rem;
+  /* The rest is the site's .back-link (global.css). */
   border: 0;
-  color: var(--muted);
   font-family: var(--font-sans);
-  font-size: 0.88rem;
-  text-decoration: none;
-  transition: color 160ms ease;
-}
-
-.rd-back span,
-.rd-end a span {
-  transition: transform 220ms var(--ease-out);
-}
-
-.rd-back:hover,
-.rd-end a:hover {
-  color: var(--accent);
-}
-
-.rd-back:hover span,
-.rd-end a:hover span {
-  transform: translateX(-3px);
 }
 
 .rd-kicker {
