@@ -13,8 +13,8 @@ interface Props {
   status?: string;
   rating?: number;
   headingLevel?: "h2" | "h3";
-  /** Link to the paper's annotated edition, if there is one. */
-  annotatedHref?: string;
+  /** Small highlighted chip, e.g. "双栏精读" for annotated readings. */
+  badge?: string;
 }
 
 const {
@@ -29,7 +29,7 @@ const {
   status,
   rating,
   headingLevel = "h2",
-  annotatedHref
+  badge
 } = Astro.props;
 const HeadingTag = headingLevel;
 const displayTags = tags.map((tag) => tagDefinitions[tag as keyof typeof tagDefinitions]?.label ?? tag);
@@ -58,18 +58,8 @@ const tone = status ? statusTone[status] ?? "comment" : undefined;
     </HeadingTag>
     {annotation && <p class="entry-annotation">{annotation}</p>}
     <p class="entry-summary">{summary}</p>
-    {
-      annotatedHref && (
-        <p class="entry-annotated">
-          <a href={annotatedHref}>
-            <span class="annotated-badge">双栏精读</span>
-            Annotated edition: original, translation and notes side by side
-            <span class="annotated-arrow" aria-hidden="true">→</span>
-          </a>
-        </p>
-      )
-    }
     <p class="entry-data" aria-label="Language, status, tags, and reading time">
+      {badge && <span class="entry-badge">{badge}</span>}
       {langLabel && <span class="entry-lang">{langLabel}</span>}
       {status && tone && <span class:list={["entry-status", `tone-${tone}`]}>{status}</span>}
       {displayTags.map((tag) => <span class="entry-tag">{tag}</span>)}
@@ -145,46 +135,12 @@ const tone = status ? statusTone[status] ?? "comment" : undefined;
     line-height: 1.7;
   }
 
-  .entry-annotated {
-    margin: 0.2rem 0 0;
-  }
-
-  .entry-annotated a {
-    display: inline-flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.35rem 0.6rem;
-    border: 1px solid color-mix(in oklab, var(--accent) 35%, var(--line));
-    border-radius: 10px;
-    background: color-mix(in oklab, var(--accent) 6%, var(--bg));
-    padding: 0.45rem 0.8rem;
-    color: var(--fg);
-    font-size: 0.9rem;
-    text-decoration: none;
-    transition: border-color 160ms ease, background-color 160ms ease;
-  }
-
-  .entry-annotated a:hover {
-    border-color: var(--accent);
-    background: color-mix(in oklab, var(--accent) 11%, var(--bg));
-  }
-
-  .annotated-badge {
+  .entry-badge {
     border-radius: 999px;
     background: var(--accent);
-    padding: 0.05rem 0.55rem;
+    padding: 0.1rem 0.6rem;
     color: var(--bg);
-    font-size: 0.78rem;
     font-weight: 650;
-  }
-
-  .annotated-arrow {
-    color: var(--accent);
-    transition: transform 220ms var(--ease-out);
-  }
-
-  .entry-annotated a:hover .annotated-arrow {
-    transform: translateX(3px);
   }
 
   .entry-data {

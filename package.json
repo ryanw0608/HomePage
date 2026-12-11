@@ -10,7 +10,7 @@
     "check": "astro check",
     "verify": "npm run build",
     "new:paper": "node scripts/new-entry.mjs paper",
-    "annotated": "node scripts/annotated.mjs"
+    "html-note": "node scripts/html-note.mjs"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.9",
