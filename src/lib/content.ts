@@ -5,11 +5,14 @@ import { readingHtmlProblems } from "@/lib/schema/reading-html.mjs";
 
 type VisibilityData = { draft?: boolean; visibility?: "public" | "unlisted" | "private" };
 
+// Published = not a draft and not private: what a production build includes.
+export function isPublished(entry: { data: VisibilityData }): boolean {
+  return !entry.data.draft && entry.data.visibility !== "private";
+}
+
 // Everything that gets BUILT: public + unlisted. Dev shows drafts too.
 export function publicEntries<T extends { data: VisibilityData }>(entries: T[]): T[] {
-  return import.meta.env.PROD
-    ? entries.filter((entry) => !entry.data.draft && entry.data.visibility !== "private")
-    : entries;
+  return import.meta.env.PROD ? entries.filter(isPublished) : entries;
 }
 
 // Everything that gets LISTED (indexes, RSS, counts, prev/next, related):
@@ -41,7 +44,7 @@ export function entryPath(collection: "paper-reading", entry: { id: string }): s
 type HtmlNoteEntry = {
   id: string;
   body?: string;
-  data: { format?: "mdx" | "html" };
+  data: { format?: "mdx" | "html" } & VisibilityData;
 };
 
 export function isHtmlNote(entry: HtmlNoteEntry): boolean {
@@ -54,6 +57,9 @@ export function isHtmlNote(entry: HtmlNoteEntry): boolean {
 // still has a body (which would silently never render), or when page.html
 // breaks the rules in src/lib/schema/reading-html.mjs (it is injected with
 // set:html, so a hand edit must not be able to add script or remote loads).
+// A draft or private note is only warned about and left out of the routes,
+// so a note can be committed before its page is imported; it fails the
+// build as soon as it is published.
 export interface ReadingMeta {
   source: string;
   title: string;
@@ -80,25 +86,35 @@ function readingFiles(id: string): { html?: string; meta?: ReadingMeta } {
   return { html: readingPages[`/${readingDir(id)}/page.html`], meta: readingMetas[`/${readingDir(id)}/meta.json`] };
 }
 
-export function checkHtmlNote(entry: HtmlNoteEntry): void {
-  if (!isHtmlNote(entry)) return;
+function htmlNoteProblem(entry: HtmlNoteEntry): string | undefined {
   const dir = readingDir(entry.id);
   const { html, meta } = readingFiles(entry.id);
   if (html === undefined || meta === undefined) {
-    throw new Error(`${entry.id}: format "html" but ${dir}/ is missing (npm run import-reading -- ${entry.id} <file.html>)`);
+    return `${entry.id}: format "html" but ${dir}/ is missing (npm run import-reading -- ${entry.id} <file.html>)`;
   }
   if ((entry.body ?? "").trim() !== "") {
-    throw new Error(`${entry.id}: format "html" notes keep only frontmatter; the content comes from the imported page`);
+    return `${entry.id}: format "html" notes keep only frontmatter; the content comes from the imported page`;
   }
   const problems = readingHtmlProblems(html);
   if (problems.length > 0) {
     const shown = problems.slice(0, 10).map((problem) => `  - ${problem}`).join("\n");
     const more = problems.length > 10 ? `\n  … and ${problems.length - 10} more` : "";
-    throw new Error(
+    return (
       `${entry.id}: ${dir}/page.html breaks the reading-page rules (src/lib/schema/reading-html.mjs):\n${shown}${more}\n` +
-        "Re-import with `npm run import-reading`, or fix the file by hand."
+      "Re-import with `npm run import-reading`, or fix the file by hand."
     );
   }
+  return undefined;
+}
+
+/** True when the entry can get a page; throws for a published html note that cannot. */
+export function checkHtmlNote(entry: HtmlNoteEntry): boolean {
+  if (!isHtmlNote(entry)) return true;
+  const problem = htmlNoteProblem(entry);
+  if (problem === undefined) return true;
+  if (isPublished(entry)) throw new Error(problem);
+  console.warn(`[paper-reading] skipped (draft or private, so no page until it is fixed): ${problem}`);
+  return false;
 }
 
 export function loadReading(id: string): { html: string; meta: ReadingMeta } {
