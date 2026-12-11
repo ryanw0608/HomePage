@@ -11,7 +11,7 @@ import { paperRowProps } from "@/lib/format";
 import { withBase } from "@/lib/paths";
 import { site } from "@/lib/site";
 
-const siteUrl = Astro.site ? new URL(withBase(), Astro.site).toString() : site.url;
+const siteUrl = new URL(withBase(), Astro.site).toString();
 const readings = listedEntries(await getCollection("paper-reading")).sort(byDateDesc);
 const latestReadings = readings.slice(0, 3);
 
