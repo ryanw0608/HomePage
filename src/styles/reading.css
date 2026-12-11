@@ -1439,6 +1439,9 @@ html:has(.rd) {
   min-height: 0;
   overflow: auto;
   overscroll-behavior: contain;
+  /* A classic scrollbar takes the same room whether or not the figure is
+     tall, so reading.ts can size the figure to the width that is left. */
+  scrollbar-gutter: stable;
 }
 
 /* The scroll area is a Tab stop when the figure overflows (arrow keys pan
@@ -1452,7 +1455,9 @@ html:has(.rd) {
 .rd-lb-ring {
   display: none;
   position: absolute;
-  inset: calc(var(--rd-lb-bar) + 4px) 4px 4px;
+  /* Inside the scroll area's own scrollbars (set by reading.ts), so the
+     ring never hides the scrollbar thumb. */
+  inset: calc(var(--rd-lb-bar) + 4px) calc(var(--rd-lb-sb-right, 0px) + 4px) calc(var(--rd-lb-sb-bottom, 0px) + 4px) 4px;
   z-index: 1;
   border: 2px solid #fff;
   border-radius: 6px;
@@ -1464,6 +1469,18 @@ html:has(.rd) {
 
 .rd-lb-scroll:focus-visible ~ .rd-lb-ring {
   display: block;
+}
+
+/* Forced colours drop box-shadow, which leaves a one-colour ring that can
+   vanish on a white figure: keep both bands in the user's own colours. */
+@media (forced-colors: active) {
+  .rd-lb-ring {
+    border-color: CanvasText;
+    box-shadow:
+      0 0 0 2px Canvas,
+      inset 0 0 0 2px Canvas;
+    forced-color-adjust: none;
+  }
 }
 
 .rd-lb-in {
@@ -1478,6 +1495,11 @@ html:has(.rd) {
 .rd-lb-in > :is(img, svg) {
   display: block;
   flex: 0 0 auto;
+  /* reading.ts sizes the figure after the dialog opens and measures the
+     result at once; the reduced-motion rule in global.css would otherwise
+     turn that resize into a 0.01 ms transition and the measurement would
+     see the old size. */
+  transition: none !important;
   max-width: none;
   margin: auto;
   border-radius: 6px;
@@ -1508,6 +1530,7 @@ html:has(.rd) {
 
 /* Two-tone ring: white, with a dark band on both sides. */
 .rd-lb-close:focus-visible {
+  border-radius: 50%; /* the global :focus-visible rule would square it */
   outline: 2px solid #fff;
   outline-offset: 2px;
   box-shadow:

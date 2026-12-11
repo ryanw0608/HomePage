@@ -208,48 +208,71 @@ export function initReading(): void {
   const lbIn = lb.querySelector<HTMLElement>(".rd-lb-in")!;
   let opener: HTMLButtonElement | null = null;
 
-  function openLb(el: HTMLImageElement | SVGSVGElement, button: HTMLButtonElement): void {
-    if (lb.open) return;
-    const shown = el.getBoundingClientRect();
-    if (el instanceof HTMLImageElement) {
-      // Larger than on the page, at most the file's own size: fit the
-      // window on a desktop, about twice the page size on a phone.
-      const img = new Image();
-      img.src = el.currentSrc || el.src;
-      img.alt = el.alt;
-      const nw = el.naturalWidth || shown.width;
-      const nh = el.naturalHeight || shown.height;
-      const w = Math.max(shown.width, Math.min(nw, Math.max(window.innerWidth - 56, shown.width * 2)));
-      img.style.width = `${w}px`;
-      img.style.height = `${(w * nh) / nw}px`;
-      lbIn.replaceChildren(img);
-    } else {
-      const svg = el.cloneNode(true) as SVGSVGElement;
-      const vb = el.viewBox?.baseVal;
-      const ratio = vb && vb.width ? vb.height / vb.width : shown.height / shown.width;
-      let w = Math.max(shown.width, Math.min(window.innerWidth * 0.94, shown.width * 2.2));
-      // On a narrow screen that cap keeps the figure at its page size (often
-      // already wider than the window), so its text stays small: start at
-      // least at the viewBox width, where the text has its nominal size,
-      // and let the canvas pan.
-      if (narrow.matches && vb?.width) w = Math.max(w, vb.width);
-      svg.setAttribute("width", String(w));
-      svg.setAttribute("height", String(w * ratio));
-      svg.style.width = `${w}px`;
-      svg.style.height = `${w * ratio}px`;
-      svg.style.minWidth = "0";
-      svg.style.maxWidth = "none";
-      svg.removeAttribute("class");
-      lbIn.replaceChildren(svg);
-    }
-    opener = button;
-    lb.showModal();
-    lbScroll.scrollTo(0, 0);
+  // The scroll-area ring sits inside the area's own scrollbars (classic
+  // scrollbars take room inside it); the name says "pan" only when it can.
+  function fitScrollArea(): void {
+    lb.style.setProperty("--rd-lb-sb-right", `${lbScroll.offsetWidth - lbScroll.clientWidth}px`);
+    lb.style.setProperty("--rd-lb-sb-bottom", `${lbScroll.offsetHeight - lbScroll.clientHeight}px`);
     // A Tab stop (with its own focus ring) only when there is something to pan.
     const pans = lbScroll.scrollWidth > lbScroll.clientWidth || lbScroll.scrollHeight > lbScroll.clientHeight;
     if (pans) lbScroll.tabIndex = 0;
     else lbScroll.removeAttribute("tabindex");
+    lbScroll.setAttribute("aria-label", pans ? "放大的图，方向键可平移" : "放大的图");
   }
+
+  function openLb(el: HTMLImageElement | SVGSVGElement, button: HTMLButtonElement): void {
+    if (lb.open) return;
+    const shown = el.getBoundingClientRect();
+    let figure: HTMLImageElement | SVGSVGElement;
+    let ratio: number;
+    if (el instanceof HTMLImageElement) {
+      const img = new Image();
+      img.src = el.currentSrc || el.src;
+      img.alt = el.alt;
+      figure = img;
+      ratio = (el.naturalHeight || shown.height) / (el.naturalWidth || shown.width);
+    } else {
+      const svg = el.cloneNode(true) as SVGSVGElement;
+      svg.style.minWidth = "0";
+      svg.style.maxWidth = "none";
+      svg.removeAttribute("class");
+      figure = svg;
+      const vb = el.viewBox?.baseVal;
+      ratio = vb && vb.width ? vb.height / vb.width : shown.height / shown.width;
+    }
+    lbIn.replaceChildren(figure);
+    opener = button;
+    lb.showModal();
+    // Width the scroll area offers once open: its client width (classic
+    // scrollbars excluded) less the canvas padding, with 1px of slack so a
+    // sub-pixel width never leaves a figure that "fits" pannable.
+    const room = lbScroll.clientWidth - 57;
+    let w: number;
+    if (el instanceof HTMLImageElement) {
+      // Larger than on the page, at most the file's own size: fit the
+      // window on a desktop, about twice the page size on a phone.
+      const nw = el.naturalWidth || shown.width;
+      w = Math.max(shown.width, Math.min(nw, Math.max(room, shown.width * 2)));
+    } else {
+      w = Math.max(shown.width, Math.min(room, window.innerWidth * 0.94, shown.width * 2.2));
+      // On a narrow screen that cap keeps the figure at its page size (often
+      // already wider than the window), so its text stays small: start at
+      // least at the viewBox width, where the text has its nominal size,
+      // and let the canvas pan.
+      const vb = el.viewBox?.baseVal;
+      if (narrow.matches && vb?.width) w = Math.max(w, vb.width);
+      figure.setAttribute("width", String(w));
+      figure.setAttribute("height", String(w * ratio));
+    }
+    figure.style.width = `${w}px`;
+    figure.style.height = `${w * ratio}px`;
+    lbScroll.scrollTo(0, 0);
+    fitScrollArea();
+  }
+
+  window.addEventListener("resize", () => {
+    if (lb.open) fitScrollArea();
+  });
 
   lb.addEventListener("close", () => {
     lbIn.replaceChildren();
