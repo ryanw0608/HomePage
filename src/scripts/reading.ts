@@ -227,7 +227,12 @@ export function initReading(): void {
       const svg = el.cloneNode(true) as SVGSVGElement;
       const vb = el.viewBox?.baseVal;
       const ratio = vb && vb.width ? vb.height / vb.width : shown.height / shown.width;
-      const w = Math.max(shown.width, Math.min(window.innerWidth * 0.94, shown.width * 2.2));
+      let w = Math.max(shown.width, Math.min(window.innerWidth * 0.94, shown.width * 2.2));
+      // On a narrow screen that cap keeps the figure at its page size (often
+      // already wider than the window), so its text stays small: start at
+      // least at the viewBox width, where the text has its nominal size,
+      // and let the canvas pan.
+      if (narrow.matches && vb?.width) w = Math.max(w, vb.width);
       svg.setAttribute("width", String(w));
       svg.setAttribute("height", String(w * ratio));
       svg.style.width = `${w}px`;
