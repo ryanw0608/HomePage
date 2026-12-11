@@ -5,7 +5,8 @@
  *
  * - sticky section nav: scrollspy, centring, arrows/masks, wheel and drag
  * - right (notes) column: overflow state, fade hint, per-row progress
- * - figure lightbox, keyboard accessible
+ * - figure zoom: a button per figure opens a native modal <dialog>
+ * - narrow screens: each paragraph's notes folded behind a button
  */
 export function initReading(): void {
   const root = document.querySelector<HTMLElement>(".rd");
@@ -26,7 +27,15 @@ export function initReading(): void {
   }
 
   /* ---------- right column: overflow state, fade hint, progress ---------- */
+  // Rows use content-visibility: auto (reading.css), so off-screen rows are
+  // never laid out. Reading scrollHeight on one would force its layout, so
+  // only rows on screen are measured; a row is measured when it scrolls in.
   const rows = Array.from(root.querySelectorAll<HTMLElement>(".row:not(.full)"));
+  const notes = new Map<HTMLElement, HTMLElement>();
+  for (const row of rows) {
+    const r = row.querySelector<HTMLElement>(":scope > .R");
+    if (r) notes.set(row, r);
+  }
   const visible = new Set<HTMLElement>();
 
   function rCheck(r: HTMLElement): void {
@@ -39,35 +48,38 @@ export function initReading(): void {
     r.classList.toggle("atend", !ovf || r.scrollTop + r.clientHeight >= r.scrollHeight - 4);
   }
 
-  function allR(): void {
-    for (const row of rows) {
-      const r = row.querySelector<HTMLElement>(".R");
-      if (r) rCheck(r);
-    }
+  function rowCheck(row: HTMLElement): void {
+    const r = notes.get(row);
+    if (r) rCheck(r);
   }
 
-  for (const row of rows) {
-    const r = row.querySelector<HTMLElement>(".R");
-    if (r) r.addEventListener("scroll", () => rCheck(r), { passive: true });
+  function visibleR(): void {
+    for (const row of visible) rowCheck(row);
+  }
+
+  for (const r of notes.values()) {
+    r.addEventListener("scroll", () => rCheck(r), { passive: true });
   }
 
   function progress(): void {
     if (narrow.matches) return;
     for (const row of visible) {
       const rc = row.getBoundingClientRect();
-      const r = row.querySelector<HTMLElement>(".R");
+      const r = notes.get(row);
       const span = rc.height - (r ? r.offsetHeight : 0) - 10;
       let p = span > 40 ? (navH + 10 - rc.top) / span : rc.top <= navH + 10 ? 1 : 0;
       p = Math.max(0, Math.min(1, p));
-      row.querySelector<HTMLElement>(".R-prog")?.style.setProperty("--p", p.toFixed(4));
+      r?.querySelector<HTMLElement>(".R-prog")?.style.setProperty("--p", p.toFixed(4));
     }
   }
 
   const io = new IntersectionObserver((entries) => {
     for (const entry of entries) {
       const row = entry.target as HTMLElement;
-      if (entry.isIntersecting) visible.add(row);
-      else visible.delete(row);
+      if (entry.isIntersecting) {
+        visible.add(row);
+        rowCheck(row);
+      } else visible.delete(row);
     }
     progress();
   });
@@ -173,34 +185,42 @@ export function initReading(): void {
   );
   track.addEventListener("dragstart", (event) => event.preventDefault());
 
-  /* ---------- lightbox (img + inline svg), keyboard accessible ---------- */
-  const lb = document.createElement("div");
+  /* ---------- figure zoom: a button per figure, native modal dialog ---------- */
+  // showModal() makes the page behind inert (Tab stays in the dialog), Esc
+  // closes it natively, and focus goes back to the figure's button. The
+  // dialog itself scrolls, so arrow keys pan a large figure while the close
+  // button has focus. The figures keep their own image semantics; the
+  // button next to each one is the control (mouse users can also click the
+  // figure itself).
+  const lb = document.createElement("dialog");
   lb.className = "rd-lb";
-  lb.setAttribute("role", "dialog");
-  lb.setAttribute("aria-modal", "true");
   lb.setAttribute("aria-label", "放大的图");
-  lb.tabIndex = -1;
-  lb.innerHTML = '<div class="rd-lb-in"></div><div class="rd-lb-tip">点击任意处或按 Esc 关闭</div>';
+  lb.innerHTML =
+    '<button class="rd-lb-close" type="button" aria-label="关闭放大的图"><span aria-hidden="true">×</span></button>' +
+    '<div class="rd-lb-in"></div>' +
+    '<p class="rd-lb-tip" aria-hidden="true"><span class="k">点击任意处或按 Esc 关闭</span><span class="t">轻点任意处关闭</span></p>';
   root.appendChild(lb);
-  const lbIn = lb.firstElementChild as HTMLElement;
-  let opener: HTMLElement | SVGElement | null = null;
+  const lbIn = lb.querySelector<HTMLElement>(".rd-lb-in")!;
+  let opener: HTMLButtonElement | null = null;
 
-  function openLb(el: HTMLElement | SVGElement): void {
-    lbIn.innerHTML = "";
+  function openLb(el: HTMLImageElement | SVGSVGElement, button: HTMLButtonElement): void {
+    if (lb.open) return;
     const shown = el.getBoundingClientRect();
     if (el instanceof HTMLImageElement) {
+      // Larger than on the page, at most the file's own size: fit the
+      // window on a desktop, about twice the page size on a phone.
       const img = new Image();
       img.src = el.currentSrc || el.src;
       img.alt = el.alt;
       const nw = el.naturalWidth || shown.width;
       const nh = el.naturalHeight || shown.height;
-      const w = Math.max(nw, shown.width);
+      const w = Math.max(shown.width, Math.min(nw, Math.max(window.innerWidth - 56, shown.width * 2)));
       img.style.width = `${w}px`;
       img.style.height = `${(w * nh) / nw}px`;
-      lbIn.appendChild(img);
+      lbIn.replaceChildren(img);
     } else {
       const svg = el.cloneNode(true) as SVGSVGElement;
-      const vb = (el as SVGSVGElement).viewBox?.baseVal;
+      const vb = el.viewBox?.baseVal;
       const ratio = vb && vb.width ? vb.height / vb.width : shown.height / shown.width;
       const w = Math.max(shown.width, Math.min(window.innerWidth * 0.94, shown.width * 2.2));
       svg.setAttribute("width", String(w));
@@ -208,49 +228,119 @@ export function initReading(): void {
       svg.style.width = `${w}px`;
       svg.style.height = `${w * ratio}px`;
       svg.style.minWidth = "0";
+      svg.style.maxWidth = "none";
       svg.removeAttribute("class");
-      svg.removeAttribute("tabindex");
-      svg.removeAttribute("role");
-      lbIn.appendChild(svg);
+      lbIn.replaceChildren(svg);
     }
-    opener = el;
-    lb.classList.add("on");
-    lb.scrollTop = 0;
-    lb.scrollLeft = 0;
-    lb.focus();
+    opener = button;
+    lb.showModal();
+    lb.scrollTo(0, 0);
   }
 
-  function closeLb(): void {
-    if (!lb.classList.contains("on")) return;
-    lb.classList.remove("on");
-    lbIn.innerHTML = "";
-    opener?.focus();
+  lb.addEventListener("close", () => {
+    lbIn.replaceChildren();
+    opener?.focus({ preventScroll: true });
     opener = null;
-  }
-
-  lb.addEventListener("click", closeLb);
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") closeLb();
   });
+  // Anywhere, the close button included.
+  lb.addEventListener("click", () => lb.close());
 
-  for (const el of root.querySelectorAll<HTMLElement | SVGElement>("img.zoom, svg.zoom")) {
-    el.tabIndex = 0;
-    if (el instanceof HTMLImageElement) el.setAttribute("role", "button");
-    el.setAttribute("aria-haspopup", "dialog");
-    el.addEventListener("click", (event) => {
-      event.preventDefault();
-      openLb(el);
-    });
-    el.addEventListener("keydown", (event) => {
-      const key = (event as KeyboardEvent).key;
-      if (key !== "Enter" && key !== " ") return;
-      event.preventDefault();
-      openLb(el);
-    });
+  const zoomIcon =
+    '<svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18"><circle cx="8.5" cy="8.5" r="5.25"/><path d="M12.4 12.4 17 17M8.5 6.2v4.6M6.2 8.5h4.6"/></svg>';
+  for (const el of root.querySelectorAll<HTMLImageElement | SVGSVGElement>("img.zoom, svg.zoom")) {
+    const box = el.closest<HTMLElement>(".svgwrap") ?? el;
+    const wrap = document.createElement("div");
+    wrap.className = "rd-zoomable";
+    box.replaceWith(wrap);
+    wrap.append(box);
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "rd-zoom-btn";
+    button.setAttribute("aria-haspopup", "dialog");
+    button.setAttribute("aria-label", "放大这张图");
+    button.innerHTML = zoomIcon;
+    wrap.append(button);
+    button.addEventListener("click", () => openLb(el, button));
+    el.addEventListener("click", () => openLb(el, button));
   }
 
+  /* ---------- narrow screens: notes folded per paragraph ---------- */
+  // On a phone the notes column falls under each paragraph (three cards,
+  // often taller than the paragraph itself). With JS, each paragraph's
+  // notes fold behind a "批注（N）" button; the header switch opens them all
+  // and is remembered. Folded notes use hidden="until-found", so find in
+  // page still reaches them (and opens them). Desktop is unchanged.
+  const NOTES_KEY = "yw-reading-notes";
+  type Fold = { body: HTMLElement; button: HTMLButtonElement };
+  const folds: Fold[] = [];
+  const pref = root.querySelector<HTMLElement>(".rd-notes-pref");
+  const prefButtons = Array.from(pref?.querySelectorAll<HTMLButtonElement>("button[data-notes]") ?? []);
+  let openAll = false;
+  try {
+    openAll = localStorage.getItem(NOTES_KEY) === "all";
+  } catch {
+    /* storage blocked: default to folded */
+  }
+
+  function setFold(fold: Fold, open: boolean): void {
+    fold.button.setAttribute("aria-expanded", String(open));
+    if (open) fold.body.removeAttribute("hidden");
+    else fold.body.setAttribute("hidden", "until-found");
+  }
+
+  function applyNotes(): void {
+    const folding = narrow.matches;
+    root!.classList.toggle("rd-notes-folding", folding);
+    for (const fold of folds) setFold(fold, !folding || openAll);
+    for (const button of prefButtons) {
+      button.setAttribute("aria-pressed", String((button.dataset.notes === "all") === openAll));
+    }
+  }
+
+  let foldId = 0;
+  for (const r of notes.values()) {
+    const body = r.querySelector<HTMLElement>(":scope > .R-body");
+    const count = body?.querySelectorAll(".card").length ?? 0;
+    if (!body || count === 0) continue;
+    body.id ||= `rd-notes-${(foldId += 1)}`;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "R-toggle";
+    button.setAttribute("aria-controls", body.id);
+    button.innerHTML = `<span>批注（${count}）</span><svg aria-hidden="true" viewBox="0 0 12 12" width="12" height="12"><path d="M3 4.5 6 7.5 9 4.5"/></svg>`;
+    r.prepend(button);
+    const fold = { body, button };
+    folds.push(fold);
+    button.addEventListener("click", () => setFold(fold, button.getAttribute("aria-expanded") !== "true"));
+    body.addEventListener("beforematch", () => setFold(fold, true));
+  }
+
+  if (pref && folds.length === 0) pref.hidden = true;
+  else if (pref) {
+    for (const button of prefButtons) {
+      button.addEventListener("click", () => {
+        openAll = button.dataset.notes === "all";
+        try {
+          localStorage.setItem(NOTES_KEY, openAll ? "all" : "fold");
+        } catch {
+          /* storage blocked: applies to this visit only */
+        }
+        applyNotes();
+      });
+    }
+  }
+  applyNotes();
+
+  // Opening a details block changes only its own row.
   for (const details of root.querySelectorAll("details")) {
-    details.addEventListener("toggle", () => setTimeout(allR, 30));
+    const row = details.closest<HTMLElement>(".row");
+    if (!row) continue;
+    details.addEventListener("toggle", () =>
+      setTimeout(() => {
+        rowCheck(row);
+        progress();
+      }, 30)
+    );
   }
 
   /* ---------- wiring ---------- */
@@ -267,7 +357,7 @@ export function initReading(): void {
 
   function relayout(): void {
     setNavH();
-    allR();
+    visibleR();
     edges();
     spy();
     progress();
@@ -276,7 +366,10 @@ export function initReading(): void {
   window.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("resize", relayout);
   new ResizeObserver(setNavH).observe(nav);
-  narrow.addEventListener("change", relayout);
+  narrow.addEventListener("change", () => {
+    applyNotes();
+    relayout();
+  });
   relayout();
   document.fonts?.ready.then(() => {
     relayout();
