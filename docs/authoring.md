@@ -29,30 +29,39 @@ npm run dev       # live preview at localhost:4321/HomePage/
 The scaffold stamps today's date, `draft: true`, and enum defaults that pass validation. Slugs are
 ASCII kebab-case and permanent once published.
 
-## HTML notes (双栏精读 pages)
+## Paper readings (imported HTML)
 
-A paper note can *be* a standalone, self-contained HTML page instead of MDX — e.g. the annotated
-readings built under `~/reading/<name>/` (original text, Chinese translation, and paragraph notes
-side by side). These are reading excerpts with commentary; the owner decided (2026-12-11) they are
-fine to publish.
+Close readings are written outside the site, as single-file HTML pages built under
+`~/reading/<paper>/` (original text paragraph by paragraph, Chinese translation, notes alongside,
+redrawn figures). The site imports their content and renders it with its own header, footer,
+fonts and light/dark themes, so every reading looks like part of the site and nothing in the
+generator has to change. The owner decided (2026-12-11) these reading excerpts may be published.
 
 1. Create `src/content/paper-reading/<slug>.mdx` with the usual frontmatter plus
-   `format: "html"`, and **no body** (the frontmatter feeds the reading index, the homepage,
-   RSS, and the sitemap).
-2. Copy the page in:
+   `format: "html"` and **no body**.
+2. Import the page (re-run whenever the source page is regenerated):
 
    ```bash
-   npm run html-note -- attention-is-all-you-need "/home/ryanw/reading/attention/Attention Is All You Need.html"
+   npm run import-reading -- attention-is-all-you-need "/home/ryanw/reading/attention/Attention Is All You Need.html"
    ```
 
-   This writes `public/paper-reading/<slug>/index.html`, served at `/paper-reading/<slug>/`, and
-   injects a small "← Reading notes · Yongzhe (Ryan) Wang" bar into the page header (relative links,
-   so a base-path change will not break them) plus the site favicon. The source file is untouched;
-   re-run the command whenever it is regenerated.
+What the import does (`scripts/import-reading.mjs`):
 
-The build fails if an html note's page is missing, if its `.mdx` still has a body, or if it is
-`draft`/`private` (files in `public/` are always published, so "hidden" would be a lie). Listings
-show such notes with a "双栏精读" chip and no reading time.
+- keeps `<main class="wrap">` as `src/readings/<slug>/page.html` and the header text, section nav
+  and highlight legend as `src/readings/<slug>/meta.json`; the template's own header band, fonts,
+  colours and script are dropped;
+- re-renders every formula from its TeX annotation with the site's KaTeX (no CDN, and the markup
+  always matches the KaTeX CSS the site ships);
+- writes embedded base64 images to `public/paper-reading/<slug>/img/` (lazy-loaded);
+- marks the English original `lang="en"` and renames figure ids that clash between figures;
+- fails loudly if the page structure is not the reading template's (`header.top`, `nav.toc`,
+  `main.wrap`) or a formula does not render.
+
+The look lives in `src/styles/reading.css` (the template's styles ported to site tokens; figures
+keep their drawn colours and sit on a light plate in dark mode), the page in
+`src/layouts/ReadingLayout.astro`, the optional JS (scrollspy, notes-column progress, figure
+zoom) in `src/scripts/reading.ts`. If the reading template gains new components, port their
+styles there. The build fails if an html note has not been imported or its `.mdx` has a body.
 
 ## Language policy
 

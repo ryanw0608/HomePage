@@ -9,7 +9,7 @@ Canonical handoff for the next agent: `docs/handoff/claude-code-handoff.md`.
 ## Project Structure & Module Organization
 
 - `src/pages/` contains Astro routes: home, publications, about, 404, RSS, stats, and paper reading.
-- `src/content/paper-reading/*.mdx` contains long-form authored content (or, with `format: "html"`, only metadata for a standalone page in `public/paper-reading/<slug>/`); `src/data/publications.ts` holds publications and news.
+- `src/content/paper-reading/*.mdx` contains long-form authored content (or, with `format: "html"`, only metadata for a paper reading imported into `src/readings/<slug>/`); `src/data/publications.ts` holds publications and news.
 - `src/content.config.ts` defines Astro content collection schemas.
 - `src/data/` stores profile, publications/news, and taxonomy data.
 - `src/layouts/` owns page shells and article layout.

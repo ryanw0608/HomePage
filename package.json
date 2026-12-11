@@ -10,7 +10,7 @@
     "check": "astro check",
     "verify": "npm run build",
     "new:paper": "node scripts/new-entry.mjs paper",
-    "html-note": "node scripts/html-note.mjs"
+    "import-reading": "node scripts/import-reading.mjs"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.9",
@@ -27,5 +27,11 @@
     "remark-math": "^6.0.0",
     "tailwindcss": "^4.3.2",
     "typescript": "^6.0.3"
+  },
+  "devDependencies": {
+    "hast-util-from-html": "^2.0.3",
+    "hast-util-to-html": "^9.0.5",
+    "katex": "^0.16.47",
+    "unist-util-visit": "^5.1.0"
   }
 }

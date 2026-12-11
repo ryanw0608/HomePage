@@ -1,0 +1,168 @@
+---
+/*
+ * A paper reading imported with `npm run import-reading`: the original text
+ * paragraph by paragraph with its translation and notes alongside. The
+ * content is static HTML from src/readings/<id>/; this layout supplies the
+ * site chrome, the header, the sticky section nav and the legend. Styles in
+ * src/styles/reading.css, enhancements in src/scripts/reading.ts.
+ */
+import type { CollectionEntry } from "astro:content";
+
+import "@/styles/reading.css";
+import { profile } from "@/data/profile";
+import SiteShell from "@/layouts/SiteShell.astro";
+import { loadReading } from "@/lib/content";
+
+interface Props {
+  paper: CollectionEntry<"paper-reading">;
+}
+
+const { paper } = Astro.props;
+const data = paper.data;
+const { html, meta } = loadReading(paper.id);
+
+const readingIndex = `${import.meta.env.BASE_URL}paper-reading/`;
+const isoDate = (date: Date) => date.toISOString().slice(0, 10);
+const kicker = ["Paper reading", data.venue, String(data.year)].filter(Boolean).join(" · ");
+
+// The page's own kicker carries the exact arXiv version it was read from.
+const arxivVersion = /arXiv:(\d{4}\.\d{4,5}(?:v\d+)?)/.exec(meta.kicker)?.[1] ?? data.arxivId;
+const paperLink = arxivVersion
+  ? { href: `https://arxiv.org/abs/${arxivVersion}`, label: `arXiv:${arxivVersion}` }
+  : data.paperUrl
+    ? { href: data.paperUrl, label: "Paper" }
+    : undefined;
+
+const recommendationLabel: Record<string, string> = {
+  skip: "Skip",
+  skim: "Skim",
+  read: "Worth reading",
+  "must-read": "Must read"
+};
+const recommendation = data.recommendation ? recommendationLabel[data.recommendation] : undefined;
+const stars = data.rating ? "●".repeat(data.rating) + "○".repeat(5 - data.rating) : undefined;
+---
+
+<SiteShell
+  title={data.title}
+  description={data.description}
+  lang="zh-CN"
+  layout="reading"
+  noindex={data.visibility === "unlisted"}
+>
+  <div class="rd">
+    <header class="rd-header container">
+      <a class="rd-back no-print" href={readingIndex}><span aria-hidden="true">←</span> Reading notes</a>
+      <p class="rd-kicker" lang="en">{kicker}</p>
+      <h1 class="rd-title" lang="en">{data.paperTitle}</h1>
+      <p class="rd-byline" lang="en">{meta.byline || data.authors.join(", ")}</p>
+      <ul class="rd-meta" lang="en">
+        <li>Notes by <strong>{profile.displayName}</strong></li>
+        <li>
+          <time class="rd-date" datetime={isoDate(data.date)}>{isoDate(data.date)}</time>
+          {
+            data.updated && (
+              <>
+                {" · updated "}
+                <time class="rd-date" datetime={isoDate(data.updated)}>
+                  {isoDate(data.updated)}
+                </time>
+              </>
+            )
+          }
+        </li>
+        {
+          paperLink && (
+            <li>
+              <a href={paperLink.href} rel="noopener noreferrer">
+                {paperLink.label} <span aria-hidden="true">↗</span>
+              </a>
+            </li>
+          )
+        }
+        {
+          (recommendation || stars) && (
+            <li>
+              {recommendation}
+              {stars && (
+                <span class="rd-rating" role="img" aria-label={`rated ${data.rating} of 5`}>
+                  {" "}
+                  {stars}
+                </span>
+              )}
+            </li>
+          )
+        }
+      </ul>
+      {
+        meta.legend.length > 0 && (
+          <div class="rd-legend-head no-print">
+            <span class="rd-legend-label">高亮</span>
+            <ul class="rd-legend" aria-label="高亮图例">
+              {meta.legend.map((item) => (
+                <li>
+                  <span class={item.className} title={item.description}>
+                    {item.label}
+                  </span>
+                  <span class="sr-only">：{item.description}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )
+      }
+    </header>
+
+    <nav class="rd-toc no-print" aria-label="章节">
+      <div class="rd-toc-in container">
+        <a class="rd-toc-home" href={readingIndex}>
+          <span aria-hidden="true">←</span><span class="rd-toc-home-label" lang="en">Reading</span>
+          <span class="sr-only">Back to reading notes</span>
+        </a>
+        <div class="rd-toc-view">
+          <div class="rd-toc-track">
+            {
+              meta.toc.map((item) => (
+                <a href={item.href}>
+                  {item.n && <span class="n">{item.n}</span>}
+                  {item.label}
+                </a>
+              ))
+            }
+          </div>
+          <span class="rd-toc-mask l" aria-hidden="true"></span>
+          <span class="rd-toc-mask r" aria-hidden="true"></span>
+          <button class="rd-toc-btn l" type="button" aria-label="向左滚动章节" tabindex="-1">‹</button>
+          <button class="rd-toc-btn r" type="button" aria-label="向右滚动章节" tabindex="-1">›</button>
+        </div>
+        {
+          meta.legend.length > 0 && (
+            <ul class="rd-legend" aria-label="高亮图例">
+              {meta.legend.map((item) => (
+                <li>
+                  <span class={item.className} title={item.description}>
+                    {item.label}
+                  </span>
+                  <span class="sr-only">：{item.description}</span>
+                </li>
+              ))}
+            </ul>
+          )
+        }
+      </div>
+    </nav>
+
+    <div class="rd-body container" set:html={html} />
+
+    <footer class="rd-end container no-print">
+      <a href={readingIndex}><span aria-hidden="true">←</span> All reading notes</a>
+    </footer>
+
+  </div>
+</SiteShell>
+
+<script>
+  import { initReading } from "@/scripts/reading";
+
+  initReading();
+</script>
