@@ -13,8 +13,12 @@
  * rather than trying to interpret it:
  *
  * - no comments, CDATA, doctype or processing instructions;
- * - attribute values: no raw "<" or ">", no backslash, and only the
- *   character references &amp; &lt; &gt; &quot; &apos; and numeric ones;
+ * - attribute values in double quotes, with no raw "<" or ">", no
+ *   backslash, and only the character references &amp; &lt; &gt; &quot;
+ *   &apos; and numeric ones;
+ * - tags and attributes are split on HTML whitespace only (tab, LF, FF,
+ *   CR, space), as a browser does: U+00A0 and other Unicode spaces are
+ *   part of a name or value, not separators;
  * - elements from READING_ELEMENTS only, no on* or loading attributes;
  * - links: #anchors, http(s): or mailto: on <a>, #anchors elsewhere;
  * - images: src is exactly img/<12 hex>.<png|jpg|webp|gif>;
@@ -151,8 +155,11 @@ export function attributeProblem(tag, name, value) {
  */
 export function readingHtmlProblems(html) {
   const problems = [];
-  const tagRe = /<([a-zA-Z][^\s/>]*)((?:\s+[^\s"'>/=]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]+))?)*)\s*\/?>/y;
-  const attrRe = /([^\s"'>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
+  // [\t\n\f\r ] rather than \s: JS \s also matches U+00A0, U+2028, U+3000
+  // and others, which a browser keeps inside an unquoted value; splitting
+  // on them would let the rest of a value pass as harmless attribute names.
+  const tagRe = /<([a-zA-Z][^\t\n\f\r />]*)((?:[\t\n\f\r ]+[^\t\n\f\r "'>/=]+(?:[\t\n\f\r ]*=[\t\n\f\r ]*(?:"[^"]*"|'[^']*'|[^\t\n\f\r "'=<>`]+))?)*)[\t\n\f\r ]*\/?>/y;
+  const attrRe = /([^\t\n\f\r "'>/=]+)(?:[\t\n\f\r ]*=[\t\n\f\r ]*(?:"([^"]*)"|'([^']*)'|([^\t\n\f\r "'=<>`]+)))?/g;
   const openRe = /<[a-zA-Z]/g;
   // The importer drops comments; CDATA, doctype and processing instructions
   // never reach it. Their content is not markup to a browser.
@@ -170,6 +177,9 @@ export function readingHtmlProblems(html) {
     for (const attr of (match[2] ?? "").matchAll(attrRe)) {
       const name = attr[1].toLowerCase();
       const raw = attr[2] ?? attr[3] ?? attr[4] ?? "";
+      // The importer always writes "…"; other quoting is where a scan and a
+      // browser are most likely to read a value differently.
+      if (attr[3] !== undefined || attr[4] !== undefined) problems.push(`<${tag} ${name}>: attribute value not in double quotes`);
       // A "<" or ">" in a value is how a tag hides from this scan; the
       // importer escapes both. A named reference other than the five below
       // would be decoded by a browser but not by decode().
