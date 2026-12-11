@@ -1,4 +1,6 @@
 ---
+import { ratingDots } from "@/lib/format";
+
 interface Props {
   rating?: number;
   recommendation?: "skip" | "skim" | "read" | "must-read";
@@ -8,7 +10,7 @@ interface Props {
 const { rating, recommendation, reproducible, effort } = Astro.props;
 
 const clamped = rating ? Math.min(5, Math.max(1, Math.round(rating))) : undefined;
-const stars = clamped ? "●".repeat(clamped) + "○".repeat(5 - clamped) : undefined;
+const stars = clamped ? ratingDots(clamped) : undefined;
 ---
 
 <aside class="verdict" aria-label="Reading verdict">

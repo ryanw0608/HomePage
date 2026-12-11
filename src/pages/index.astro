@@ -6,11 +6,12 @@ import PublicationEntry from "@/components/PublicationEntry.astro";
 import { profile } from "@/data/profile";
 import { news, publications } from "@/data/publications";
 import SiteShell from "@/layouts/SiteShell.astro";
-import { byDateDesc, entryPath, isHtmlNote, listedEntries, readingTime } from "@/lib/content";
+import { byDateDesc, listedEntries } from "@/lib/content";
+import { paperRowProps } from "@/lib/format";
+import { withBase } from "@/lib/paths";
 import { site } from "@/lib/site";
 
-const base = import.meta.env.BASE_URL;
-const siteUrl = Astro.site ? new URL(base, Astro.site).toString() : site.url;
+const siteUrl = Astro.site ? new URL(withBase(), Astro.site).toString() : site.url;
 const readings = listedEntries(await getCollection("paper-reading")).sort(byDateDesc);
 const latestReadings = readings.slice(0, 3);
 
@@ -42,7 +43,7 @@ const icons: Record<string, string> = {
         {
           profile.links.map((link) => (
             <li>
-              <a href={link.href} rel={link.href.startsWith("http") ? "noopener noreferrer" : undefined}>
+              <a class="pill-link" href={link.href} rel={link.href.startsWith("http") ? "noopener noreferrer" : undefined}>
                 {icons[link.label] && (
                   <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" set:html={icons[link.label]} />
                 )}
@@ -57,7 +58,7 @@ const icons: Record<string, string> = {
     <section class="block rise" style="--rise-order: 4;" aria-labelledby="pubs-title">
       <div class="block-head">
         <h2 id="pubs-title">Publications</h2>
-        <a class="block-more" href={`${base}publications/`}>All publications <span aria-hidden="true">→</span></a>
+        <a class="block-more" href={withBase("publications/")}>All publications <span aria-hidden="true">→</span></a>
       </div>
       <div class="pub-list">
         {publications.map((pub) => <PublicationEntry pub={pub} />)}
@@ -101,27 +102,12 @@ const icons: Record<string, string> = {
         <section class="block" aria-labelledby="reading-title">
           <div class="block-head">
             <h2 id="reading-title">Reading notes</h2>
-            <a class="block-more" href={`${base}paper-reading/`}>
+            <a class="block-more" href={withBase("paper-reading/")}>
               All notes <span aria-hidden="true">→</span>
             </a>
           </div>
           <div class="reading-list">
-            {latestReadings.map((entry) => (
-              <EntryRow
-                href={entryPath("paper-reading", entry)}
-                title={entry.data.title}
-                summary={entry.data.summary}
-                datestamp={entry.data.date.toISOString().slice(0, 10)}
-                annotation={[entry.data.paperTitle !== entry.data.title && entry.data.paperTitle, entry.data.venue, String(entry.data.year)]
-                  .filter(Boolean)
-                  .join(" · ")}
-                tags={entry.data.tags}
-                minutes={isHtmlNote(entry) ? undefined : readingTime(entry.body ?? "")}
-                lang={entry.data.language}
-                headingLevel="h3"
-                tldr={entry.data.tldr}
-              />
-            ))}
+            {latestReadings.map((entry) => <EntryRow {...paperRowProps(entry)} headingLevel="h3" />)}
           </div>
         </section>
       )
@@ -232,18 +218,10 @@ const icons: Record<string, string> = {
     list-style: none;
   }
 
-  .hero-links a {
-    display: inline-flex;
-    align-items: center;
+  .hero-links .pill-link {
     gap: 0.45rem;
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    background: var(--raised);
     padding: 0.42rem 0.95rem 0.42rem 0.8rem;
-    color: var(--fg);
     font-size: 0.9rem;
-    font-weight: 500;
-    text-decoration: none;
     box-shadow: 0 1px 2px color-mix(in oklab, var(--fg) 6%, transparent);
     transition:
       border-color 160ms ease,
@@ -251,9 +229,7 @@ const icons: Record<string, string> = {
       transform 220ms var(--ease-out);
   }
 
-  .hero-links a:hover {
-    border-color: color-mix(in oklab, var(--accent) 60%, var(--line));
-    color: var(--accent);
+  .hero-links .pill-link:hover {
     transform: translateY(-1px);
   }
 

@@ -43,10 +43,7 @@ const statusTone: Record<string, string> = {
   reading: "yellow",
   skimmed: "blue",
   revisit: "magenta",
-  queued: "comment",
-  active: "yellow",
-  complete: "green",
-  evergreen: "cyan"
+  queued: "comment"
 };
 const tone = status ? statusTone[status] ?? "comment" : undefined;
 const hasFacts = Boolean(langLabel || (status && tone) || ratingLabel || minutes);
@@ -214,10 +211,6 @@ const hasFacts = Boolean(langLabel || (status && tone) || ratingLabel || minutes
 
   .tone-magenta {
     color: var(--tk-magenta);
-  }
-
-  .tone-cyan {
-    color: var(--tk-cyan);
   }
 
   .tone-comment {

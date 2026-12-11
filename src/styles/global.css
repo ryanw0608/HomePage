@@ -151,6 +151,48 @@ a {
   line-height: 1.7;
 }
 
+/* Shared pill link/button surface used in hero, publication actions, and 404. */
+.pill-link {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--raised);
+  color: var(--fg);
+  font-weight: 500;
+  text-decoration: none;
+  transition:
+    border-color 160ms ease,
+    color 160ms ease;
+}
+
+.pill-link:hover {
+  border-color: color-mix(in oklab, var(--accent) 60%, var(--line));
+  color: var(--accent);
+}
+
+/* Shared back-navigation link used on article pages. */
+.back-link {
+  display: inline-flex;
+  gap: 0.4rem;
+  color: var(--muted);
+  font-size: 0.88rem;
+  text-decoration: none;
+  transition: color 160ms ease;
+}
+
+.back-link span {
+  transition: transform 220ms var(--ease-out);
+}
+
+.back-link:hover {
+  color: var(--accent);
+}
+
+.back-link:hover span {
+  transform: translateX(-3px);
+}
+
 /*
  * Article prose: 17px Inter, 1.75 leading (1.85 for Chinese), ~70-character
  * measure set by the layout. Headings switch to the serif for rhythm.
