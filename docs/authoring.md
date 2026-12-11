@@ -185,9 +185,10 @@ proportional typeface inside the mono page — intended contrast. Set `math: tru
 
 ## Index behavior
 
-Rows show language (`EN`/`中`), status chip, `#tags`, reading time (computed, CJK-aware), and
-`●●●●○` rating for papers. Thresholds documented for future work: at ≥6 entries per collection add a
-URL-param filter bar (progressive enhancement); at ≥12 papers add a year jump list.
+Rows show a metadata group (language `EN`/`中文`/`EN · 中文`, status chip, `Rating N/5` for papers,
+and computed CJK-aware reading time for MDX notes) followed by topic tag chips. Thresholds
+documented for future work: at ≥6 entries add a URL-param filter bar (progressive enhancement);
+at ≥12 papers add a year jump list.
 
 ## Publish & verify
 

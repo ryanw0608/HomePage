@@ -59,17 +59,18 @@ For base-path checks, inspect built output through the deployed URL or a static 
 
 ## Verified Production Routes
 
-These routes were verified after Pages deployment:
+Current routes served under `/HomePage/`:
 
 - `/HomePage/`
-- `/HomePage/course-notes/`
+- `/HomePage/publications/`
 - `/HomePage/paper-reading/`
-- `/HomePage/about/`
-- `/HomePage/course-notes/ml-foundations-gradient-descent/`
 - `/HomePage/paper-reading/attention-is-all-you-need/`
+- `/HomePage/about/`
+- `/HomePage/stats/` (`noindex` while `site.siteApi` is empty)
+- `/HomePage/404.html`
 - `/HomePage/rss.xml`
 - `/HomePage/sitemap-index.xml`
-- Built CSS assets under `/HomePage/_astro/`
+- Built CSS and font assets under `/HomePage/_astro/`
 
 ## Switching Hosting Mode
 
