@@ -160,7 +160,7 @@ const imgAlt = pub.figure ? (hasLongAlt ? `Figure for ${pub.title}` : pub.figure
         pub.bibtex && (
           <details class="pub-bib">
             <summary class="pill-link">BibTeX</summary>
-            <pre><code>{pub.bibtex}</code></pre>
+            <pre tabindex="0" role="region" aria-label="BibTeX"><code>{pub.bibtex}</code></pre>
           </details>
         )
       }
