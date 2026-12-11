@@ -3,7 +3,8 @@ import { getCollection } from "astro:content";
 
 import EntryRow from "@/components/EntryRow.astro";
 import SiteShell from "@/layouts/SiteShell.astro";
-import { byDateDesc, entryPath, isHtmlNote, listedEntries, readingTime } from "@/lib/content";
+import { byDateDesc, listedEntries } from "@/lib/content";
+import { paperRowProps } from "@/lib/format";
 
 const papers = listedEntries(await getCollection("paper-reading")).sort(byDateDesc);
 
@@ -33,21 +34,7 @@ const groups = reviewYears.map((year) => ({
           <p class="group-label" aria-hidden="true">{group.year}</p>
           <div class="group-body">
             {group.papers.map((paper) => (
-              <EntryRow
-                href={entryPath("paper-reading", paper)}
-                title={paper.data.title}
-                summary={paper.data.summary}
-                datestamp={paper.data.date.toISOString().slice(0, 10)}
-                annotation={[paper.data.paperTitle !== paper.data.title && paper.data.paperTitle, paper.data.venue, String(paper.data.year)]
-                  .filter(Boolean)
-                  .join(" · ")}
-                tags={paper.data.tags}
-                minutes={isHtmlNote(paper) ? undefined : readingTime(paper.body ?? "")}
-                lang={paper.data.language}
-                status={paper.data.status}
-                rating={paper.data.rating}
-                tldr={paper.data.tldr}
-              />
+              <EntryRow {...paperRowProps(paper)} status={paper.data.status} rating={paper.data.rating} />
             ))}
           </div>
         </section>

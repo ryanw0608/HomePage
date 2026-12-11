@@ -8,6 +8,7 @@
  * under prefers-reduced-motion at the page level.
  */
 import type { Publication } from "@/data/publications";
+import { withBase } from "@/lib/paths";
 
 interface Props {
   pub: Publication;
@@ -17,8 +18,6 @@ interface Props {
 
 const { pub, headingLevel = "h3", showFigure = true } = Astro.props;
 const HeadingTag = headingLevel;
-const base = import.meta.env.BASE_URL;
-const asset = (path: string) => `${base}${path.replace(/^\/+/, "")}`;
 const hasLongAlt = Boolean(pub.figure && pub.figure.alt.length > 120);
 const figDescId = hasLongAlt ? `fig-desc-${pub.id}` : undefined;
 const imgAlt = pub.figure ? (hasLongAlt ? `Figure for ${pub.title}` : pub.figure.alt) : "";
@@ -63,18 +62,18 @@ const imgAlt = pub.figure ? (hasLongAlt ? `Figure for ${pub.title}` : pub.figure
       >
         <a
           class="pub-fig-link pub-fig-dark"
-          href={asset(pub.figure.dark)}
-          data-anim-href={pub.figure.static ? asset(pub.figure.dark) : undefined}
-          data-static-href={pub.figure.static ? asset(pub.figure.static.dark) : undefined}
+          href={withBase(pub.figure.dark)}
+          data-anim-href={pub.figure.static ? withBase(pub.figure.dark) : undefined}
+          data-static-href={pub.figure.static ? withBase(pub.figure.static.dark) : undefined}
           aria-label="Open the figure full size"
           aria-describedby={figDescId}
         >
           <picture>
             {pub.figure.static && (
-              <source media="(prefers-reduced-motion: reduce)" srcset={asset(pub.figure.static.dark)} />
+              <source media="(prefers-reduced-motion: reduce)" srcset={withBase(pub.figure.static.dark)} />
             )}
             <img
-              src={asset(pub.figure.dark)}
+              src={withBase(pub.figure.dark)}
               alt={imgAlt}
               width={pub.figure.width}
               height={pub.figure.height}
@@ -85,18 +84,18 @@ const imgAlt = pub.figure ? (hasLongAlt ? `Figure for ${pub.title}` : pub.figure
         </a>
         <a
           class="pub-fig-link pub-fig-light"
-          href={asset(pub.figure.light)}
-          data-anim-href={pub.figure.static ? asset(pub.figure.light) : undefined}
-          data-static-href={pub.figure.static ? asset(pub.figure.static.light) : undefined}
+          href={withBase(pub.figure.light)}
+          data-anim-href={pub.figure.static ? withBase(pub.figure.light) : undefined}
+          data-static-href={pub.figure.static ? withBase(pub.figure.static.light) : undefined}
           aria-label="Open the figure full size"
           aria-describedby={figDescId}
         >
           <picture>
             {pub.figure.static && (
-              <source media="(prefers-reduced-motion: reduce)" srcset={asset(pub.figure.static.light)} />
+              <source media="(prefers-reduced-motion: reduce)" srcset={withBase(pub.figure.static.light)} />
             )}
             <img
-              src={asset(pub.figure.light)}
+              src={withBase(pub.figure.light)}
               alt={imgAlt}
               width={pub.figure.width}
               height={pub.figure.height}
@@ -135,7 +134,7 @@ const imgAlt = pub.figure ? (hasLongAlt ? `Figure for ${pub.title}` : pub.figure
     <div class="pub-links">
       {
         pub.links.map((link) => (
-          <a href={link.href} rel="noopener noreferrer">
+          <a class="pill-link" href={link.href} rel="noopener noreferrer">
             {link.label}
           </a>
         ))
@@ -143,7 +142,7 @@ const imgAlt = pub.figure ? (hasLongAlt ? `Figure for ${pub.title}` : pub.figure
       {
         pub.bibtex && (
           <details class="pub-bib">
-            <summary>BibTeX</summary>
+            <summary class="pill-link">BibTeX</summary>
             <pre><code>{pub.bibtex}</code></pre>
           </details>
         )
@@ -425,26 +424,11 @@ const imgAlt = pub.figure ? (hasLongAlt ? `Figure for ${pub.title}` : pub.figure
     margin-top: 0.5rem;
   }
 
-  .pub-links > a,
-  .pub-bib summary {
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    background: var(--raised);
+  .pub-links > .pill-link,
+  .pub-bib summary.pill-link {
     padding: 0.22rem 0.8rem;
-    color: var(--fg);
     font-size: 0.85rem;
-    font-weight: 500;
-    text-decoration: none;
     cursor: pointer;
-    transition:
-      border-color 160ms ease,
-      color 160ms ease;
-  }
-
-  .pub-links > a:hover,
-  .pub-bib summary:hover {
-    border-color: color-mix(in oklab, var(--accent) 60%, var(--line));
-    color: var(--accent);
   }
 
   .pub-bib {

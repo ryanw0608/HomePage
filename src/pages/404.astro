@@ -1,8 +1,6 @@
 ---
 import SiteShell from "@/layouts/SiteShell.astro";
-
-const base = import.meta.env.BASE_URL;
-const href = (pathname = "") => `${base}${pathname.replace(/^\/+/, "")}`;
+import { withBase } from "@/lib/paths";
 ---
 
 <SiteShell title="Page not found" description="The requested page could not be found." noindex>
@@ -11,9 +9,9 @@ const href = (pathname = "") => `${base}${pathname.replace(/^\/+/, "")}`;
     <h1 class="display-title" id="not-found-title">This page doesn't exist</h1>
     <p class="page-lede">It may have moved, or the address may be mistyped.</p>
     <nav class="links" aria-label="Helpful links">
-      <a href={href()}>Home</a>
-      <a href={href("publications/")}>Publications</a>
-      <a href={href("paper-reading/")}>Reading notes</a>
+      <a class="pill-link" href={withBase()}>Home</a>
+      <a class="pill-link" href={withBase("publications/")}>Publications</a>
+      <a class="pill-link" href={withBase("paper-reading/")}>Reading notes</a>
     </nav>
   </section>
 </SiteShell>
@@ -43,19 +41,9 @@ const href = (pathname = "") => `${base}${pathname.replace(/^\/+/, "")}`;
     margin-top: 1.6rem;
   }
 
-  .links a {
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    background: var(--raised);
+  .links .pill-link {
     padding: 0.35rem 0.95rem;
-    color: var(--fg);
     font-size: 0.9rem;
-    text-decoration: none;
-    transition: border-color 160ms ease, color 160ms ease;
-  }
-
-  .links a:hover {
-    border-color: color-mix(in oklab, var(--accent) 60%, var(--line));
-    color: var(--accent);
+    font-weight: 400;
   }
 </style>

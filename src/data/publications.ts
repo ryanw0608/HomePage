@@ -107,6 +107,6 @@ export interface NewsItem {
 export const news: NewsItem[] = [
   {
     date: "2026-12",
-    html: 'Arbora is out on <a href="https://arxiv.org/abs/2611.38735">arXiv</a>, with <a href="https://github.com/FutureMLS-Lab/Arbora">code</a> and <a href="https://huggingface.co/FutureMLS-Lab/Arbora">weights</a>.'
+    html: 'Arbora is out on <a href="https://arxiv.org/abs/2611.38735" rel="noopener noreferrer">arXiv</a>, with <a href="https://github.com/FutureMLS-Lab/Arbora" rel="noopener noreferrer">code</a> and <a href="https://huggingface.co/FutureMLS-Lab/Arbora" rel="noopener noreferrer">weights</a>.'
   }
 ];
