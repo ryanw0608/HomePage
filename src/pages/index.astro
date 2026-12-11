@@ -7,7 +7,7 @@ import { profile } from "@/data/profile";
 import { news, publications } from "@/data/publications";
 import SiteShell from "@/layouts/SiteShell.astro";
 import { byDateDesc, listedEntries } from "@/lib/content";
-import { paperRowProps } from "@/lib/format";
+import { jsonLd, paperRowProps } from "@/lib/format";
 import { withBase } from "@/lib/paths";
 import { site } from "@/lib/site";
 
@@ -117,7 +117,7 @@ const icons: Record<string, string> = {
   <script
     type="application/ld+json"
     is:inline
-    set:html={JSON.stringify({
+    set:html={jsonLd({
       "@context": "https://schema.org",
       "@graph": [
         {
