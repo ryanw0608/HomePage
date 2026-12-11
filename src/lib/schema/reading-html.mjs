@@ -53,7 +53,9 @@ export const READING_ELEMENTS = new Set([
 // checked by prefix.
 const FORBIDDEN_ATTRIBUTES = new Set([
   "srcdoc", "formaction", "action", "srcset", "ping", "poster", "background", "data",
-  "codebase", "manifest", "xml:base", "xlink:arcrole", "xlink:role"
+  "codebase", "manifest", "xml:base", "xlink:arcrole", "xlink:role",
+  // Attribution Reporting: Chrome sends a background request to this URL.
+  "attributionsrc"
 ]);
 
 const LINK_SCHEMES = /^(?:https?:|mailto:)/i;
@@ -172,7 +174,8 @@ export function readingHtmlProblems(html) {
       // importer escapes both. A named reference other than the five below
       // would be decoded by a browser but not by decode().
       if (/[<>]/.test(raw)) problems.push(`<${tag} ${name}>: raw "<" or ">" in an attribute value`);
-      if (/&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[0-9a-f]+);)/i.test(raw)) problems.push(`<${tag} ${name}>: character reference the importer does not write`);
+      // Named references are case-sensitive here (a browser also reads &AMP; and &QUOT;).
+      if (/&(?!(?:amp|lt|gt|quot|apos|#\d+|#[xX][0-9a-fA-F]+);)/.test(raw)) problems.push(`<${tag} ${name}>: character reference the importer does not write`);
       const value = decode(raw);
       const reason = attributeProblem(tag, name, value);
       if (reason) problems.push(`<${tag} ${name}="${value.slice(0, 60)}">: ${reason}`);
