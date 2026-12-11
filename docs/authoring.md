@@ -29,20 +29,30 @@ npm run dev       # live preview at localhost:4321/HomePage/
 The scaffold stamps today's date, `draft: true`, and enum defaults that pass validation. Slugs are
 ASCII kebab-case and permanent once published.
 
-## Annotated editions (双栏精读)
+## HTML notes (双栏精读 pages)
 
-A paper note can link to a standalone, self-contained annotated page (original text, Chinese
-translation, and paragraph notes side by side — e.g. the pages built under `~/reading/<name>/`):
+A paper note can *be* a standalone, self-contained HTML page instead of MDX — e.g. the annotated
+readings built under `~/reading/<name>/` (original text, Chinese translation, and paragraph notes
+side by side). These are reading excerpts with commentary; the owner decided (2026-12-11) they are
+fine to publish.
 
-```bash
-npm run annotated -- attention-is-all-you-need "/home/ryanw/reading/attention/Attention Is All You Need.html"
-```
+1. Create `src/content/paper-reading/<slug>.mdx` with the usual frontmatter plus
+   `format: "html"`, and **no body** (the frontmatter feeds the reading index, the homepage,
+   RSS, and the sitemap).
+2. Copy the page in:
 
-This copies the page to `public/paper-reading/<slug>/annotated/index.html` (served at
-`/paper-reading/<slug>/annotated/`). Then set `annotated: true` in the note's frontmatter: the
-reading index, the homepage, and the note itself show the entry point. The build fails if a note
-says `annotated: true` but the page is missing. Re-run the command whenever the source page is
-regenerated.
+   ```bash
+   npm run html-note -- attention-is-all-you-need "/home/ryanw/reading/attention/Attention Is All You Need.html"
+   ```
+
+   This writes `public/paper-reading/<slug>/index.html`, served at `/paper-reading/<slug>/`, and
+   injects a small "← Reading notes · Yongzhe (Ryan) Wang" bar into the page header (relative links,
+   so a base-path change will not break them) plus the site favicon. The source file is untouched;
+   re-run the command whenever it is regenerated.
+
+The build fails if an html note's page is missing, if its `.mdx` still has a body, or if it is
+`draft`/`private` (files in `public/` are always published, so "hidden" would be a lie). Listings
+show such notes with a "双栏精读" chip and no reading time.
 
 ## Language policy
 

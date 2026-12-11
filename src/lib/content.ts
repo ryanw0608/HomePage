@@ -39,15 +39,32 @@ export function entryPath(collection: "paper-reading", entry: { id: string }): s
   return `${import.meta.env.BASE_URL}${collection}/${entry.id}/`;
 }
 
-// Link to a paper note's annotated edition, or undefined. Fails the build
-// when a note claims `annotated: true` but the page was never copied in.
-export function annotatedPath(entry: { id: string; data: { annotated?: boolean } }): string | undefined {
-  if (!entry.data.annotated) return undefined;
-  const file = `public/paper-reading/${entry.id}/annotated/index.html`;
+type HtmlNoteEntry = {
+  id: string;
+  body?: string;
+  data: { format?: "mdx" | "html"; draft?: boolean; visibility?: "public" | "unlisted" | "private" };
+};
+
+export function isHtmlNote(entry: HtmlNoteEntry): boolean {
+  return entry.data.format === "html";
+}
+
+// Guard for `format: "html"` notes, whose page is a static file in public/
+// (always shipped as-is). Fails the build when the page is missing, when
+// the .mdx still has a body that would silently never render, or when the
+// note is draft/private while its public page would still be published.
+export function checkHtmlNote(entry: HtmlNoteEntry): void {
+  if (!isHtmlNote(entry)) return;
+  const file = `public/paper-reading/${entry.id}/index.html`;
   if (!existsSync(file)) {
-    throw new Error(`${entry.id}: annotated: true but ${file} is missing (npm run annotated -- ${entry.id} <file.html>)`);
+    throw new Error(`${entry.id}: format "html" but ${file} is missing (npm run html-note -- ${entry.id} <file.html>)`);
   }
-  return `${import.meta.env.BASE_URL}paper-reading/${entry.id}/annotated/`;
+  if ((entry.body ?? "").trim() !== "") {
+    throw new Error(`${entry.id}: format "html" notes keep only frontmatter; move the body into the HTML page`);
+  }
+  if (entry.data.draft || entry.data.visibility === "private") {
+    throw new Error(`${entry.id}: draft/private, but ${file} would still be published; remove it or publish the note`);
+  }
 }
 
 export function absoluteEntryUrl(collection: "paper-reading", entry: { id: string }): string {

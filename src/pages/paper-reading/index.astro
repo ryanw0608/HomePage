@@ -3,7 +3,7 @@ import { getCollection } from "astro:content";
 
 import EntryRow from "@/components/EntryRow.astro";
 import SiteShell from "@/layouts/SiteShell.astro";
-import { annotatedPath, byDateDesc, entryPath, listedEntries, readingTime } from "@/lib/content";
+import { byDateDesc, entryPath, isHtmlNote, listedEntries, readingTime } from "@/lib/content";
 
 const papers = listedEntries(await getCollection("paper-reading")).sort(byDateDesc);
 
@@ -38,15 +38,15 @@ const groups = reviewYears.map((year) => ({
                 title={paper.data.title}
                 summary={paper.data.summary}
                 datestamp={paper.data.date.toISOString().slice(0, 10)}
-                annotation={[paper.data.paperTitle, paper.data.venue, String(paper.data.year)]
+                annotation={[paper.data.paperTitle !== paper.data.title && paper.data.paperTitle, paper.data.venue, String(paper.data.year)]
                   .filter(Boolean)
                   .join(" · ")}
                 tags={paper.data.tags}
-                minutes={readingTime(paper.body ?? "")}
+                minutes={isHtmlNote(paper) ? undefined : readingTime(paper.body ?? "")}
                 lang={paper.data.language}
                 status={paper.data.status}
                 rating={paper.data.rating}
-                annotatedHref={annotatedPath(paper)}
+                badge={isHtmlNote(paper) ? "双栏精读" : undefined}
               />
             ))}
           </div>

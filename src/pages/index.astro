@@ -6,7 +6,7 @@ import PublicationEntry from "@/components/PublicationEntry.astro";
 import { profile } from "@/data/profile";
 import { news, publications } from "@/data/publications";
 import SiteShell from "@/layouts/SiteShell.astro";
-import { annotatedPath, byDateDesc, entryPath, listedEntries, readingTime } from "@/lib/content";
+import { byDateDesc, entryPath, isHtmlNote, listedEntries, readingTime } from "@/lib/content";
 
 const base = import.meta.env.BASE_URL;
 const readings = listedEntries(await getCollection("paper-reading")).sort(byDateDesc);
@@ -113,14 +113,14 @@ const icons: Record<string, string> = {
                 title={entry.data.title}
                 summary={entry.data.summary}
                 datestamp={entry.data.date.toISOString().slice(0, 10)}
-                annotation={[entry.data.paperTitle, entry.data.venue, String(entry.data.year)]
+                annotation={[entry.data.paperTitle !== entry.data.title && entry.data.paperTitle, entry.data.venue, String(entry.data.year)]
                   .filter(Boolean)
                   .join(" · ")}
                 tags={entry.data.tags}
-                minutes={readingTime(entry.body ?? "")}
+                minutes={isHtmlNote(entry) ? undefined : readingTime(entry.body ?? "")}
                 lang={entry.data.language}
                 headingLevel="h3"
-                annotatedHref={annotatedPath(entry)}
+                badge={isHtmlNote(entry) ? "双栏精读" : undefined}
               />
             ))}
           </div>
