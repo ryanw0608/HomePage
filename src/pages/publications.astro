@@ -2,6 +2,22 @@
 import PublicationEntry from "@/components/PublicationEntry.astro";
 import { publications } from "@/data/publications";
 import SiteShell from "@/layouts/SiteShell.astro";
+
+const scholarlyArticles = {
+  "@context": "https://schema.org",
+  "@graph": publications.map((pub) => {
+    const primaryUrl = pub.links.find((link) => link.label === "arXiv")?.href ?? pub.links[0]?.href;
+    return {
+      "@type": "ScholarlyArticle",
+      headline: pub.title,
+      name: pub.title,
+      author: pub.authors.map((author) => ({ "@type": "Person", name: author.name })),
+      datePublished: pub.date,
+      description: pub.summary,
+      ...(primaryUrl ? { url: primaryUrl } : {})
+    };
+  })
+};
 ---
 
 <SiteShell title="Publications" description="Publications by Yongzhe (Ryan) Wang.">
@@ -13,6 +29,8 @@ import SiteShell from "@/layouts/SiteShell.astro";
       {publications.map((pub) => <PublicationEntry pub={pub} headingLevel="h2" />)}
     </div>
   </section>
+
+  <script type="application/ld+json" is:inline set:html={JSON.stringify(scholarlyArticles)} />
 </SiteShell>
 
 <style>
