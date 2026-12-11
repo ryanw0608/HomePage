@@ -12,8 +12,9 @@ import { htmlLang } from "@/lib/site";
 
 export async function getStaticPaths() {
   const all = await getCollection("paper-reading");
-  all.forEach(checkHtmlNote);
-  const papers = publicEntries(all);
+  // A published html note that is not imported (or breaks the reading-page
+  // rules) fails the build; a draft or private one is skipped with a warning.
+  const papers = publicEntries(all.filter(checkHtmlNote));
 
   return papers.map((paper) => ({
     params: { slug: entrySlug(paper) },
