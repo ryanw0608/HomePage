@@ -8,6 +8,7 @@
  */
 import type { CollectionEntry } from "astro:content";
 
+import "katex/dist/katex.min.css";
 import "@/styles/reading.css";
 import { profile } from "@/data/profile";
 import SiteShell from "@/layouts/SiteShell.astro";
@@ -49,6 +50,9 @@ const stars = data.rating ? "●".repeat(data.rating) + "○".repeat(5 - data.ra
   lang="zh-CN"
   layout="reading"
   noindex={data.visibility === "unlisted"}
+  ogType="article"
+  published={data.date}
+  modified={data.updated}
 >
   <div class="rd">
     <header class="rd-header container">

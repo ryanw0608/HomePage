@@ -59,7 +59,7 @@ const tone = status ? statusTone[status] ?? "comment" : undefined;
     {annotation && <p class="entry-annotation">{annotation}</p>}
     <p class="entry-summary">{summary}</p>
     {tldr && lang !== "en" && <p class="entry-tldr" lang="en">{tldr}</p>}
-    <p class="entry-data" aria-label="Language, status, tags, and reading time">
+    <p class="entry-data">
       {langLabel && <span class="entry-lang">{langLabel}</span>}
       {status && tone && <span class:list={["entry-status", `tone-${tone}`]}>{status}</span>}
       {displayTags.map((tag) => <span class="entry-tag">{tag}</span>)}
@@ -157,6 +157,8 @@ const tone = status ? statusTone[status] ?? "comment" : undefined;
   .entry-tag {
     border-radius: 999px;
     background: var(--surface);
+    /* --faint on --surface is 4.49:1 in light; --muted keeps small text AA. */
+    color: var(--muted);
     padding: 0.1rem 0.55rem;
   }
 

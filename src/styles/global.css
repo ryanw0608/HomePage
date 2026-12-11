@@ -1,5 +1,7 @@
-@import "tailwindcss";
-@import "katex/dist/katex.min.css";
+/* Only Tailwind's preflight is wanted; source(none) stops it scanning the
+   code for class-like words (it generated a .container utility with
+   breakpoint max-widths that squeezed the layout at 681-1279 px). */
+@import "tailwindcss" source(none);
 @import "@fontsource-variable/inter/wght.css";
 @import "@fontsource-variable/inter/wght-italic.css";
 @import "@fontsource-variable/source-serif-4/opsz.css";
