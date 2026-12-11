@@ -52,7 +52,7 @@ localStorage.setItem("yw-notrack", "1");
 
 ### Key Rotation
 
-- **Cloudflare API token (`CF_API_TOKEN`)**: roll or recreate the Account Analytics Read token in Cloudflare Profile → API Tokens and update the `CF_API_TOKEN` Worker secret.
+- **Cloudflare API token (`CF_API_TOKEN`)**: roll or recreate the Account Analytics Read token under **Manage account → Account API tokens** (or **My Profile → API Tokens** if you used a user token) and update the `CF_API_TOKEN` Worker secret.
 - **Hash salt (`HASH_SALT`)**: replace the `HASH_SALT` Worker secret with a new random string (daily hashes rotate cleanly without touching the repo).
 
 ---
