@@ -324,6 +324,7 @@ visit(main, (node) => {
     return value.replaceAll("<", LT).replaceAll(">", GT);
   };
   for (const [key, value] of Object.entries(node.properties ?? {})) {
+    if (placeholder.test(key)) fail("the page contains U+E000 or U+E001, which the import uses internally");
     node.properties[key] = Array.isArray(value) ? value.map(swap) : swap(value);
   }
 });
