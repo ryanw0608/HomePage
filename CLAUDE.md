@@ -63,6 +63,7 @@ The latest deployment succeeded after enabling GitHub Pages Source = GitHub Acti
 - **Publications** are live data in `src/data/publications.ts` (Arbora, arXiv:2611.38735, with
   the lab README's light/dark animated figure). Venue stays "arXiv preprint" until acceptance.
 - Visitor statistics (`/stats/`) **must be kept**.
+  Until `site.siteApi` is set the page renders a static "not switched on yet" state (`noindex`).
 - Visual direction is being redone: owner finds Terminal Luxe "浮夸但不高级". Wanted: refined,
   comfortable reading experience; tasteful, purposeful animation is fine (not required to be
   quiet). Read the top section of `docs/handoff/claude-code-handoff.md` for the current state.
@@ -75,7 +76,7 @@ The latest deployment succeeded after enabling GitHub Pages Source = GitHub Acti
   real-time online count). An inline beacon in `SiteShell.astro` (gated on `site.siteApi`) posts
   to the `site-api` Cloudflare Worker (`workers/site-api/`), which stores events in Cloudflare
   Analytics Engine and serves the map's queries.
-  No cookies; daily-salted visitor hash. Owner setup: `docs/admin-setup.md` Part B.
+  No cookies; daily-salted visitor hash. Owner setup: `docs/admin-setup.md` → Visitor Statistics.
 
 ## Content System Rules
 
