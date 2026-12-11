@@ -23,11 +23,15 @@
  * the build check, src/lib/schema/reading-html.mjs):
  * - only allowlisted elements; anything else stops the import and names
  *   the element (to allow one, see the note in reading-html.mjs);
- * - <script>, <style> and <link> are dropped, on* attributes removed;
+ * - <script>, <style> and <link> are dropped, on* attributes and HTML
+ *   comments removed;
  * - links must be #anchors, http(s): or mailto:; references outside <a>
  *   must be #anchors; url() only to a local #id;
- * - images must be embedded (base64) in the source page; any other src,
- *   including http(s), stops the import.
+ * - images must be embedded (base64) PNG, JPEG, WebP or GIF in the source
+ *   page (not SVG: an SVG image is a document of its own); any other src,
+ *   including http(s), stops the import;
+ * - "<" and ">" inside attribute values are written as character
+ *   references, the form the build check accepts.
  *
  * The note src/content/paper-reading/<slug>.mdx must exist with
  * `format: "html"` and no body. Re-run after every regeneration of the
@@ -138,7 +142,9 @@ const legendItems = legend
 const imgDir = path.join(ROOT, "public", "paper-reading", slug, "img");
 const imageFiles = new Map();
 
-const mimeExt = { "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp", "image/gif": "gif", "image/svg+xml": "svg" };
+// Raster types only. SVG is left out on purpose: as a file it is a document
+// of its own, and the build check accepts only these four extensions.
+const mimeExt = { "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp", "image/gif": "gif" };
 const englishClasses = new Set(["en", "sec-en", "suben"]);
 const formulaErrors = [];
 let formulas = 0;
@@ -146,7 +152,16 @@ let images = 0;
 let removed = 0;
 let handlers = 0;
 let scoped = 0;
+let comments = 0;
 const unknown = new Map();
+
+// HTML comments carry nothing a reader sees, and the build check rejects
+// every "<!" (a comment can hide markup from a scan that a browser runs).
+visit(main, "comment", (_node, index, parent) => {
+  parent.children.splice(index, 1);
+  comments += 1;
+  return [SKIP, index];
+});
 
 visit(main, "element", (node, index, parent) => {
   // Formulas: re-render from the TeX annotation with the site's KaTeX.
@@ -290,8 +305,30 @@ if (paperTitle && paperTitle !== title) {
 }
 
 // ---------- write ----------
+// The serializer escapes only '"' and "&" in attribute values, but the build
+// check rejects a raw "<" or ">" there (a scan cannot tell it from markup).
+// The two are swapped for private-use characters before serializing and
+// written as references after, so the page reads the same.
+const LT = "\uE000";
+const GT = "\uE001";
+const placeholder = /[\uE000\uE001]/;
+let escapedAttributes = 0;
+visit(main, (node) => {
+  if (node.type === "text" && placeholder.test(node.value)) fail("the page contains U+E000 or U+E001, which the import uses internally");
+  if (node.type !== "element") return;
+  const swap = (value) => {
+    if (typeof value !== "string") return value;
+    if (placeholder.test(value)) fail("the page contains U+E000 or U+E001, which the import uses internally");
+    if (!/[<>]/.test(value)) return value;
+    escapedAttributes += 1;
+    return value.replaceAll("<", LT).replaceAll(">", GT);
+  };
+  for (const [key, value] of Object.entries(node.properties ?? {})) {
+    node.properties[key] = Array.isArray(value) ? value.map(swap) : swap(value);
+  }
+});
 const outDir = path.join(ROOT, "src", "readings", slug);
-const body = toHtml({ type: "root", children: main.children });
+const body = toHtml({ type: "root", children: main.children }).replaceAll(LT, "&#x3C;").replaceAll(GT, "&#x3E;");
 const problems = readingHtmlProblems(body);
 if (problems.length > 0) {
   fail(`the page breaks the reading-page rules (src/lib/schema/reading-html.mjs), nothing written:\n  ${problems.slice(0, 20).join("\n  ")}`);
@@ -309,6 +346,8 @@ console.log(
     `${formulas} formulas re-rendered with KaTeX ${katex.version}, ${images} images -> ${path.relative(ROOT, imgDir)}/` +
     `${renamedIds ? `, ${renamedIds} clashing figure ids renamed` : ""}` +
     `${removed ? `, ${removed} script/style tags dropped` : ""}` +
+    `${comments ? `, ${comments} comments dropped` : ""}` +
+    `${escapedAttributes ? `, "<" or ">" escaped in ${escapedAttributes} attribute values` : ""}` +
     `${handlers ? `, ${handlers} event-handler attributes removed` : ""}` +
     `${scoped ? `, scope="col" on ${scoped} header cells` : ""})`
 );
