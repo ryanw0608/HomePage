@@ -8,8 +8,24 @@
  * - src/lib/content.ts: fails the build if page.html (edited by hand or
  *   written some other way) breaks them.
  *
+ * The rules accept only the shape the importer writes (hast-util-to-html
+ * output after the importer's own clean-up), and report anything else
+ * rather than trying to interpret it:
+ *
+ * - no comments, CDATA, doctype or processing instructions;
+ * - attribute values: no raw "<" or ">", no backslash, and only the
+ *   character references &amp; &lt; &gt; &quot; &apos; and numeric ones;
+ * - elements from READING_ELEMENTS only, no on* or loading attributes;
+ * - links: #anchors, http(s): or mailto: on <a>, #anchors elsewhere;
+ * - images: src is exactly img/<12 hex>.<png|jpg|webp|gif>;
+ * - url() only to a local #id; no CSS function that loads an image
+ *   (image-set() and the like) in any attribute; inline styles use no
+ *   function but var(), calc() and url(#id).
+ *
  * To allow a new element, check that it cannot run script, load a resource
- * or submit anything, then add it to READING_ELEMENTS with a note.
+ * or submit anything, then add it to READING_ELEMENTS with a note. To allow
+ * a new attribute shape, make sure the scan in readingHtmlProblems still
+ * sees every tag a browser would see.
  */
 
 /**
@@ -42,11 +58,29 @@ const FORBIDDEN_ATTRIBUTES = new Set([
 
 const LINK_SCHEMES = /^(?:https?:|mailto:)/i;
 
+// The importer writes images as img/<first 12 hex of their sha256>.<ext>.
+const IMAGE_SRC = /^img\/[0-9a-f]{12}\.(?:png|jpg|webp|gif)$/;
+
+// CSS functions that fetch an image without url(). SVG presentation
+// attributes (mask, cursor, …) are CSS values too, so no attribute may use
+// them.
+const LOADING_FUNCTIONS = new Set([
+  "image-set", "-webkit-image-set", "image", "cross-fade", "-webkit-cross-fade", "element", "-moz-element", "src", "paint"
+]);
+// Inline styles: the generator uses var(); KaTeX can write calc() (wide
+// accents, \widehat). url() is allowed here only because the url() rule
+// below already limits it to a local #id.
+const STYLE_FUNCTIONS = new Set(["var", "calc", "url"]);
+
+// A numeric reference a browser would read as U+FFFD (zero, surrogate or
+// beyond U+10FFFF) decodes to that here too instead of throwing.
+const codePoint = (n) => (n > 0 && n <= 0x10ffff && (n < 0xd800 || n > 0xdfff) ? String.fromCodePoint(n) : "\ufffd");
+
 /** Decode the character references hast-util-to-html may write. */
 function decode(value) {
   return value
-    .replace(/&#x([0-9a-f]+);?/gi, (_, hex) => String.fromCodePoint(parseInt(hex, 16)))
-    .replace(/&#(\d+);?/g, (_, dec) => String.fromCodePoint(Number(dec)))
+    .replace(/&#x([0-9a-f]+);?/gi, (_, hex) => codePoint(parseInt(hex, 16)))
+    .replace(/&#(\d+);?/g, (_, dec) => codePoint(Number(dec)))
     .replace(/&quot;/g, '"')
     .replace(/&apos;/g, "'")
     .replace(/&lt;/g, "<")
@@ -68,6 +102,8 @@ const squeeze = (value) => value.replace(/[\u0000- \u007f]+/g, "").toLowerCase()
 export function attributeProblem(tag, name, value) {
   if (name.startsWith("on")) return "event-handler attribute";
   if (FORBIDDEN_ATTRIBUTES.has(name)) return "attribute that loads, submits or runs something";
+  // CSS escapes ("\\75rl(") and "\\\\host" URLs: the importer never writes a backslash.
+  if (value.includes("\\")) return "backslash in an attribute value";
   const v = squeeze(value);
   if (name === "href" || name === "xlink:href") {
     if (v.startsWith("#")) return null;
@@ -78,23 +114,36 @@ export function attributeProblem(tag, name, value) {
   }
   if (name === "src") {
     if (tag !== "img") return "src outside <img>";
-    if (/^[a-z][a-z0-9+.-]*:/.test(v) || v.startsWith("//")) return "image that is not a local file (the page must not load anything from elsewhere)";
-    return null;
+    // Exactly what the importer writes: img/<12 hex>.<ext>.
+    return IMAGE_SRC.test(value) ? null : "image src that is not img/<12 hex>.<png|jpg|webp|gif> (the page must not load anything from elsewhere)";
   }
-  if (/url\(/.test(v)) {
-    // SVG paint servers and markers: url(#id) only.
-    const urls = v.match(/url\(([^)]*)\)/g) ?? [];
-    if (urls.some((u) => !/^url\((["']?)#[^"')]*\1\)$/.test(u))) return "url() that is not a local #id";
-  }
+  // SVG paint servers and markers: url(#id) only. Checked on every "url(",
+  // closed or not (an unclosed url( runs to the end of the value and still
+  // counts in CSS).
+  if (/url\((?!["']?#)/.test(v)) return "url() that is not a local #id";
   if (name === "style" && /expression\(|javascript:|@import|behavior:/.test(v)) return "unsafe inline style";
+  // CSS function names, read from the value as written (no backslash can
+  // reach here, so no escaped name either).
+  const functions = Array.from(value.toLowerCase().matchAll(/([a-z0-9_-]+)\(/g), (m) => m[1]);
+  const loader = functions.find((fn) => LOADING_FUNCTIONS.has(fn));
+  if (loader) return `${loader}() can load an image`;
+  if (name === "style") {
+    const other = functions.find((fn) => !STYLE_FUNCTIONS.has(fn));
+    if (other) return `${other}() in an inline style (only var(), calc() and url(#id) are allowed)`;
+  }
   return null;
 }
 
 /**
- * Scan serialized reading HTML. Text is escaped by hast-util-to-html, so a
- * literal "<" followed by a letter always opens a tag; each one must parse
- * as a plain start tag, otherwise it is reported (a hand edit such as
- * `<svg/onload=…>` cannot slip past the attribute check).
+ * Scan serialized reading HTML. This is a scan, not a parser: it can only
+ * be trusted on markup shaped like the importer's output, so it reports
+ * whatever could make a browser see a tag the scan does not (a comment,
+ * CDATA or the text of an RCDATA <title> holding a "<" that the scan reads
+ * as part of an attribute value, or a reference decode() does not know).
+ * Within that shape the text has no raw "<" (hast-util-to-html escapes
+ * it), so every "<" followed by a letter is a start tag to a browser too,
+ * and each one has to parse as a plain start tag (`<svg/onload=…>` does
+ * not, and is reported).
  * @param {string} html
  * @returns {string[]} problems found (empty when the page is clean)
  */
@@ -103,6 +152,9 @@ export function readingHtmlProblems(html) {
   const tagRe = /<([a-zA-Z][^\s/>]*)((?:\s+[^\s"'>/=]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]+))?)*)\s*\/?>/y;
   const attrRe = /([^\s"'>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
   const openRe = /<[a-zA-Z]/g;
+  // The importer drops comments; CDATA, doctype and processing instructions
+  // never reach it. Their content is not markup to a browser.
+  if (/<[!?]/.test(html)) problems.push("comment, CDATA, doctype or processing instruction");
   for (let open = openRe.exec(html); open; open = openRe.exec(html)) {
     tagRe.lastIndex = open.index;
     const match = tagRe.exec(html);
@@ -115,7 +167,13 @@ export function readingHtmlProblems(html) {
     if (!READING_ELEMENTS.has(tag)) problems.push(`<${tag}>: element not in the allowlist`);
     for (const attr of (match[2] ?? "").matchAll(attrRe)) {
       const name = attr[1].toLowerCase();
-      const value = decode(attr[2] ?? attr[3] ?? attr[4] ?? "");
+      const raw = attr[2] ?? attr[3] ?? attr[4] ?? "";
+      // A "<" or ">" in a value is how a tag hides from this scan; the
+      // importer escapes both. A named reference other than the five below
+      // would be decoded by a browser but not by decode().
+      if (/[<>]/.test(raw)) problems.push(`<${tag} ${name}>: raw "<" or ">" in an attribute value`);
+      if (/&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[0-9a-f]+);)/i.test(raw)) problems.push(`<${tag} ${name}>: character reference the importer does not write`);
+      const value = decode(raw);
       const reason = attributeProblem(tag, name, value);
       if (reason) problems.push(`<${tag} ${name}="${value.slice(0, 60)}">: ${reason}`);
     }
