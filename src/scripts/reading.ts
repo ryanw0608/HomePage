@@ -26,7 +26,15 @@ export function initReading(): void {
   }
 
   /* ---------- right column: overflow state, fade hint, progress ---------- */
+  // Rows use content-visibility: auto (reading.css), so off-screen rows are
+  // never laid out. Reading scrollHeight on one would force its layout, so
+  // only rows on screen are measured; a row is measured when it scrolls in.
   const rows = Array.from(root.querySelectorAll<HTMLElement>(".row:not(.full)"));
+  const notes = new Map<HTMLElement, HTMLElement>();
+  for (const row of rows) {
+    const r = row.querySelector<HTMLElement>(":scope > .R");
+    if (r) notes.set(row, r);
+  }
   const visible = new Set<HTMLElement>();
 
   function rCheck(r: HTMLElement): void {
@@ -39,35 +47,38 @@ export function initReading(): void {
     r.classList.toggle("atend", !ovf || r.scrollTop + r.clientHeight >= r.scrollHeight - 4);
   }
 
-  function allR(): void {
-    for (const row of rows) {
-      const r = row.querySelector<HTMLElement>(".R");
-      if (r) rCheck(r);
-    }
+  function rowCheck(row: HTMLElement): void {
+    const r = notes.get(row);
+    if (r) rCheck(r);
   }
 
-  for (const row of rows) {
-    const r = row.querySelector<HTMLElement>(".R");
-    if (r) r.addEventListener("scroll", () => rCheck(r), { passive: true });
+  function visibleR(): void {
+    for (const row of visible) rowCheck(row);
+  }
+
+  for (const r of notes.values()) {
+    r.addEventListener("scroll", () => rCheck(r), { passive: true });
   }
 
   function progress(): void {
     if (narrow.matches) return;
     for (const row of visible) {
       const rc = row.getBoundingClientRect();
-      const r = row.querySelector<HTMLElement>(".R");
+      const r = notes.get(row);
       const span = rc.height - (r ? r.offsetHeight : 0) - 10;
       let p = span > 40 ? (navH + 10 - rc.top) / span : rc.top <= navH + 10 ? 1 : 0;
       p = Math.max(0, Math.min(1, p));
-      row.querySelector<HTMLElement>(".R-prog")?.style.setProperty("--p", p.toFixed(4));
+      r?.querySelector<HTMLElement>(".R-prog")?.style.setProperty("--p", p.toFixed(4));
     }
   }
 
   const io = new IntersectionObserver((entries) => {
     for (const entry of entries) {
       const row = entry.target as HTMLElement;
-      if (entry.isIntersecting) visible.add(row);
-      else visible.delete(row);
+      if (entry.isIntersecting) {
+        visible.add(row);
+        rowCheck(row);
+      } else visible.delete(row);
     }
     progress();
   });
@@ -249,8 +260,16 @@ export function initReading(): void {
     });
   }
 
+  // Opening a details block changes only its own row.
   for (const details of root.querySelectorAll("details")) {
-    details.addEventListener("toggle", () => setTimeout(allR, 30));
+    const row = details.closest<HTMLElement>(".row");
+    if (!row) continue;
+    details.addEventListener("toggle", () =>
+      setTimeout(() => {
+        rowCheck(row);
+        progress();
+      }, 30)
+    );
   }
 
   /* ---------- wiring ---------- */
@@ -267,7 +286,7 @@ export function initReading(): void {
 
   function relayout(): void {
     setNavH();
-    allR();
+    visibleR();
     edges();
     spy();
     progress();
