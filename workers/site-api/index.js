@@ -349,7 +349,8 @@ async function sql(env, query) {
 const VIEWS_30D = `FROM ${DATASET} WHERE timestamp > NOW() - INTERVAL '30' DAY AND blob1 = 'view'`;
 
 // Top-10 lists are sorted and cut in SQL (ORDER BY y DESC LIMIT 10); this
-// only normalises the row shape.
+// normalises the row shape. The slice is only a guard in case upstream ever
+// returns more.
 function topRows(rows, xKey) {
   return rows.map((r) => ({ x: String(r[xKey] ?? ""), y: Number(r.y) || 0 })).slice(0, 10);
 }

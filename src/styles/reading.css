@@ -1392,6 +1392,13 @@ html:has(.rd) {
    on the figure. The figure sits in a canvas that grows to its full size,
    so a figure wider or taller than the area can be scrolled to every edge
    (auto margins centre it only when it fits). */
+/* Page scroll locked behind the zoom dialog (classic scrollbars only; see
+   reading.ts). The padding stands in for the vanished scrollbar. */
+html.rd-lb-lock {
+  overflow: hidden;
+  padding-right: var(--rd-sbw, 0px);
+}
+
 .rd-lb {
   --rd-lb-bar: 60px;
 

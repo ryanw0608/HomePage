@@ -207,6 +207,8 @@ export function initReading(): void {
   const lbScroll = lb.querySelector<HTMLElement>(".rd-lb-scroll")!;
   const lbIn = lb.querySelector<HTMLElement>(".rd-lb-in")!;
   let opener: HTMLButtonElement | null = null;
+  // Page scroll position while the dialog locks the page (classic scrollbars).
+  let lockedY: number | null = null;
 
   // The scroll-area ring sits inside the area's own scrollbars (classic
   // scrollbars take room inside it); the name says "pan" only when it can.
@@ -242,6 +244,19 @@ export function initReading(): void {
     }
     lbIn.replaceChildren(figure);
     opener = button;
+    // Classic scrollbars (Windows, desktop Linux): the page's own scrollbar
+    // stays usable beside a modal dialog. Lock the page while the dialog is
+    // open; the padding keeps the text where it was. Overlay scrollbars
+    // measure 0: no lock. Before showModal(), so `room` below sees the
+    // final width.
+    const sbw = window.innerWidth - doc.clientWidth;
+    if (sbw > 0) {
+      // Locking can make the browser re-anchor the scroll position (seen at
+      // 900px: 29px); put the reader back exactly where they were on close.
+      lockedY = window.scrollY;
+      doc.style.setProperty("--rd-sbw", `${sbw}px`);
+      doc.classList.add("rd-lb-lock");
+    }
     lb.showModal();
     // Width the scroll area offers once open: its client width (classic
     // scrollbars excluded) less the canvas padding, with 1px of slack so a
@@ -250,9 +265,11 @@ export function initReading(): void {
     let w: number;
     if (el instanceof HTMLImageElement) {
       // Larger than on the page, at most the file's own size: fit the
-      // window on a desktop, about twice the page size on a phone.
+      // window on a desktop (no sideways panning to read it), about twice
+      // the page size on a phone.
       const nw = el.naturalWidth || shown.width;
-      w = Math.max(shown.width, Math.min(nw, Math.max(room, shown.width * 2)));
+      const cap = narrow.matches ? Math.max(room, shown.width * 2) : room;
+      w = Math.max(shown.width, Math.min(nw, cap));
     } else {
       w = Math.max(shown.width, Math.min(room, window.innerWidth * 0.94, shown.width * 2.2));
       // On a narrow screen that cap keeps the figure at its page size (often
@@ -275,6 +292,11 @@ export function initReading(): void {
   });
 
   lb.addEventListener("close", () => {
+    if (lockedY !== null) {
+      doc.classList.remove("rd-lb-lock");
+      window.scrollTo({ top: lockedY, behavior: "instant" });
+      lockedY = null;
+    }
     lbIn.replaceChildren();
     opener?.focus({ preventScroll: true });
     opener = null;
