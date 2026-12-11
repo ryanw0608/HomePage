@@ -61,6 +61,10 @@ export const paperReadingFields = sharedFields.extend({
   codeUrl: z.url().optional(),
   projectUrl: z.url().optional(),
   takeaways: z.array(z.string()).default([]),
+  // A standalone annotated edition (side-by-side original / translation /
+  // notes) lives at public/paper-reading/<slug>/annotated/index.html.
+  // Copy it in with `npm run annotated -- <slug> <file.html>`.
+  annotated: z.boolean().default(false),
   rating: z.number().int().min(1).max(5).optional(),
   recommendation: recommendationSchema.optional(),
   reproducible: reproducibleSchema.optional()

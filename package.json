@@ -9,7 +9,8 @@
     "preview": "astro preview",
     "check": "astro check",
     "verify": "npm run build",
-    "new:paper": "node scripts/new-entry.mjs paper"
+    "new:paper": "node scripts/new-entry.mjs paper",
+    "annotated": "node scripts/annotated.mjs"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.9",
