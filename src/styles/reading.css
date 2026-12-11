@@ -494,6 +494,8 @@ html:has(.rd) {
 }
 
 .rd .eqbox {
+  --eq-shade: color-mix(in oklab, var(--fg) 22%, transparent);
+
   display: flex;
   align-items: center;
   gap: 12px;
@@ -501,7 +503,16 @@ html:has(.rd) {
   overflow-x: auto;
   border: 1px solid var(--line);
   border-radius: 8px;
-  background: var(--surface);
+  /* Scroll shadows, CSS only: the two "local" covers travel with the content
+     and hide the fixed edge shadows once that edge is reached, so a shadow
+     shows only on a side that still has more formula. A formula that fits
+     shows none. */
+  background:
+    linear-gradient(to right, var(--surface) 40%, transparent) left / 28px 100% no-repeat local,
+    linear-gradient(to left, var(--surface) 40%, transparent) right / 28px 100% no-repeat local,
+    linear-gradient(to right, var(--eq-shade), transparent) left / 14px 100% no-repeat scroll,
+    linear-gradient(to left, var(--eq-shade), transparent) right / 14px 100% no-repeat scroll,
+    var(--surface);
   padding: 10px 12px;
 }
 
@@ -1035,6 +1046,11 @@ html:has(.rd) {
 
 .rd .board p {
   margin: 0.4em 0;
+}
+
+/* Running text keeps a readable measure; tables in the board use its full width. */
+.rd .board :is(.dg, .ov) > :is(p, ul, ol) {
+  max-inline-size: 48em;
 }
 
 .rd .board :is(ul, ol) {
@@ -1575,6 +1591,21 @@ html:has(.rd) {
 
   .rd .board {
     padding: 16px 16px 12px;
+  }
+
+  /* Name-first result tables: the name column stays in view while the numbers
+     scroll, and long names wrap instead of widening the table. Skipped when a
+     body cell spans rows, because then a row's first cell is not always column
+     one. */
+  .rd .paper-tab:not(:has(tbody [rowspan])) :is(tbody td:first-child, thead tr:first-child > th:first-child) {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: 1;
+    min-width: 7.5rem;
+    max-width: 8rem;
+    background: var(--raised);
+    box-shadow: inset -1px 0 var(--line);
+    white-space: normal;
   }
 
   .rd .sec-no {
