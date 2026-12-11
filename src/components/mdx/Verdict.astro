@@ -16,7 +16,7 @@ const stars = clamped ? "●".repeat(clamped) + "○".repeat(5 - clamped) : unde
     {
       stars && (
         <div class="row">
-          <dt>rating</dt>
+          <dt>Rating</dt>
           <dd><span class="stars" aria-hidden="true">{stars}</span><span class="sr-only">{clamped} out of 5</span></dd>
         </div>
       )
@@ -24,7 +24,7 @@ const stars = clamped ? "●".repeat(clamped) + "○".repeat(5 - clamped) : unde
     {
       recommendation && (
         <div class="row">
-          <dt>verdict</dt>
+          <dt>Verdict</dt>
           <dd><span class:list={["chip", `rec-${recommendation}`]}>{recommendation}</span></dd>
         </div>
       )
@@ -32,7 +32,7 @@ const stars = clamped ? "●".repeat(clamped) + "○".repeat(5 - clamped) : unde
     {
       reproducible && (
         <div class="row">
-          <dt>repro</dt>
+          <dt>Reproducible</dt>
           <dd><span class:list={["chip", `repro-${reproducible.replace("+", "-")}`]}>{reproducible}</span></dd>
         </div>
       )
@@ -40,7 +40,7 @@ const stars = clamped ? "●".repeat(clamped) + "○".repeat(5 - clamped) : unde
     {
       effort && (
         <div class="row">
-          <dt>effort</dt>
+          <dt>Length</dt>
           <dd class="effort">{effort}</dd>
         </div>
       )
@@ -51,11 +51,11 @@ const stars = clamped ? "●".repeat(clamped) + "○".repeat(5 - clamped) : unde
 <style>
   .verdict {
     border: 1px solid var(--line);
-    border-radius: 6px;
-    background: color-mix(in oklab, var(--surface) 70%, var(--bg));
-    margin-block: 1.4rem;
-    padding: 0.85rem 1.1rem;
-    font-size: 0.85rem;
+    border-radius: 12px;
+    background: var(--raised);
+    margin-block: 1.6rem;
+    padding: 0.95rem 1.2rem;
+    font-size: 0.9rem;
   }
 
   dl {
@@ -66,15 +66,17 @@ const stars = clamped ? "●".repeat(clamped) + "○".repeat(5 - clamped) : unde
 
   .row {
     display: grid;
-    grid-template-columns: 5rem minmax(0, 1fr);
+    grid-template-columns: 7.5rem minmax(0, 1fr);
     column-gap: 0.6rem;
     align-items: baseline;
   }
 
   dt {
-    color: var(--tk-cyan);
-    font-size: 0.74rem;
-    letter-spacing: 0.04em;
+    color: var(--faint);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
   }
 
   dd {
@@ -88,11 +90,11 @@ const stars = clamped ? "●".repeat(clamped) + "○".repeat(5 - clamped) : unde
 
   .chip {
     display: inline-block;
-    border: 1px solid currentColor;
-    border-radius: 3px;
-    font-size: 0.72rem;
-    letter-spacing: 0.04em;
-    padding: 0.08rem 0.45rem;
+    border-radius: 999px;
+    background: color-mix(in oklab, currentColor 10%, transparent);
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 0.1rem 0.6rem;
   }
 
   .rec-must-read {

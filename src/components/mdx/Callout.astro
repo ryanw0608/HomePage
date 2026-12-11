@@ -5,24 +5,30 @@ interface Props {
 }
 const { type = "note", title } = Astro.props;
 const defaultLabels: Record<string, string> = {
-  exam: "exam-trap",
-  definition: "def"
+  note: "Note",
+  insight: "Insight",
+  warning: "Warning",
+  question: "Question",
+  exam: "Exam trap",
+  definition: "Definition"
 };
 const label = title ?? defaultLabels[type] ?? type;
 ---
 
 <aside class={`callout callout-${type}`}>
-  <p class="callout-label">{`// ${label.toLowerCase()}`}</p>
+  <p class="callout-label">{label}</p>
   <slot />
 </aside>
 
 <style>
   .callout {
     --callout-color: var(--tk-cyan);
-    border-left: 2px solid var(--callout-color);
-    background: color-mix(in oklab, var(--callout-color) 6%, transparent);
-    margin-block: 1.4rem;
-    padding: 0.85rem 1.15rem;
+    margin-block: 1.6rem;
+    border: 1px solid color-mix(in oklab, var(--callout-color) 22%, var(--line));
+    border-left: 3px solid var(--callout-color);
+    border-radius: 10px;
+    background: color-mix(in oklab, var(--callout-color) 5%, var(--bg));
+    padding: 0.9rem 1.2rem;
   }
 
   .callout-insight {
@@ -48,14 +54,13 @@ const label = title ?? defaultLabels[type] ?? type;
   .callout-label {
     margin: 0 0 0.35rem;
     color: var(--callout-color);
-    font-size: 0.74rem;
-    font-weight: 600;
-    letter-spacing: 0.05em;
+    font-size: 0.88rem;
+    font-weight: 650;
   }
 
   .callout :global(p) {
     margin-block: 0.5rem;
-    font-size: 0.92rem;
+    font-size: 0.98rem;
   }
 
   .callout :global(p:last-child) {

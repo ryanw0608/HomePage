@@ -29,10 +29,8 @@ const {
   headingLevel = "h2"
 } = Astro.props;
 const HeadingTag = headingLevel;
-const displayTags = tags.map(
-  (tag) => tagDefinitions[tag as keyof typeof tagDefinitions]?.label.toLowerCase().replace(/\s+/g, "-") ?? tag
-);
-const langLabel = lang === "zh" ? "中" : lang === "mixed" ? "EN·中" : lang === "en" ? "EN" : undefined;
+const displayTags = tags.map((tag) => tagDefinitions[tag as keyof typeof tagDefinitions]?.label ?? tag);
+const langLabel = lang === "zh" ? "中文" : lang === "mixed" ? "EN · 中文" : lang === "en" ? "EN" : undefined;
 const stars = rating ? "●".repeat(rating) + "○".repeat(5 - rating) : undefined;
 
 // Status tone: color families shared with the article verdict chips.
@@ -60,8 +58,8 @@ const tone = status ? statusTone[status] ?? "comment" : undefined;
     <p class="entry-data" aria-label="Language, status, tags, and reading time">
       {langLabel && <span class="entry-lang">{langLabel}</span>}
       {status && tone && <span class:list={["entry-status", `tone-${tone}`]}>{status}</span>}
-      {displayTags.map((tag) => <span class="entry-tag">#{tag}</span>)}
-      {minutes && <span class="entry-minutes">~{minutes} min</span>}
+      {displayTags.map((tag) => <span class="entry-tag">{tag}</span>)}
+      {minutes && <span class="entry-minutes">{minutes} min read</span>}
       {
         stars && (
           <span class="entry-rating">
@@ -77,21 +75,21 @@ const tone = status ? statusTone[status] ?? "comment" : undefined;
 <style>
   .entry-row {
     display: grid;
-    gap: 0.3rem;
+    gap: 0.35rem;
     border-top: 1px solid var(--line);
-    padding-block: 1.15rem;
+    padding-block: 1.4rem;
   }
 
   .entry-row:first-of-type {
     border-top: 0;
-    padding-top: 0.15rem;
+    padding-top: 0.2rem;
   }
 
   .entry-date {
     margin: 0;
     color: var(--faint);
-    font-size: 0.78rem;
-    letter-spacing: 0.02em;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
   }
 
   .entry-main {
@@ -102,63 +100,62 @@ const tone = status ? statusTone[status] ?? "comment" : undefined;
 
   .entry-title {
     margin: 0;
-    font-size: 0.98rem;
+    font-size: 1.1rem;
     font-weight: 650;
-    letter-spacing: -0.005em;
+    letter-spacing: -0.006em;
     line-height: 1.4;
   }
 
   .entry-title a {
     color: var(--fg);
     text-decoration: none;
-    transition: color 140ms ease;
+    transition: color 160ms ease;
   }
 
   .entry-title a:hover {
     color: var(--accent);
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.25em;
   }
 
   .entry-annotation {
     margin: 0;
-    color: var(--faint);
-    font-size: 0.78rem;
+    color: var(--accent-2);
+    font-size: 0.88rem;
     line-height: 1.5;
   }
 
   .entry-summary {
     margin: 0;
-    max-width: 64ch;
+    max-width: 68ch;
     color: var(--muted);
-    font-size: 0.86rem;
-    line-height: 1.65;
+    font-size: 0.96rem;
+    line-height: 1.7;
   }
 
   .entry-data {
     display: flex;
     flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.3rem 0.85rem;
-    margin: 0.15rem 0 0;
-    font-size: 0.74rem;
-    letter-spacing: 0.02em;
+    align-items: center;
+    gap: 0.35rem 0.5rem;
+    margin: 0.25rem 0 0;
+    color: var(--faint);
+    font-size: 0.78rem;
+  }
+
+  .entry-lang,
+  .entry-status,
+  .entry-tag {
+    border-radius: 999px;
+    background: var(--surface);
+    padding: 0.1rem 0.55rem;
   }
 
   .entry-lang {
-    color: var(--tk-cyan);
-    border: 1px solid color-mix(in oklab, var(--tk-cyan) 45%, transparent);
-    border-radius: 3px;
-    font-size: 0.66rem;
-    padding: 0.05rem 0.35rem;
+    color: var(--muted);
+    font-weight: 600;
   }
 
   .entry-status {
-    border: 1px solid currentColor;
-    border-radius: 3px;
-    font-size: 0.66rem;
-    padding: 0.05rem 0.35rem;
+    font-weight: 600;
   }
 
   .tone-green {
@@ -185,27 +182,19 @@ const tone = status ? statusTone[status] ?? "comment" : undefined;
     color: var(--tk-comment);
   }
 
-  .entry-tag {
-    color: var(--tk-cyan);
-  }
-
-  .entry-minutes {
-    color: var(--faint);
-  }
-
   .entry-rating {
-    color: var(--tk-yellow);
-    letter-spacing: 0.12em;
+    color: var(--accent-2);
+    letter-spacing: 0.08em;
   }
 
-  @media (min-width: 640px) {
+  @media (min-width: 720px) {
     .entry-row {
-      grid-template-columns: 6.5rem minmax(0, 1fr);
+      grid-template-columns: 7.5rem minmax(0, 1fr);
       column-gap: 1.5rem;
     }
 
     .entry-date {
-      padding-top: 0.14rem;
+      padding-top: 0.3rem;
     }
   }
 </style>

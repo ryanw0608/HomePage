@@ -1,9 +1,7 @@
 ---
 import { getCollection } from "astro:content";
 
-import BootSequence from "@/components/BootSequence.astro";
 import EntryRow from "@/components/EntryRow.astro";
-import TokenStream from "@/components/TokenStream.astro";
 import PublicationEntry from "@/components/PublicationEntry.astro";
 import { profile } from "@/data/profile";
 import { news, publications } from "@/data/publications";
@@ -11,60 +9,66 @@ import SiteShell from "@/layouts/SiteShell.astro";
 import { byDateDesc, entryPath, listedEntries, readingTime } from "@/lib/content";
 
 const base = import.meta.env.BASE_URL;
-const allPaperReadings = listedEntries(await getCollection("paper-reading")).sort(byDateDesc);
-const entryCount = allPaperReadings.length;
+const readings = listedEntries(await getCollection("paper-reading")).sort(byDateDesc);
+const latestReadings = readings.slice(0, 3);
 
-const latestWriting = [
-  ...allPaperReadings.map((entry) => ({
-    collection: "paper-reading" as const,
-    entry,
-    annotation: ["paper reading", entry.data.paperTitle, entry.data.venue, String(entry.data.year)]
-      .filter(Boolean)
-      .join(" · ")
-  }))
-]
-  .sort((a, b) => byDateDesc(a.entry, b.entry))
-  .slice(0, 5);
+const icons: Record<string, string> = {
+  Email:
+    '<path d="M3 5.5h14v9H3z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="m3.5 6 6.5 5 6.5-5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>',
+  "Google Scholar":
+    '<path d="M10 3 2.5 8 10 13l7.5-5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M5.5 10.2v3.3c1.2 1.2 2.7 1.8 4.5 1.8s3.3-.6 4.5-1.8v-3.3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>',
+  GitHub:
+    '<path d="M10 2.5a7.5 7.5 0 0 0-2.4 14.6c.4.1.5-.2.5-.4v-1.3c-2.1.5-2.5-1-2.5-1-.3-.9-.8-1.1-.8-1.1-.7-.5 0-.5 0-.5.8.1 1.2.8 1.2.8.7 1.2 1.8.8 2.2.6.1-.5.3-.8.5-1-1.7-.2-3.4-.8-3.4-3.7 0-.8.3-1.5.8-2-.1-.2-.3-1 .1-2 0 0 .6-.2 2 .8a7 7 0 0 1 3.8 0c1.4-1 2-.8 2-.8.4 1 .2 1.8.1 2 .5.5.8 1.2.8 2 0 2.9-1.8 3.5-3.4 3.7.3.2.5.7.5 1.4v2.1c0 .2.1.5.5.4A7.5 7.5 0 0 0 10 2.5Z" fill="currentColor"/>'
+};
 ---
 
-<SiteShell title="Yongzhe (Ryan) Wang" description="Academic homepage of Yongzhe (Ryan) Wang: publications, research, and paper reading notes.">
-  <BootSequence entryCount={entryCount} interestCount={profile.currentFocus.length} />
-
+<SiteShell
+  title="Yongzhe (Ryan) Wang"
+  description="Academic homepage of Yongzhe (Ryan) Wang: publications, research, and paper reading notes."
+>
   <div class="container home">
-    <header class="home-hero rise" style="--rise-order: 0;">
-      <p class="prompt-line" aria-hidden="true"><span class="prompt">$</span> <span class="cmd">whoami</span></p>
-      <h1 class="caret">{profile.displayName}</h1>
-      <p class="hero-meta">
-        {profile.secondaryName} · MSc computer science · University of Sydney · {profile.location}
+    <header class="hero">
+      <h1 class="hero-name rise" style="--rise-order: 0;">{profile.displayName}</h1>
+      <p class="hero-role rise" style="--rise-order: 1;">
+        Master's student in Computer Science, University of Sydney{" "}
+        <span class="hero-sep" aria-hidden="true">·</span>{" "}
+        <a href={profile.lab.href} rel="noopener noreferrer">{profile.lab.shortName}</a>
       </p>
-      <p class="hero-affil">
-        <a href={profile.lab.href} rel="noopener noreferrer">{profile.lab.shortName} &nearr;</a>
-        {" · advised by "}
-        <a href={profile.advisors[0].href} rel="noopener noreferrer">{profile.advisors[0].name}</a>
-        {" & "}
-        <a href={profile.advisors[1].href} rel="noopener noreferrer">{profile.advisors[1].name}</a>
+      <p class="hero-bio rise" style="--rise-order: 2;">
+        {profile.summary} I am advised by{" "}
+        <a href={profile.advisors[0].href} rel="noopener noreferrer">{profile.advisors[0].name}</a>{" and "}
+        <a href={profile.advisors[1].href} rel="noopener noreferrer">{profile.advisors[1].name}</a>.
       </p>
-      <p class="hero-abstract">{profile.summary}</p>
-      <nav class="hero-links" aria-label="Profile links">
+      <ul class="hero-links rise" style="--rise-order: 3;" aria-label="Profile links">
         {
           profile.links.map((link) => (
-            <a href={link.href} rel="noopener noreferrer">{link.label.toLowerCase()} &nearr;</a>
+            <li>
+              <a href={link.href} rel={link.href.startsWith("http") ? "noopener noreferrer" : undefined}>
+                {icons[link.label] && (
+                  <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" set:html={icons[link.label]} />
+                )}
+                <span>{link.label}</span>
+              </a>
+            </li>
           ))
         }
-        <a href={`${base}about/`}>about</a>
-        <a href={`${base}rss.xml`}>rss</a>
-      </nav>
+      </ul>
     </header>
 
-    <section class="rise" aria-labelledby="pubs-title" style="--rise-order: 1;">
-      <h2 class="section-title" id="pubs-title">Publications</h2>
+    <section class="block rise" style="--rise-order: 4;" aria-labelledby="pubs-title">
+      <div class="block-head">
+        <h2 id="pubs-title">Publications</h2>
+        <a class="block-more" href={`${base}publications/`}>All publications <span aria-hidden="true">→</span></a>
+      </div>
       <div class="pub-list">
         {publications.map((pub) => <PublicationEntry pub={pub} />)}
       </div>
     </section>
 
-    <section class="rise" aria-labelledby="news-title" style="--rise-order: 2;">
-      <h2 class="section-title" id="news-title">News</h2>
+    <section class="block rise" style="--rise-order: 5;" aria-labelledby="news-title">
+      <div class="block-head">
+        <h2 id="news-title">News</h2>
+      </div>
       <ul class="news-list">
         {
           news.map((item) => (
@@ -77,50 +81,51 @@ const latestWriting = [
       </ul>
     </section>
 
-    <TokenStream />
-
-    <section class="rise" aria-labelledby="focus-title" style="--rise-order: 2;">
-      <h2 class="sr-only" id="focus-title">Research focus</h2>
-      <p class="prompt-line" aria-hidden="true"><span class="prompt">$</span> <span class="cmd">cat focus.md</span></p>
-      <ol class="focus-list">
+    <section class="block" aria-labelledby="research-title">
+      <div class="block-head">
+        <h2 id="research-title">Research</h2>
+      </div>
+      <ol class="focus-grid">
         {
           profile.currentFocus.map((focus) => (
-            <li class="focus-item">
-              <span class="focus-label">{focus.label}</span>
-              <span class="focus-desc">{focus.description}</span>
+            <li class="focus-card">
+              <h3>{focus.label}</h3>
+              <p>{focus.description}</p>
             </li>
           ))
         }
       </ol>
     </section>
 
-    <section class="rise" aria-labelledby="writing-title" style="--rise-order: 3;">
-      <h2 class="sr-only" id="writing-title">Latest writing</h2>
-      <p class="prompt-line" aria-hidden="true">
-        <span class="prompt">$</span> <span class="cmd">ls writing/ --sort=date</span>
-      </p>
-      <div class="writing-list">
-        {
-          latestWriting.map(({ collection, entry, annotation }) => (
-            <EntryRow
-              href={entryPath(collection, entry)}
-              title={entry.data.title}
-              summary={entry.data.summary}
-              datestamp={entry.data.date.toISOString().slice(0, 10)}
-              annotation={annotation}
-              tags={entry.data.tags}
-              minutes={readingTime(entry.body ?? "")}
-              lang={entry.data.language}
-              headingLevel="h3"
-            />
-          ))
-        }
-      </div>
-      <nav class="writing-links" aria-label="Writing indexes">
-        <a href={`${base}paper-reading/`}>cd paper-reading/ &rarr;</a>
-      </nav>
-    </section>
-
+    {
+      latestReadings.length > 0 && (
+        <section class="block" aria-labelledby="reading-title">
+          <div class="block-head">
+            <h2 id="reading-title">Reading notes</h2>
+            <a class="block-more" href={`${base}paper-reading/`}>
+              All notes <span aria-hidden="true">→</span>
+            </a>
+          </div>
+          <div class="reading-list">
+            {latestReadings.map((entry) => (
+              <EntryRow
+                href={entryPath("paper-reading", entry)}
+                title={entry.data.title}
+                summary={entry.data.summary}
+                datestamp={entry.data.date.toISOString().slice(0, 10)}
+                annotation={[entry.data.paperTitle, entry.data.venue, String(entry.data.year)]
+                  .filter(Boolean)
+                  .join(" · ")}
+                tags={entry.data.tags}
+                minutes={readingTime(entry.body ?? "")}
+                lang={entry.data.language}
+                headingLevel="h3"
+              />
+            ))}
+          </div>
+        </section>
+      )
+    }
   </div>
 
   <script
@@ -131,6 +136,7 @@ const latestWriting = [
       "@type": "Person",
       name: profile.name,
       alternateName: [profile.secondaryName, `${profile.preferredName} Wang`],
+      email: profile.email,
       affiliation: {
         "@type": "Organization",
         name: profile.lab.name,
@@ -138,7 +144,6 @@ const latestWriting = [
       },
       alumniOf: profile.education.map((item) => ({ "@type": "CollegeOrUniversity", name: item.school })),
       url: "https://ryanw0608.github.io/HomePage/",
-      email: profile.email,
       sameAs: profile.links.filter((link) => link.href.startsWith("http")).map((link) => link.href)
     })}
   />
@@ -147,155 +152,158 @@ const latestWriting = [
 <style>
   .home {
     display: grid;
-    gap: clamp(3rem, 7vw, 4.75rem);
-    padding-block: clamp(2.5rem, 7vw, 5rem) 1rem;
+    gap: clamp(3.5rem, 8vw, 5.5rem);
+    padding-top: clamp(3rem, 9vw, 6.5rem);
   }
 
-  .home-hero {
+  /* ---------------------------------------------------------------- hero */
+
+  .hero {
     display: grid;
-    gap: 0;
+    max-width: 44rem;
   }
 
-  h1 {
-    margin: 0.9rem 0 0;
-    font-size: clamp(2.1rem, 6vw, 3.4rem);
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    line-height: 1.08;
+  .hero-name {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: clamp(2.5rem, 7vw, 3.6rem);
+    font-weight: 600;
+    font-optical-sizing: auto;
+    letter-spacing: -0.022em;
+    line-height: 1.05;
   }
 
-  .hero-meta {
-    margin: 1rem 0 0;
-    color: var(--faint);
-    font-size: 0.8rem;
-    letter-spacing: 0.02em;
-  }
-
-  .hero-affil {
-    margin: 0.55rem 0 0;
-    color: var(--faint);
-    font-size: 0.8rem;
-    letter-spacing: 0.02em;
-  }
-
-  .hero-affil a {
+  .hero-role {
+    margin: 1.1rem 0 0;
     color: var(--muted);
+    font-size: 1.02rem;
+    line-height: 1.6;
+  }
+
+  .hero-sep {
+    margin-inline: 0.35rem;
+    color: var(--faint);
+  }
+
+  .hero-bio {
+    margin: 1.4rem 0 0;
+    color: var(--fg);
+    font-size: 1.1rem;
+    line-height: 1.75;
+  }
+
+  .hero-role a,
+  .hero-bio a {
+    color: inherit;
     text-decoration: underline;
     text-decoration-thickness: 1px;
     text-underline-offset: 0.22em;
-    text-decoration-color: color-mix(in oklab, var(--accent) 40%, transparent);
-    transition: color 140ms ease, text-decoration-color 140ms ease;
+    text-decoration-color: color-mix(in oklab, var(--accent) 55%, transparent);
+    transition: color 160ms ease, text-decoration-color 160ms ease;
   }
 
-  .hero-affil a:hover {
+  .hero-role a:hover,
+  .hero-bio a:hover {
     color: var(--accent);
     text-decoration-color: var(--accent);
-  }
-
-  .affil-sep {
-    color: var(--faint);
-  }
-
-  .hero-abstract {
-    margin: 1.4rem 0 0;
-    max-width: 62ch;
-    color: var(--muted);
-    font-size: 0.98rem;
-    line-height: 1.75;
   }
 
   .hero-links {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.4rem 1.4rem;
-    margin-top: 1.5rem;
-  }
-
-  .hero-links a,
-  .writing-links a {
-    color: var(--accent);
-    font-size: 0.82rem;
-    letter-spacing: 0.02em;
-    text-decoration: none;
-    border-bottom: 1px solid color-mix(in oklab, var(--accent) 35%, transparent);
-    padding-bottom: 0.12rem;
-    transition: border-color 140ms ease;
-  }
-
-  .hero-links a:hover,
-  .writing-links a:hover {
-    border-bottom-color: var(--accent);
-  }
-
-  section {
-    display: grid;
-    gap: 1.1rem;
-  }
-
-  .focus-list {
-    display: grid;
-    gap: 0;
-    list-style: none;
-    counter-reset: focus;
-    margin: 0;
+    gap: 0.6rem;
+    margin: 1.8rem 0 0;
     padding: 0;
+    list-style: none;
   }
 
-  .focus-item {
-    display: grid;
-    gap: 0.3rem;
-    border-top: 1px solid var(--line);
-    padding-block: 1.05rem;
-    counter-increment: focus;
-  }
-
-  .focus-item:first-child {
-    border-top: 0;
-    padding-top: 0.15rem;
-  }
-
-  .focus-label {
+  .hero-links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--raised);
+    padding: 0.42rem 0.95rem 0.42rem 0.8rem;
     color: var(--fg);
-    font-size: 1rem;
-    font-weight: 650;
-  }
-
-  .focus-label::before {
-    content: counter(focus, decimal-leading-zero) "  " / "";
-    color: var(--tk-orange);
-    font-size: 0.8rem;
-    font-weight: 500;
-    white-space: pre;
-  }
-
-  .focus-desc {
-    max-width: 64ch;
-    color: var(--muted);
     font-size: 0.9rem;
-    line-height: 1.65;
+    font-weight: 500;
+    text-decoration: none;
+    box-shadow: 0 1px 2px color-mix(in oklab, var(--fg) 6%, transparent);
+    transition:
+      border-color 160ms ease,
+      color 160ms ease,
+      transform 220ms var(--ease-out);
   }
 
-  .writing-list {
+  .hero-links a:hover {
+    border-color: color-mix(in oklab, var(--accent) 60%, var(--line));
+    color: var(--accent);
+    transform: translateY(-1px);
+  }
+
+  .hero-links svg {
+    color: var(--muted);
+    transition: color 160ms ease;
+  }
+
+  .hero-links a:hover svg {
+    color: var(--accent);
+  }
+
+  /* -------------------------------------------------------------- blocks */
+
+  .block {
     display: grid;
+    gap: 1.6rem;
   }
 
-  .section-title {
+  .block-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 0.7rem;
+  }
+
+  .block-head h2 {
     margin: 0;
-    color: var(--fg);
-    font-size: 0.8rem;
+    font-family: var(--font-serif);
+    font-size: 1.55rem;
     font-weight: 600;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+    letter-spacing: -0.01em;
+  }
+
+  .block-more {
+    color: var(--muted);
+    font-size: 0.88rem;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color 160ms ease;
+  }
+
+  .block-more span {
+    display: inline-block;
+    transition: transform 220ms var(--ease-out);
+  }
+
+  .block-more:hover {
+    color: var(--accent);
+  }
+
+  .block-more:hover span {
+    transform: translateX(3px);
   }
 
   .pub-list {
     display: grid;
-    gap: 2.5rem;
+    gap: 3rem;
   }
 
   .news-list {
     display: grid;
-    gap: 0.6rem;
+    gap: 0.75rem;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -305,37 +313,80 @@ const latestWriting = [
     display: grid;
     grid-template-columns: 5.5rem minmax(0, 1fr);
     gap: 1rem;
-    color: var(--muted);
-    font-size: 0.92rem;
-    line-height: 1.6;
+    font-size: 1rem;
+    line-height: 1.65;
   }
 
   .news-list time {
+    padding-top: 0.12rem;
     color: var(--faint);
-    font-variant-numeric: tabular-nums;
+    font-family: var(--font-mono);
+    font-size: 0.84rem;
   }
 
   .news-list :global(a) {
     color: var(--accent);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+    text-decoration-color: color-mix(in oklab, var(--accent) 40%, transparent);
   }
 
-  .writing-links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem 1.4rem;
-    border-top: 1px solid var(--line);
-    padding-top: 1.1rem;
+  .news-list :global(a:hover) {
+    text-decoration-color: var(--accent);
   }
 
-  @media (min-width: 640px) {
-    .focus-item {
-      grid-template-columns: 19rem minmax(0, 1fr);
-      column-gap: 1.5rem;
-      align-items: start;
+  .focus-grid {
+    display: grid;
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .focus-card {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--raised);
+    padding: 1.2rem 1.25rem 1.3rem;
+    transition:
+      border-color 200ms ease,
+      transform 260ms var(--ease-out);
+  }
+
+  .focus-card:hover {
+    border-color: color-mix(in oklab, var(--accent) 45%, var(--line));
+    transform: translateY(-2px);
+  }
+
+  .focus-card h3 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 650;
+    line-height: 1.4;
+  }
+
+  .focus-card p {
+    margin: 0.55rem 0 0;
+    color: var(--muted);
+    font-size: 0.92rem;
+    line-height: 1.65;
+  }
+
+  .reading-list {
+    display: grid;
+  }
+
+  @media (min-width: 760px) {
+    .focus-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
+  }
 
-    .focus-desc {
-      padding-top: 0.1rem;
+  @media (max-width: 520px) {
+    .news-list li {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.1rem;
     }
   }
 </style>

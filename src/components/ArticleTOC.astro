@@ -15,17 +15,11 @@ const tocHeadings = Astro.props.headings.filter((heading) => heading.depth === 2
 {
   tocHeadings.length > 0 && (
     <nav class="toc no-print" aria-label="Table of contents" data-toc>
-      <p class="toc-title" aria-hidden="true">
-        <span class="prompt">$</span> grep '^#' <span class="toc-file">.</span>
-      </p>
-      <p class="sr-only">On this page</p>
+      <p class="toc-title">On this page</p>
       <ol>
-        {tocHeadings.map((heading, index) => (
+        {tocHeadings.map((heading) => (
           <li class:list={{ "depth-3": heading.depth === 3 }}>
-            <a href={`#${heading.slug}`}>
-              <span class="line-no" aria-hidden="true">{String(index + 1).padStart(2, " ")}</span>
-              {heading.text}
-            </a>
+            <a href={`#${heading.slug}`}>{heading.text}</a>
           </li>
         ))}
       </ol>
@@ -87,55 +81,48 @@ const tocHeadings = Astro.props.headings.filter((heading) => heading.depth === 2
 <style>
   .toc {
     position: sticky;
-    top: 5rem;
+    top: 5.5rem;
     max-height: calc(100vh - 8rem);
     overflow-y: auto;
-    font-size: 0.78rem;
+    padding-top: 0.3rem;
+    font-size: 0.85rem;
   }
 
   .toc-title {
-    margin: 0 0 0.8rem;
+    margin: 0 0 0.9rem;
     color: var(--faint);
-    font-size: 0.72rem;
-    letter-spacing: 0.02em;
-  }
-
-  .toc-title .prompt {
-    color: var(--accent);
-    font-weight: 600;
+    font-size: 0.74rem;
+    font-weight: 650;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
   }
 
   ol {
     display: grid;
-    gap: 0.42rem;
-    list-style: none;
+    gap: 0.15rem;
     margin: 0;
     padding: 0;
+    border-left: 1px solid var(--line);
+    list-style: none;
   }
 
   li {
     line-height: 1.45;
   }
 
-  .depth-3 a {
-    padding-left: 1.6rem;
-  }
-
-  .line-no {
-    color: var(--faint);
-    white-space: pre;
-    margin-right: 0.6rem;
-    transition: color 140ms ease;
-  }
-
   a {
     display: block;
+    margin-left: -1px;
     border-left: 2px solid transparent;
-    padding-left: 0.7rem;
-    margin-left: -0.7rem;
+    padding: 0.25rem 0 0.25rem 0.9rem;
     color: var(--muted);
     text-decoration: none;
-    transition: color 140ms ease, border-color 140ms ease;
+    transition: color 160ms ease, border-color 160ms ease;
+  }
+
+  .depth-3 a {
+    padding-left: 1.8rem;
+    font-size: 0.82rem;
   }
 
   a:hover {
@@ -145,9 +132,5 @@ const tocHeadings = Astro.props.headings.filter((heading) => heading.depth === 2
   a[aria-current="true"] {
     border-left-color: var(--accent);
     color: var(--fg);
-  }
-
-  a[aria-current="true"] .line-no {
-    color: var(--accent);
   }
 </style>
