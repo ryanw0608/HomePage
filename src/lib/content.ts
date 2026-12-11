@@ -1,5 +1,3 @@
-import { existsSync, readFileSync } from "node:fs";
-
 import type { CollectionEntry } from "astro:content";
 
 import { readingHtmlProblems } from "@/lib/schema/reading-html.mjs";
@@ -65,18 +63,34 @@ export interface ReadingMeta {
   legend: { className: string; label: string; description: string }[];
 }
 
+// Bundled by Vite from the project root, so nothing depends on the directory
+// the build is started from (and dev reloads when a page is re-imported).
+const readingPages = import.meta.glob<string>("/src/readings/*/page.html", {
+  query: "?raw",
+  import: "default",
+  eager: true
+});
+const readingMetas = import.meta.glob<ReadingMeta>("/src/readings/*/meta.json", {
+  import: "default",
+  eager: true
+});
 const readingDir = (id: string) => `src/readings/${id}`;
+
+function readingFiles(id: string): { html?: string; meta?: ReadingMeta } {
+  return { html: readingPages[`/${readingDir(id)}/page.html`], meta: readingMetas[`/${readingDir(id)}/meta.json`] };
+}
 
 export function checkHtmlNote(entry: HtmlNoteEntry): void {
   if (!isHtmlNote(entry)) return;
   const dir = readingDir(entry.id);
-  if (!existsSync(`${dir}/page.html`) || !existsSync(`${dir}/meta.json`)) {
+  const { html, meta } = readingFiles(entry.id);
+  if (html === undefined || meta === undefined) {
     throw new Error(`${entry.id}: format "html" but ${dir}/ is missing (npm run import-reading -- ${entry.id} <file.html>)`);
   }
   if ((entry.body ?? "").trim() !== "") {
     throw new Error(`${entry.id}: format "html" notes keep only frontmatter; the content comes from the imported page`);
   }
-  const problems = readingHtmlProblems(readFileSync(`${dir}/page.html`, "utf8"));
+  const problems = readingHtmlProblems(html);
   if (problems.length > 0) {
     const shown = problems.slice(0, 10).map((problem) => `  - ${problem}`).join("\n");
     const more = problems.length > 10 ? `\n  … and ${problems.length - 10} more` : "";
@@ -88,11 +102,9 @@ export function checkHtmlNote(entry: HtmlNoteEntry): void {
 }
 
 export function loadReading(id: string): { html: string; meta: ReadingMeta } {
-  const dir = readingDir(id);
-  return {
-    html: readFileSync(`${dir}/page.html`, "utf8"),
-    meta: JSON.parse(readFileSync(`${dir}/meta.json`, "utf8")) as ReadingMeta
-  };
+  const { html, meta } = readingFiles(id);
+  if (html === undefined || meta === undefined) throw new Error(`${id}: ${readingDir(id)}/ is missing`);
+  return { html, meta };
 }
 
 export function absoluteEntryUrl(collection: "paper-reading", entry: { id: string }): string {
