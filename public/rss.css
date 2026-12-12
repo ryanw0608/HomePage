@@ -1,0 +1,42 @@
+/* For browsers opening the XML feed directly. Subscription apps read the XML. */
+rss {
+  color-scheme: light dark;
+  display: block;
+  max-width: 42rem;
+  margin: 8vh auto;
+  padding: 0 1.25rem;
+  color: light-dark(#1b1c1e, #e9e7e2);
+  background: light-dark(#fbfaf7, #0f1012);
+  font: 1rem/1.65 system-ui, sans-serif;
+  overflow-wrap: anywhere;
+}
+channel, title, description, item, pubDate, item > link {
+  display: block;
+}
+language, guid, category, channel > link {
+  display: none;
+}
+channel::before {
+  content: "RSS feed · Copy this page’s URL into your feed reader to subscribe.";
+}
+channel::before, pubDate, item > link {
+  color: light-dark(#1f6f60, #5fc4ad);
+  font-size: 0.9rem;
+}
+title {
+  font: 600 1.4rem/1.3 Georgia, serif;
+  margin-bottom: 0.6rem;
+}
+channel > title {
+  font-size: 2rem;
+  margin-top: 1rem;
+}
+item {
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid light-dark(#d8dedb, #3b3f46);
+}
+description {
+  white-space: pre-line;
+  margin: 0.8rem 0;
+}

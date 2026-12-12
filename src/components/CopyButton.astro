@@ -1,0 +1,62 @@
+---
+interface Props {
+  target: string;
+  label: string;
+}
+
+const { target, label } = Astro.props;
+---
+
+<button type="button" data-copy-target={target} class="no-print" hidden>
+  <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+    <rect x="7" y="7" width="10" height="11" rx="2" />
+    <path d="M4 13H3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v1" />
+  </svg>
+  <span aria-live="polite">{label}</span>
+</button>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>("[data-copy-target]").forEach((button) => {
+    const source = document.getElementById(button.dataset.copyTarget!);
+    const label = button.querySelector("span");
+    if (!source || !label) return;
+    const initial = label.textContent;
+    let timer: number;
+    button.hidden = false;
+    button.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(source.textContent.trim());
+        label.textContent = "Copied!";
+      } catch {
+        source.focus();
+        window.getSelection()?.selectAllChildren(source);
+        label.textContent = "Copy manually";
+      }
+      clearTimeout(timer);
+      timer = window.setTimeout(() => { label.textContent = initial; }, 3000);
+    });
+  });
+</script>
+
+<style>
+  button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    min-width: 8.5rem;
+    padding-inline: 0.7rem;
+    border-radius: 7px;
+    color: var(--raised);
+    background: var(--accent);
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 600;
+    transition: background 160ms ease;
+  }
+
+  button:hover {
+    background: color-mix(in oklab, var(--accent) 80%, var(--fg));
+  }
+</style>
