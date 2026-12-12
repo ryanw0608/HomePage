@@ -1,3 +1,5 @@
+import { alphaXivUrl } from "@/lib/paths";
+
 /*
  * Publications — real, public papers only (see CLAUDE.md: no fake entries).
  * Venue is the public status only: keep "arXiv preprint" until a paper is
@@ -28,7 +30,11 @@ export interface Publication {
   summary: string;
   /** Short result for the homepage, with its comparison and settings. */
   takeaway?: string;
-  highlight?: string;
+  results?: {
+    metrics: { value: string; label: string }[];
+    conditions: string;
+    detail: string;
+  };
   figure?: {
     light: string;
     dark: string;
@@ -68,9 +74,15 @@ export const publications: Publication[] = [
     year: 2026,
     date: "2026-12-01",
     summary:
-      "Arbora makes better use of the candidate tokens that a trained, frozen block diffusion drafter proposes, so the target model accepts more draft tokens per step in speculative decoding, losslessly.",
-    highlight:
-      "Over DFlash2, averaged over four targets on public benchmarks at T=0: +25.5% accept length and +21.6% throughput. On Qwen3-8B it runs 4.6× as fast as the target alone (T=0).",
+      "Arbora builds a tree from the candidate tokens proposed by a frozen block diffusion drafter. The target model verifies several paths in one pass, accepting more tokens per step while preserving its output.",
+    results: {
+      metrics: [
+        { value: "+25.5%", label: "Acceptance length" },
+        { value: "+21.6%", label: "Throughput" }
+      ],
+      conditions: "Compared with DFlash2, averaged over four target models on public benchmarks at T=0.",
+      detail: "On Qwen3-8B at T=0, Arbora runs 4.6× as fast as the target model alone."
+    },
     figure: {
       light: "media/publications/arbora/arbora-light.svg",
       dark: "media/publications/arbora/arbora-dark.svg",
@@ -79,13 +91,14 @@ export const publications: Publication[] = [
         dark: "media/publications/arbora/arbora-dark-static.svg"
       },
       alt: "One decoding step on a toy example, as an animation in five stages. One draft pass: the frozen block diffusion drafter proposes several candidate tokens at every position of the block. DFlash2: it keeps only the best next token at each position, so the target verifies one path and rejects a token although the correct token is a candidate. Path scorer: it scores each candidate given the token before it, and the highest-scoring paths form a tree. Arbora experts: each Arbora expert gives its own draft in the same batched pass and adds candidates. Verify Arbora's tree: the target verifies the whole tree in one forward pass. Tokens per step in this example: DFlash2 2, Arbora without experts 4, Arbora 5.",
-      caption: "One decoding step on a toy example; tokens, scores and counts are illustrative.",
+      caption: "One decoding step with illustrative tokens, scores and counts.",
       width: 1000,
       height: 456,
       background: { light: "#ffffff", dark: "#0d1117" }
     },
     links: [
       { label: "arXiv", href: "https://arxiv.org/abs/2611.38735" },
+      { label: "alphaXiv", href: alphaXivUrl("2611.38735") },
       { label: "Code", href: "https://github.com/FutureMLS-Lab/Arbora" },
       { label: "Weights", href: "https://huggingface.co/FutureMLS-Lab/Arbora" }
     ],

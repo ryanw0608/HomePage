@@ -46,7 +46,7 @@ const groups = reviewYears.map((year) => ({
               const toc = isHtmlNote(paper) ? loadReading(paper.id).meta.toc : [];
               const jumps = toc.filter((item) => ["#digest", "#sec-abs", "#overview"].includes(item.href));
               return (
-                <EntryRow {...row} headingLevel={groups.length > 1 ? "h3" : "h2"}>
+                <EntryRow {...row} arxivId={paper.data.arxivId} headingLevel={groups.length > 1 ? "h3" : "h2"}>
                   {toc.length > 0 && (
                     <>
                       <div class="note-links">

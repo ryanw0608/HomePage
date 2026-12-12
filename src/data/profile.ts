@@ -32,7 +32,8 @@ export const profile = {
   links: [
     { label: "Email", href: "mailto:ywan0556@uni.sydney.edu.au" },
     { label: "Google Scholar", href: "https://scholar.google.com/citations?user=Tu8xOHsAAAAJ" },
-    { label: "GitHub", href: "https://github.com/ryanw0608" }
+    { label: "GitHub", href: "https://github.com/ryanw0608" },
+    { label: "LinkedIn", href: "https://www.linkedin.com/in/yongzhe-ryan-wang/" }
   ],
   currentFocus: [
     {

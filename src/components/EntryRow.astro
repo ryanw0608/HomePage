@@ -1,5 +1,6 @@
 ---
 import { tags as tagDefinitions } from "@/data/taxonomy";
+import { alphaXivUrl } from "@/lib/paths";
 
 interface Props {
   href: string;
@@ -7,6 +8,7 @@ interface Props {
   summary: string;
   datestamp: string;
   annotation?: string;
+  arxivId?: string;
   tags?: string[];
   minutes?: number;
   lang?: "zh" | "en" | "mixed";
@@ -14,7 +16,7 @@ interface Props {
   tldr?: string;
 }
 
-const { href, title, summary, datestamp, annotation, tags = [], minutes, lang, headingLevel = "h2", tldr } = Astro.props;
+const { href, title, summary, datestamp, annotation, arxivId, tags = [], minutes, lang, headingLevel = "h2", tldr } = Astro.props;
 const HeadingTag = headingLevel;
 const labels = tags.map((tag) => tagDefinitions[tag as keyof typeof tagDefinitions]?.label ?? tag);
 const date = new Date(datestamp).toLocaleDateString("en", {
@@ -26,6 +28,7 @@ const date = new Date(datestamp).toLocaleDateString("en", {
   <div class="byline">
     <time datetime={datestamp}>{date}</time>
     {annotation && <span>{annotation}</span>}
+    {arxivId && <a href={alphaXivUrl(arxivId)} rel="noopener noreferrer">alphaXiv <span aria-hidden="true">↗</span></a>}
     {minutes && <span>{minutes} min read</span>}
   </div>
   <div class="note">
@@ -56,6 +59,18 @@ const date = new Date(datestamp).toLocaleDateString("en", {
   }
 
   time { font: 450 0.81rem/1.6 var(--font-mono); }
+  .byline a {
+    color: var(--accent);
+    align-self: flex-start;
+    padding-block: 0.68rem;
+    margin-block: -0.68rem;
+    text-underline-offset: 0.25em;
+  }
+  .byline a:hover { text-decoration: underline; }
+  @media (max-width: 365px) {
+    .byline { column-gap: 0.65rem; font-size: 0.8rem; }
+    time { font-size: 0.75rem; }
+  }
   .note { min-width: 0; max-width: 43rem; }
   .title {
     margin: 0 0 0.95rem;

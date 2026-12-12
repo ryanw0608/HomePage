@@ -23,10 +23,8 @@ const scholarlyArticles = {
 
 <SiteShell title="Publications" description="Publications by Yongzhe (Ryan) Wang.">
   <section class="container pubs-page" aria-labelledby="pubs-page-title">
-    <header class="rise">
-      <h1 class="display-title" id="pubs-page-title">Publications</h1>
-    </header>
-    <div class="pub-list rise" style="--rise-order: 1;">
+    <h1 id="pubs-page-title">Publications</h1>
+    <div class="pub-list">
       {publications.map((pub) => <PublicationEntry pub={pub} headingLevel="h2" />)}
     </div>
   </section>
@@ -38,11 +36,27 @@ const scholarlyArticles = {
   .pubs-page {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 2.2rem;
-    padding-top: var(--page-top);
+    --heading-space: clamp(2rem, 4vw, 3.25rem);
+    gap: 1.7rem;
+    padding-top: var(--heading-space);
   }
 
-  header { padding-bottom: 1.5rem; border-bottom: 1px solid var(--line); }
+  h1 {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    color: var(--muted);
+    font: 600 0.82rem/1.4 var(--font-sans);
+    text-transform: uppercase;
+    letter-spacing: 0.115em;
+  }
+
+  h1::after { content: ""; height: 1px; flex: 1; background: var(--line); }
+
+  /* A direct link to the first paper should include the section heading.
+     Later entries only need breathing room below the sticky navigation. */
+  .pub-list :global(article) { scroll-margin-top: 1.75rem; }
+  .pub-list :global(article:first-child) { scroll-margin-top: calc(var(--heading-space) + 4rem); }
 
   .pub-list {
     display: grid;

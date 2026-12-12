@@ -1,575 +1,206 @@
 ---
-/*
- * One publication: title, authors (owner bold, † core contributors), venue,
- * optional theme-aware animated figure with reduced-motion static fallback
- * and static/play toggle, one-line summary, links, and a no-JS BibTeX
- * disclosure. The figure ships light and dark SVGs (animated + static final
- * frame); CSS picks the active theme and <picture> picks the static frame
- * under prefers-reduced-motion at the page level.
- */
-import PaperSketch from "@/components/PaperSketch.astro";
 import CopyButton from "@/components/CopyButton.astro";
+import PaperSketch from "@/components/PaperSketch.astro";
+import PublicationFigure from "@/components/PublicationFigure.astro";
 import type { Publication } from "@/data/publications";
 import { withBase } from "@/lib/paths";
 
 interface Props {
   pub: Publication;
   headingLevel?: "h2" | "h3";
-  showFigure?: boolean;
   compact?: boolean;
 }
 
-const { pub, headingLevel = "h3", compact = false, showFigure = !compact } = Astro.props;
+const { pub, headingLevel: Heading = "h3", compact = false } = Astro.props;
 const detailPath = withBase(`publications/#${pub.id}`);
-const HeadingTag = headingLevel;
-const hasLongAlt = Boolean(pub.figure && pub.figure.alt.length > 120);
-const figDescId = hasLongAlt ? `fig-desc-${pub.id}` : undefined;
-const imgAlt = pub.figure ? (hasLongAlt ? `Figure for ${pub.title}` : pub.figure.alt) : "";
+const figurePath = `${detailPath}-figure`;
+const date = new Date(pub.date).toLocaleDateString("en", { month: "short", year: "numeric", timeZone: "UTC" });
+const source = pub.links.find((link) => link.label === "arXiv") ?? pub.links[0];
 ---
 
 <article class:list={["pub", { compact }]} id={pub.id}>
   <header class="pub-head">
-    <HeadingTag class="pub-title">
-      <a href={compact ? detailPath : pub.links[0]?.href} rel={compact ? undefined : "noopener noreferrer"}>{pub.title}</a>
-    </HeadingTag>
-    <p class="pub-authors">
-      {
-        pub.authors.map((author, index) => (
-          <>
-            {author.me ? <strong>{author.name}</strong> : author.name}
-            {author.core && !compact && <sup>†</sup>}
-            {index < pub.authors.length - 1 && ", "}
-          </>
-        ))
-      }
-    </p>
     <p class="pub-venue">
-      <span>{pub.venue} · {compact ? new Date(pub.date).toLocaleDateString("en", { month: "short", year: "numeric", timeZone: "UTC" }) : pub.year}</span>
-      {
-        !compact && pub.authorNote && (
-          <span class="pub-note">
-            {pub.authorNote.split(/(†)/).map((part) => (part === "†" ? <span class="pub-dagger">{part}</span> : part))}
-          </span>
-        )
-      }
+      <span>{pub.venue} · <time datetime={pub.date}>{date}</time></span>
     </p>
+    <Heading class="pub-title">
+      <a href={compact ? detailPath : source?.href} rel={compact ? undefined : "noopener noreferrer"}>{pub.title}</a>
+    </Heading>
+    <p class="pub-authors">
+      {pub.authors.map((author, index) => (
+        <>
+          <span class="author">
+            {author.me ? <strong>{author.name}</strong> : author.name}{author.core && !compact && <sup>†</sup>}{index < pub.authors.length - 1 && ","}
+          </span>{" "}
+        </>
+      ))}
+    </p>
+    {!compact && pub.authorNote && <p class="pub-note">{pub.authorNote}</p>}
   </header>
-
-  {
-    showFigure && pub.figure && (
-      <figure
-        class="pub-figure"
-        data-anim-figure={pub.figure.static ? "" : undefined}
-        style={pub.figure.background
-          ? `--fig-bg-light: ${pub.figure.background.light}; --fig-bg-dark: ${pub.figure.background.dark};`
-          : undefined}
-      >
-        <a
-          class="pub-fig-link pub-fig-dark"
-          href={withBase(pub.figure.dark)}
-          data-anim-href={pub.figure.static ? withBase(pub.figure.dark) : undefined}
-          data-static-href={pub.figure.static ? withBase(pub.figure.static.dark) : undefined}
-          aria-label="Open the figure full size"
-          aria-describedby={figDescId}
-        >
-          <picture>
-            {pub.figure.static && (
-              <source media="(prefers-reduced-motion: reduce)" srcset={withBase(pub.figure.static.dark)} />
-            )}
-            <img
-              src={withBase(pub.figure.dark)}
-              alt={imgAlt}
-              width={pub.figure.width}
-              height={pub.figure.height}
-              loading="lazy"
-              decoding="async"
-            />
-          </picture>
-        </a>
-        <a
-          class="pub-fig-link pub-fig-light"
-          href={withBase(pub.figure.light)}
-          data-anim-href={pub.figure.static ? withBase(pub.figure.light) : undefined}
-          data-static-href={pub.figure.static ? withBase(pub.figure.static.light) : undefined}
-          aria-label="Open the figure full size"
-          aria-describedby={figDescId}
-        >
-          <picture>
-            {pub.figure.static && (
-              <source media="(prefers-reduced-motion: reduce)" srcset={withBase(pub.figure.static.light)} />
-            )}
-            <img
-              src={withBase(pub.figure.light)}
-              alt={imgAlt}
-              width={pub.figure.width}
-              height={pub.figure.height}
-              loading="lazy"
-              decoding="async"
-            />
-          </picture>
-        </a>
-        {figDescId && <p id={figDescId} class="sr-only">{pub.figure.alt}</p>}
-        {
-          (pub.figure.caption || pub.figure.static) && (
-            <figcaption class="pub-figcap">
-              <span class="pub-figure-help">Swipe across the figure or tap to open it full size.</span>
-              {pub.figure.caption && <span class="pub-figcap-text">{pub.figure.caption}</span>}
-              {pub.figure.static && (
-                <button class="pub-anim-toggle no-print" type="button" data-anim-toggle hidden>
-                  <svg class="icon-static" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
-                    <rect
-                      x="2"
-                      y="3"
-                      width="12"
-                      height="10"
-                      rx="1.6"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="1.5"
-                    />
-                    <circle cx="5.7" cy="6.4" r="1.1" fill="currentColor" />
-                    <path
-                      d="M3.4 11.4 6.6 8.5l2 1.7 1.5-1.3 2.5 2.5"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="1.3"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                    />
-                  </svg>
-                  <svg class="icon-play" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
-                    <path d="M4 2.8v10.4L13 8 4 2.8Z" fill="currentColor" />
-                  </svg>
-                  <span data-anim-label>Show static figure</span>
-                </button>
-              )}
-            </figcaption>
-          )
-        }
-      </figure>
-    )
-  }
 
   <div class="pub-body">
     {compact && pub.takeaway && <p class="takeaway">{pub.takeaway}</p>}
-    {!compact && <p class="pub-summary">{pub.summary}</p>}
-    {!compact && pub.highlight && <p class="pub-highlight">{pub.highlight}</p>}
     <div class="pub-links">
-      {
-        pub.links.map((link) => (
-          <a href={link.href} rel="noopener noreferrer">
-            {link.label}
-          </a>
-        ))
-      }
-      {
-        pub.bibtex && (
-          <details class="pub-bib">
-            <summary>BibTeX</summary>
-            <CopyButton target={`bib-${pub.id}`} label="Copy BibTeX" />
-            <pre id={`bib-${pub.id}`} tabindex="0" role="region" aria-label="BibTeX"><code>{pub.bibtex}</code></pre>
-          </details>
-        )
-      }
+      {pub.links.map((link) => <a href={link.href} rel="noopener noreferrer">{link.label}</a>)}
       {compact && pub.figure && (
-        <a class="figure-link" href={detailPath} aria-label={`View figure for ${pub.title}`}>
+        <a class="figure-link" href={figurePath} aria-label={`View figure for ${pub.title}`}>
           Figure <span aria-hidden="true">→</span>
         </a>
       )}
+      {pub.bibtex && (
+        <details class="pub-bib">
+          <summary>BibTeX</summary>
+          <CopyButton target={`bib-${pub.id}`} label="Copy BibTeX" />
+          <pre id={`bib-${pub.id}`} tabindex="0" role="region" aria-label="BibTeX"><code>{pub.bibtex}</code></pre>
+        </details>
+      )}
     </div>
   </div>
-  {compact && pub.id === "arbora" && (
-    <a class="pub-sketch" href={detailPath} aria-label="See how Arbora decodes candidate paths">
-      <PaperSketch subject="arbora" />
-    </a>
+
+  {compact && pub.id === "arbora" && pub.figure && <PaperSketch subject="arbora" href={figurePath} />}
+
+  {!compact && (
+    <div class="overview">
+      <div class="summary">
+        <p>{pub.summary}</p>
+        {pub.results && <p>{pub.results.detail}</p>}
+      </div>
+      {pub.results && (
+        <div class="results">
+          <dl>
+            {pub.results.metrics.map((metric) => (
+              <div><dt>{metric.label}</dt><dd>{metric.value}</dd></div>
+            ))}
+          </dl>
+          <p>{pub.results.conditions}</p>
+        </div>
+      )}
+    </div>
   )}
+  {!compact && pub.figure && <PublicationFigure figure={pub.figure} id={pub.id} title={pub.title} />}
 </article>
-
-<script>
-  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-
-  document.querySelectorAll<HTMLElement>("[data-anim-figure]").forEach((figure) => {
-    const button = figure.querySelector<HTMLButtonElement>("[data-anim-toggle]");
-    const label = figure.querySelector<HTMLElement>("[data-anim-label]");
-    const sources = Array.from(figure.querySelectorAll<HTMLSourceElement>("picture > source"));
-    const links = Array.from(figure.querySelectorAll<HTMLAnchorElement>("a[data-anim-href][data-static-href]"));
-    if (!button || !label || sources.length === 0) return;
-
-    let userStatic = false;
-
-    const sync = () => {
-      const reduced = reducedMotion.matches;
-      const showStatic = reduced || userStatic;
-
-      figure.dataset.animState = showStatic ? "static" : "playing";
-      sources.forEach((source) => {
-        source.media = showStatic ? "all" : "(prefers-reduced-motion: reduce)";
-      });
-      links.forEach((link) => {
-        const target = showStatic ? link.dataset.staticHref : link.dataset.animHref;
-        if (target) link.href = target;
-      });
-
-      // Under OS reduced motion the animated SVG freezes itself internally, so
-      // keep the static asset everywhere and hide the toggle rather than offer
-      // a play button that cannot play.
-      button.hidden = reduced;
-      label.textContent = showStatic ? "Play animation" : "Show static figure";
-    };
-
-    sync();
-
-    button.addEventListener("click", () => {
-      if (reducedMotion.matches) return;
-      userStatic = !userStatic;
-      sync();
-    });
-
-    reducedMotion.addEventListener("change", sync);
-  });
-</script>
 
 <style>
   .pub {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    min-inline-size: 0;
-    gap: 1.25rem;
-  }
-
-  .pub-head {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    min-inline-size: 0;
-    gap: 0.45rem;
-  }
-
-  .pub-figure {
-    min-width: 0;
-    margin: 0;
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    background: light-dark(var(--fig-bg-light, var(--raised)), var(--fig-bg-dark, var(--raised)));
-    padding: 0.7rem 0.7rem 1.1rem;
-  }
-
-  .pub-figure picture {
-    display: block;
-  }
-
-  .pub-figure img {
-    display: block;
-    width: 100%;
-    height: auto;
-  }
-
-  .pub-fig-link {
-    display: block;
-    cursor: zoom-in;
-  }
-
-  .pub-figure-help { display: none; }
-
-  @media (max-width: 720px) {
-    .pub-fig-link {
-      overflow-x: auto;
-      scrollbar-color: var(--edge) transparent;
-    }
-    .pub-figure img { min-width: 44rem; max-width: none; }
-    .pub-figure-help { display: block; color: var(--muted); font-size: 0.82rem; }
-  }
-
-  /* Light figure by default; dark figure when the dark theme is active
-     (explicitly, or by system preference when no theme is pinned/no JS). */
-  .pub-fig-dark {
-    display: none !important;
-  }
-
-  :global(:root[data-theme="dark"]) .pub-fig-dark {
-    display: block !important;
-  }
-
-  :global(:root[data-theme="dark"]) .pub-fig-light {
-    display: none !important;
-  }
-
-  @media (prefers-color-scheme: dark) {
-    :global(:root:not([data-theme="light"])) .pub-fig-dark {
-      display: block !important;
-    }
-
-    :global(:root:not([data-theme="light"])) .pub-fig-light {
-      display: none !important;
-    }
-  }
-
-  .pub-figcap {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-    gap: 0.45rem 0.9rem;
-    margin-top: 0.7rem;
-    color: var(--faint);
-    font-size: 0.8rem;
-    text-align: center;
+    gap: 1.15rem;
+    align-items: start;
     min-width: 0;
   }
 
-  .pub-anim-toggle {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    background: transparent;
-    padding: 0.2rem 0.7rem;
-    color: var(--muted);
-    font-family: inherit;
-    font-size: 0.76rem;
-    font-weight: 500;
-    line-height: 1.3;
-    cursor: pointer;
-    transition:
-      border-color 160ms ease,
-      color 160ms ease,
-      background-color 160ms ease;
-  }
-
-  .pub-anim-toggle[hidden] {
-    display: none;
-  }
-
-  .pub-anim-toggle:hover {
-    border-color: color-mix(in oklab, var(--accent) 60%, var(--line));
-    background: var(--surface);
-    color: var(--accent);
-  }
-
-  .pub-anim-toggle .icon-play {
-    display: none;
-  }
-
-  .pub-figure[data-anim-state="static"] .pub-anim-toggle .icon-static {
-    display: none;
-  }
-
-  .pub-figure[data-anim-state="static"] .pub-anim-toggle .icon-play {
-    display: block;
-  }
-
-  @media (pointer: coarse) {
-    .pub-anim-toggle {
-      min-block-size: 36px;
-      padding-inline: 0.8rem;
-    }
-  }
-
-  .pub-body {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    min-inline-size: 0;
-    gap: 0.65rem;
-  }
-
+  .pub-head { display: grid; gap: 0.85rem; min-width: 0; }
+  .pub-venue { font-size: 0.88rem; color: var(--faint); font-weight: 500; }
   .pub-title {
-    margin: 0;
-    font-family: var(--font-serif);
-    font-size: clamp(1.35rem, 2.3vw, 1.8rem);
-    font-weight: 560;
-    letter-spacing: -0.02em;
-    line-height: 1.25;
+    font: 560 clamp(1.75rem, 3.15vw, 2.65rem)/1.14 var(--font-serif);
+    letter-spacing: -0.028em;
     text-wrap: balance;
   }
-
-  .pub-title a {
-    color: var(--fg);
-    text-decoration: none;
-    background-image: linear-gradient(var(--accent), var(--accent));
-    background-position: 0 100%;
-    background-repeat: no-repeat;
-    background-size: 0% 1px;
-    transition:
-      color 160ms ease,
-      background-size 360ms var(--ease-out);
-  }
-
-  .pub-title a:hover {
-    color: var(--accent);
-    background-size: 100% 1px;
-  }
-
-  .pub-authors,
-  .pub-venue,
-  .pub-summary,
-  .pub-highlight {
-    margin: 0;
-  }
-
+  .pub-title a { transition: color 160ms ease; }
+  .pub-title a:hover { color: var(--accent); }
   .pub-authors {
     color: var(--muted);
-    font-size: 0.95rem;
-    line-height: 1.6;
-    text-wrap: pretty;
+    font-size: 0.99rem;
+    line-height: 1.75;
+    text-wrap: balance;
   }
+  .author { white-space: nowrap; }
+  .author strong { font-weight: 650; color: var(--fg); }
+  .author sup { margin-left: 0.1em; font: 0.8em Georgia, serif; }
+  .pub-note { color: var(--faint); font-size: 0.85rem; margin-top: -0.55rem; }
 
-  .pub-authors strong {
-    color: var(--fg);
-    font-weight: 650;
-  }
-
-  .pub-authors sup,
-  .pub-dagger {
-    font-family: Georgia, "Times New Roman", serif;
-  }
-
-  .pub-authors sup {
-    margin-left: 0.05em;
-    font-size: 0.7em;
-  }
-
-  .pub-venue {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.25rem 1rem;
-    color: var(--muted);
-    font-size: 0.9rem;
-    font-weight: 500;
-  }
-
-  .pub-note {
-    color: var(--faint);
-    font-size: 0.82rem;
-    font-weight: 400;
-  }
-
-  .pub-summary {
-    max-width: 70ch;
-    color: var(--fg);
-    font-size: 1rem;
-    line-height: 1.7;
-  }
-
-  .pub-highlight {
-    max-width: 70ch;
-    border-left: 2px solid color-mix(in oklab, var(--accent) 55%, transparent);
-    padding-left: 0.85rem;
-    color: var(--muted);
-    font-size: 0.92rem;
-    line-height: 1.65;
-  }
-
+  .pub-body { min-inline-size: 0; }
   .pub-links {
     display: flex;
-    flex-wrap: wrap;
     align-items: baseline;
-    gap: 0 1.35rem;
-    min-inline-size: 0;
-    margin-top: 0.5rem;
-  }
-
-  .pub-links a,
-  .pub-bib summary {
-    min-height: 44px;
+    flex-wrap: wrap;
+    gap: 0 1.55rem;
     color: var(--accent);
-    font-size: 0.9rem;
+    font-size: 0.96rem;
     font-weight: 550;
-    line-height: 1.5;
+  }
+  .pub-links a, .pub-bib summary {
     display: inline-flex;
     align-items: center;
-    text-underline-offset: 0.25em;
+    gap: 0.45em;
+    min-height: 44px;
     cursor: pointer;
+    text-underline-offset: 0.25em;
   }
-
   .pub-links a:hover, .pub-bib summary:hover { text-decoration: underline; }
-  .pub-links a span { margin-left: 0.45em; }
-
-  .pub-bib {
-    min-inline-size: 0;
-    max-inline-size: 100%;
-  }
-
-  .pub-bib[open] {
-    position: relative;
-    flex-basis: 100%;
-    inline-size: 100%;
-  }
-
+  .pub-bib { min-width: 0; max-width: 100%; }
   .pub-bib summary { list-style: none; }
-
+  .pub-bib summary::-webkit-details-marker { display: none; }
   .pub-bib summary::after {
     content: "";
-    width: 0.42rem;
-    height: 0.42rem;
+    width: 0.44rem;
+    height: 0.44rem;
     border-right: 1.5px solid currentColor;
     border-bottom: 1.5px solid currentColor;
-    margin: 0 0 0.18rem 0.55rem;
-    transform: rotate(45deg);
+    transform: translateY(-0.12rem) rotate(45deg);
   }
-
-  .pub-bib[open] summary::after {
-    margin-block: 0.18rem 0;
-    transform: rotate(225deg);
-  }
-
-  .pub-bib summary::-webkit-details-marker {
-    display: none;
-  }
-
-  .pub-bib :global([data-copy-target]) {
-    position: absolute;
-    top: 0;
-    right: 0;
-  }
-
+  .pub-bib[open] summary::after { transform: translateY(0.12rem) rotate(225deg); }
+  .pub-bib[open] { position: relative; flex-basis: 100%; }
+  .pub-bib :global([data-copy-target]) { position: absolute; top: 0; right: 0; }
   .pub-bib pre {
-    max-inline-size: 100%;
+    margin-top: 0.7rem;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
-    margin: 0.6rem 0 0;
-    border: 1px solid var(--line);
-    border-radius: 10px;
+    padding: 1rem;
+    border-radius: 7px;
     background: var(--surface);
-    padding: 0.95rem 1.1rem;
-    font-family: var(--font-mono);
-    font-size: 0.76rem;
-    line-height: 1.6;
-  }
-
-
-  .compact {
-    gap: 0.22rem var(--gutter);
-    align-items: start;
-  }
-  .compact .pub-title { font-size: clamp(1.35rem, 2.2vw, 1.65rem); }
-  .compact .pub-authors { font-size: 0.91rem; line-height: 1.65; }
-  .compact .pub-links { margin-top: 0; }
-  .compact .pub-venue { order: -1; font-size: 0.835rem; color: var(--faint); }
-  .compact .takeaway {
-    font-size: 0.97rem;
-    line-height: 1.62;
     color: var(--fg);
-    margin-top: 0.55rem;
-    max-width: 68ch;
-    text-wrap: pretty;
+    font: 400 0.8rem/1.65 var(--font-mono);
   }
+
+  .overview {
+    display: grid;
+    gap: 1.45rem clamp(1.5rem, 4vw, 3.6rem);
+    border-top: 1px solid var(--line);
+    padding-block: 1.55rem 0.6rem;
+  }
+  .summary { line-height: 1.74; max-width: 65ch; }
+  .summary p + p { color: var(--muted); margin-top: 0.65rem; }
+  .results dl { display: flex; gap: clamp(1.2rem, 3.1vw, 2.4rem); }
+  .results dl div { display: flex; flex-direction: column-reverse; }
+  .results dd {
+    font: 550 clamp(1.8rem, 3.2vw, 2.35rem)/1.2 var(--font-serif);
+    letter-spacing: -0.035em;
+    color: var(--accent);
+  }
+  .results dt { font-size: 0.9rem; color: var(--fg); font-weight: 500; margin-top: 0.25rem; }
+  .results p { margin-top: 0.8rem; color: var(--faint); font-size: 0.86rem; line-height: 1.6; }
+
+  .compact { gap: 0.65rem var(--gutter); }
   .compact .pub-head { gap: 0.55rem; }
-  .pub-sketch { align-self: start; margin: 1.5rem 0 0; }
+  .compact .pub-venue { font-size: 0.835rem; }
+  .compact .pub-title { font-size: clamp(1.35rem, 2.2vw, 1.65rem); line-height: 1.25; letter-spacing: -0.02em; }
+  .compact .pub-authors { font-size: 0.91rem; line-height: 1.65; }
+  .compact .pub-links { font-size: 0.9rem; gap: 0 1.25rem; }
+  .takeaway { margin-bottom: 0.4rem; font-size: 0.97rem; line-height: 1.62; max-width: 68ch; text-wrap: pretty; }
+
   @media (min-width: 781px) {
-    .compact:has(.pub-sketch) { grid-template-columns: minmax(0, 1fr) var(--preview-width); }
-    .pub-sketch { grid-column: 2; grid-row: 1 / 3; }
+    .compact:has([data-tree]) { grid-template-columns: minmax(0, 1fr) var(--preview-width); }
+    .compact :global([data-tree]) { grid-column: 2; grid-row: 1 / 3; align-self: center; }
+    .overview:has(.results) { grid-template-columns: minmax(0, 1.52fr) minmax(0, 1fr); }
+    .results { padding-left: clamp(1.4rem, 3vw, 2.5rem); border-left: 1px solid var(--line); }
   }
   @media (max-width: 780px) {
-    .pub-sketch { display: none; }
-    .pub-links { gap: 0 1rem; }
+    .pub { gap: 0.85rem; }
+    .pub-authors { font-size: 0.92rem; }
+    .pub-head { gap: 0.7rem; }
+    .pub-links { font-size: 0.9rem; gap: 0 1.1rem; }
+    .compact :global([data-tree]) { grid-row: 2; justify-self: center; width: min(100%, 18rem); }
+    .overview { padding-top: 1.1rem; }
   }
-  @media (max-width: 420px) {
-    .pub-links { gap: 0 0.85rem; }
-    .pub-links a, .pub-bib summary { font-size: 0.82rem; }
+  @media (max-width: 520px) {
+    .compact .pub-links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 0.6rem; }
+    .compact .pub-links a { justify-self: start; }
+    .compact .pub-bib[open] { grid-column: 1 / -1; }
+    .pub-links { gap: 0 0.75rem; justify-content: space-between; font-size: 0.85rem; }
+    .pub-title { text-wrap: pretty; }
   }
-  @media (max-width: 355px) {
-    .pub-links { gap: 0 0.68rem; }
-    .figure-link span { display: none; }
+  @media (max-width: 365px) {
+    .pub-links { gap: 0 0.5rem; font-size: 0.79rem; }
   }
 </style>

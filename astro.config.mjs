@@ -51,6 +51,9 @@ export default defineConfig({
   base: BASE,
   trailingSlash: "always",
   output: "static",
+  // Keep the layout with its HTML even if a cached page outlives a
+  // deployment's hashed CSS assets on GitHub Pages.
+  build: { inlineStylesheets: "always" },
   markdown: {
     syntaxHighlight: "shiki",
     shikiConfig: {
