@@ -1,6 +1,20 @@
 # Claude Code Handoff
 
-## CURRENT — 2026-12-11 (read this first; everything below "HISTORY" is superseded where it conflicts)
+## CURRENT — 2026-12-12 (read this first; everything below "HISTORY" is superseded where it conflicts)
+
+**2026-12-12 homepage update.** Ryan requested a background and improvements to GitHub navigation,
+RSS and Visitors. The site now uses static teal curves, an abbreviated phone header and a shorter
+entrance animation. GitHub and Scholar profile links open in new tabs and warm connections on intent.
+The RSS link goes to `/rss/`, with a preview of publications and public notes. Existing subscribers
+keep `/rss.xml`. The unconfigured Visitors page shows the author's Sydney location and two local
+clocks. The Worker remains off. See `docs/admin-setup.md` for the active view's counting rules.
+
+**Reading and analytics follow-up.** The reader has a section and figure index, local reading
+position, per-paragraph links, display preferences, citation previews and figure zoom controls.
+See `docs/authoring.md` for the markup it expects. The manual **Deploy visitor Worker** workflow
+needs Cloudflare credentials. The public `SITE_API` repository variable controls the Pages build.
+Ryan clarified on 2026-12-12 that he never prohibited Fable. The old quota advice in the July
+archive does not apply.
 
 Repo now lives on the owner's contabo server at `~/sites/homepage` (clone of `ryanw0608/HomePage`).
 Server rules: no heavy CPU/GPU work there; ask the owner before the first `npm ci` /
