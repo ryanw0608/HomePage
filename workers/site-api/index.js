@@ -1,5 +1,7 @@
 /*
- * site-api — first-party analytics for the homepage, two endpoints:
+ * site-api — first-party analytics for the homepage:
+ *
+ *   GET /health            configuration readiness, no analytics reads or writes.
  *
  *   POST /collect          traffic beacon sent by the site itself. Stores one
  *                          Analytics Engine data point per accepted beacon
@@ -333,14 +335,15 @@ async function sql(env, query) {
     {
       method: "POST",
       headers: { authorization: `Bearer ${env.CF_API_TOKEN}` },
-      body: query,
+      body: `${query} FORMAT JSON`,
       signal: AbortSignal.timeout(QUERY_TIMEOUT_MS)
     }
   );
   // The message is only logged (console.error), never returned to callers.
   if (!res.ok) throw new Error(`analytics sql ${res.status}: ${(await res.text()).slice(0, 200)}`);
   const out = await res.json();
-  return out?.data ?? [];
+  if (!Array.isArray(out?.data)) throw new Error("analytics sql: missing rows");
+  return out.data;
 }
 
 // Blob layout: see the header comment (blob5 visitor hash, blob6 unused).
@@ -473,6 +476,10 @@ export default {
     }
 
     try {
+      if (url.pathname === "/health" && request.method === "GET") {
+        const ready = Boolean(env.TRAFFIC && env.HASH_SALT && env.CF_ACCOUNT_ID && env.CF_API_TOKEN);
+        return json(env, { service: "site-api", ready }, ready ? 200 : 503);
+      }
       if (url.pathname === "/collect" && request.method === "POST") {
         return await handleCollect(env, request);
       }

@@ -1,0 +1,100 @@
+---
+import { site } from "@/lib/site";
+import worldDots from "@/data/world-dots.json";
+
+const configured = Boolean(site.siteApi);
+
+// Group dots into one <path> per country (M x y h0 + round stroke-linecap
+// renders identical circles while cutting the SVG from ~7,031 nodes to ~170).
+// Rendered at build time: the map shape needs no JavaScript.
+const groups = new Map<string, [number, number][]>();
+for (const [col, row, cc] of worldDots.dots as [number, number, string][]) {
+  if (!groups.has(cc)) groups.set(cc, []);
+  groups.get(cc)!.push([col, row]);
+}
+const countryPaths = [...groups.entries()].map(([cc, dots]) => ({
+  cc,
+  d: dots.map(([x, y]) => `M${x + 0.5} ${y + 0.5}h0`).join("")
+}));
+const viewW = worldDots.cols;
+const viewH = worldDots.rows;
+---
+
+<svg
+  viewBox={`0 0 ${viewW} ${viewH}`}
+  role="img"
+  class:list={{ "live-map": configured }}
+  aria-label={configured
+    ? "Map of visitor activity by country or region. Counts are listed below."
+    : "World map showing my location in Sydney, Australia."}
+  data-world-map
+>
+  <defs>
+    <linearGradient id="land" x1="0" y1="0" x2={viewW} y2={viewH} gradientUnits="userSpaceOnUse">
+      <stop stop-color="var(--land-west)" />
+      <stop offset="1" stop-color="var(--land-east)" />
+    </linearGradient>
+  </defs>
+  <path class="grid-lines" d="M40 0V93 M80 0V93 M120 0V93 M160 0V93 M200 0V93 M0 10.5H240 M0 32H240 M0 53.5H240 M0 75H240" />
+  {countryPaths.map(({ cc, d }) => <path data-cc={cc} d={d} />)}
+  {
+    !configured && (
+      /* Sydney, projected onto the grid in scripts/gen-world-dots.mjs.
+         Only the static map shows this marker. It never represents a visit. */
+      <g class="pin" transform="translate(220.8 77.5)">
+        <circle r="4.3" fill="currentColor" opacity="0.18" />
+        <circle r="2.15" fill="currentColor" stroke="var(--raised)" stroke-width="0.7" />
+        <path d="M-2 2l-8 8h-8" fill="none" stroke="currentColor" stroke-width="0.45" />
+        <text x="-20" y="11.4" text-anchor="end" fill="currentColor">Sydney</text>
+      </g>
+    )
+  }
+</svg>
+
+<style>
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    --land-west: color-mix(in oklab, var(--accent) 45%, var(--surface));
+    --land-east: color-mix(in oklab, var(--accent) 74%, var(--surface));
+  }
+
+  .grid-lines {
+    fill: none;
+    stroke: var(--edge);
+    stroke-width: 0.17;
+    stroke-dasharray: 0.7 1.25;
+  }
+
+  [data-cc] {
+    fill: none;
+    stroke: url(#land);
+    stroke-linecap: round;
+    stroke-width: 0.77;
+  }
+
+  .pin {
+    color: var(--accent);
+    font: 600 4.5px var(--font-sans);
+  }
+
+  .live-map [data-cc]:not([data-level]) {
+    stroke: color-mix(in oklab, var(--fg) 20%, transparent);
+  }
+
+  [data-cc][data-level="1"] {
+    stroke: color-mix(in oklab, var(--accent) 54%, var(--raised));
+  }
+
+  [data-cc][data-level="2"] {
+    stroke: color-mix(in oklab, var(--accent) 78%, var(--raised));
+  }
+
+  [data-cc][data-level="3"] { stroke: var(--accent); }
+
+  @media (max-width: 40rem) {
+    .pin { font-size: 7.5px; }
+    [data-cc] { stroke-width: 0.93; }
+  }
+</style>
