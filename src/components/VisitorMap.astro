@@ -18,6 +18,10 @@ const countryPaths = [...groups.entries()].map(([cc, dots]) => ({
 }));
 const viewW = worldDots.cols;
 const viewH = worldDots.rows;
+// Hong Kong falls between the samples in scripts/gen-world-dots.mjs.
+// This is a fixed, region-level map symbol, independent of visitor addresses.
+const hkX = ((180 + 114.17) * viewW) / 360;
+const hkY = (74 - 22.32) / 1.4 + 0.5;
 ---
 
 <svg
@@ -37,6 +41,14 @@ const viewH = worldDots.rows;
   </defs>
   <path class="grid-lines" d="M40 0V93 M80 0V93 M120 0V93 M160 0V93 M200 0V93 M0 10.5H240 M0 32H240 M0 53.5H240 M0 75H240" />
   {countryPaths.map(({ cc, d }) => <path data-cc={cc} d={d} />)}
+  {configured && !groups.has("HK") && (
+    <g data-cc="HK" class="region-point" transform={`translate(${hkX} ${hkY})`}>
+      <circle r="3.4" fill="currentColor" opacity="0.2" />
+      <circle r="1.8" fill="currentColor" stroke="var(--raised)" stroke-width="0.6" />
+      <path d="M2 0H8l4 4h4" fill="none" stroke="currentColor" stroke-width="0.4" />
+      <text x="17.5" y="5.25" fill="currentColor">Hong Kong</text>
+    </g>
+  )}
   {
     !configured && (
       /* Sydney, projected onto the grid in scripts/gen-world-dots.mjs.
@@ -67,7 +79,7 @@ const viewH = worldDots.rows;
     stroke-dasharray: 0.7 1.25;
   }
 
-  [data-cc] {
+  path[data-cc] {
     fill: none;
     stroke: url(#land);
     stroke-linecap: round;
@@ -79,22 +91,34 @@ const viewH = worldDots.rows;
     font: 600 4.5px var(--font-sans);
   }
 
-  .live-map [data-cc]:not([data-level]) {
-    stroke: color-mix(in oklab, var(--fg) 20%, transparent);
+  .live-map path[data-cc]:not([data-level]) {
+    stroke: color-mix(in oklab, var(--fg) 25%, transparent);
   }
 
-  [data-cc][data-level="1"] {
-    stroke: color-mix(in oklab, var(--accent) 54%, var(--raised));
+  [data-level="1"] {
+    color: color-mix(in oklab, var(--accent) 54%, var(--raised));
   }
 
-  [data-cc][data-level="2"] {
-    stroke: color-mix(in oklab, var(--accent) 78%, var(--raised));
+  [data-level="2"] {
+    color: color-mix(in oklab, var(--accent) 78%, var(--raised));
   }
 
-  [data-cc][data-level="3"] { stroke: var(--accent); }
+  [data-level="3"] { color: var(--accent); }
+  path[data-level] { stroke: currentColor; }
+  .region-point:not([data-level]) { display: none; }
+  .region-point text {
+    fill: var(--accent);
+    font: 600 4px var(--font-sans);
+    paint-order: stroke;
+    stroke: var(--raised);
+    stroke-width: 1.4;
+  }
 
   @media (max-width: 40rem) {
     .pin { font-size: 7.5px; }
-    [data-cc] { stroke-width: 0.93; }
+    path[data-cc] { stroke-width: 0.93; }
+    .region-point :is(path, text) { display: none; }
+    .region-point circle:first-of-type { r: 6px; }
+    .region-point circle:last-of-type { r: 3px; }
   }
 </style>

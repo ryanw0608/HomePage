@@ -8,8 +8,14 @@ theme. These are decorative drawings. The publication and reading thumbnails are
 The full Arbora animation lives on Publications. About lists all three research interests.
 GitHub and Scholar profile links open in new tabs and warm connections on intent.
 The RSS link goes to `/rss/`, with a preview of publications and public notes. Existing subscribers
-keep `/rss.xml`. The unconfigured Visitors page shows the author's Sydney location and two local
-clocks. The Worker remains off. See `docs/admin-setup.md` for the active view's counting rules.
+keep `/rss.xml`.
+
+**Visitor analytics is live as of 2026-12-12.** The [Worker deployment](https://github.com/ryanw0608/HomePage/actions/runs/48954471562)
+and the [Pages build enabling analytics](https://github.com/ryanw0608/HomePage/actions/runs/48954649866)
+both succeeded. The deployed page reads `https://site-api.wyz162536.workers.dev` through the
+GitHub repository variable `SITE_API`. The Worker health endpoint and all five read-only metrics
+returned HTTP 200. Local builds without `SITE_API` still show Sydney and the local clocks.
+See `docs/admin-setup.md` for counting rules and the separate Worker deployment procedure.
 
 **Reading and analytics follow-up.** The reader has a section and figure index, local reading
 position, per-paragraph links, display preferences, citation previews and figure zoom controls.
@@ -38,10 +44,8 @@ Owner decisions this session:
   `FutureMLS-Lab/Arbora` `docs/assets/arbora-{light,dark}.svg`; they freeze on the final frame
   under reduced motion). Venue: "arXiv preprint" until accepted.
 - Profile: email `ywan0556@uni.sydney.edu.au`, Google Scholar link added; no avatar, no CV yet.
-- **Visitor statistics must stay** (`/stats/` + beacon). Still inactive: `site.siteApi` is empty
-  because the `site-api` Worker was never deployed (owner step, `docs/admin-setup.md` →
-  Visitor Statistics) —
-  or replace it with self-hosted analytics if the site moves to the server.
+- **Visitor statistics must stay** (`/stats/` + beacon). A frontend change only needs a Pages
+  build. Keep the existing Worker, credentials and `SITE_API` setting.
 - The GLM agent had failed daily since ~Aug 2026 (Zhipu 429 "余额不足", Coding Plan lapsed).
   51 open `agent/*` PRs + the `agent-error-log` branch remain on GitHub; do not close or delete
   them without the owner. The `ZHIPU_API_KEY` Actions secret is now unused.
@@ -81,7 +85,7 @@ Owner decisions this session:
     `src/lib/format.ts`; short pages fit the viewport.
   - Site address lives only in `astro.config.mjs` (`SITE`, `BASE`); robots.txt is generated;
     RSS has language, self link and the English tldr; sitemap skips `/stats/` while unconfigured.
-  - Worker (`workers/site-api/`, code only, **not deployed**): path/referrer validation,
+  - Worker (`workers/site-api/`, before the deployment noted above): path/referrer validation,
     `HASH_SALT` required, rate limits, generic 502, failure caching, "online now" from visitor
     hashes; the beacon sends no session id and the 404 page reports a fixed path.
   - Workflows: least-privilege permissions, actions pinned by SHA (verified with `git ls-remote`),

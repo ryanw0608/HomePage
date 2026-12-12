@@ -16,6 +16,7 @@ Setting `site.siteApi` replaces that view with visitor statistics. An inline bea
 
 - Active visitors are distinct daily identifiers seen over the last five minutes. The other figures cover the last 30 days.
 - Visitor-days count a repeat visitor once per UTC day. The map lists every returned region below it, including small regions missing from the dot grid. Pages and referring sites are ranked by page views.
+- Hong Kong falls between samples on the world grid. Its region marker appears only when the Worker returns positive activity for `HK`. The marker represents the region and conveys no individual location.
 - Each metric refreshes independently. A transient failure gets one retry after 30 seconds. Hidden tabs pause polling. Counts may be incomplete when the Worker reaches its 10,000-group query limit.
 
 ### GitHub Actions setup
