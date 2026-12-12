@@ -5,9 +5,10 @@
 **2026-12-12 homepage update.** The revised homepage uses a short research introduction and
 two local, AI-generated illustrations inspired by the University of Sydney Quadrangle, one per
 theme. These are decorative drawings. The publication and reading thumbnails are schematic SVGs.
-The homepage Arbora tree animates its accepted path while visible. The paper title opens
+The homepage Arbora tree draws the accepted path once on entry and replays on hover or keyboard
+focus. The legend has no pause button and keeps each label together. The paper title opens
 `/publications/#arbora`, and the tree and Figure link open `/publications/#arbora-figure`.
-Both animations offer motion controls and respect reduced motion. Astro embeds styles in the
+The detailed figure retains its static view toggle. Both animations respect reduced motion. Astro embeds styles in the
 HTML so that an older document can still display correctly after a Pages deployment.
 About lists all three research interests. GitHub, LinkedIn and Scholar profile links open
 in new tabs and warm connections on intent.

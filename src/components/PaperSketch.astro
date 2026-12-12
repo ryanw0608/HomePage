@@ -30,12 +30,6 @@ const emphasis = [0.45, 0.7, 1, 0.7, 0.45, 0.7];
     <div class="tree-key">
       <span>Candidate</span>
       <span>Accepted path</span>
-      <button type="button" hidden class="no-print" aria-label="Pause tree animation" title="Pause tree animation">
-        <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true">
-          <path class="pause" d="M3 2h3.5v12H3zm6.5 0H13v12H9.5z" />
-          <path class="play" d="M4 2v12l10-6z" />
-        </svg>
-      </button>
     </div>
   </div>
 ) : (
@@ -58,71 +52,51 @@ const emphasis = [0.45, 0.7, 1, 0.7, 0.45, 0.7];
 <script>
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
   for (const tree of document.querySelectorAll<HTMLElement>("[data-tree]")) {
-    const button = tree.querySelector("button")!;
     const segments = tree.querySelectorAll<SVGPathElement>("path.selected");
     const nodes = tree.querySelectorAll<SVGCircleElement>("circle.selected");
     const animations: Animation[] = [];
-    let visible = false;
-    let paused = false;
+    function reset() {
+      for (const animation of animations.splice(0)) animation.cancel();
+    }
 
-    function start() {
-      // Draw one edge at a time, then hold the complete path before fading.
-      // Equal-length stages keep a node's arrival in sync with its incoming edge.
-      const timing = { duration: 6400, iterations: Infinity };
-      const step = 0.5 / segments.length;
+    // One pass leaves the whole path visible until the next interaction.
+    function draw() {
+      if (reduce.matches || animations.some((a) => a.playState === "running")) return;
+      reset();
+      const step = 520;
       segments.forEach((edge, i) => {
-        animations.push(edge.animate([
-          { strokeDashoffset: "1", opacity: 1, offset: 0 },
-          { strokeDashoffset: "1", opacity: 1, offset: 0.05 + step * i },
-          { strokeDashoffset: "0", opacity: 1, offset: 0.05 + step * (i + 1) },
-          { strokeDashoffset: "0", opacity: 1, offset: 0.9 },
-          { strokeDashoffset: "0", opacity: 0, offset: 1 }
-        ], timing));
+        animations.push(edge.animate(
+          [{ strokeDashoffset: "1" }, { strokeDashoffset: "0" }],
+          { delay: step * i, duration: step, fill: "backwards" }
+        ));
       });
       nodes.forEach((node, i) => {
         if (!i) return;
-        const arrival = 0.05 + i * step;
         animations.push(node.animate([
-          { opacity: 0, transform: "scale(0.7)", offset: 0 },
-          { opacity: 0, transform: "scale(0.7)", offset: arrival - 0.02 },
-          { opacity: 1, transform: "scale(1.28)", offset: arrival },
-          { opacity: 1, transform: "scale(1)", offset: arrival + 0.045 },
-          { opacity: 1, transform: "scale(1)", offset: 0.9 },
-          { opacity: 0, transform: "scale(1)", offset: 1 }
-        ], timing));
+          { opacity: 0, transform: "scale(0.7)" },
+          { opacity: 1, transform: "scale(1.25)", offset: 0.3 },
+          { opacity: 1, transform: "scale(1)" }
+        ], { delay: step * i - 90, duration: 300, fill: "backwards" }));
       });
     }
 
-    function sync() {
-      button.hidden = reduce.matches;
-      if (reduce.matches) {
-        for (const animation of animations.splice(0)) animation.cancel();
-        return;
-      }
-      if (visible && !animations.length) start();
-      for (const animation of animations) {
-        if (visible && !paused) animation.play();
-        else animation.pause();
-      }
-    }
-
-    button.addEventListener("click", () => {
-      paused = !paused;
-      button.title = paused ? "Play tree animation" : "Pause tree animation";
-      button.setAttribute("aria-label", button.title);
-      button.classList.toggle("paused", paused);
-      sync();
+    const link = tree.querySelector("a")!;
+    link.addEventListener("pointerenter", (event) => {
+      if (event.pointerType === "mouse") draw();
     });
-    reduce.addEventListener("change", sync);
+    link.addEventListener("focus", () => {
+      if (link.matches(":focus-visible")) draw();
+    });
+    reduce.addEventListener("change", reset);
     new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      sync();
-    }).observe(tree);
+      if (entry.intersectionRatio >= 0.25) draw();
+      else if (!entry.isIntersecting) reset();
+    }, { threshold: [0, 0.25] }).observe(tree);
   }
 </script>
 
 <style>
-  svg:not([width]) {
+  svg {
     display: block;
     width: 100%;
     stroke: color-mix(in srgb, var(--muted) 60%, var(--bg));
@@ -138,13 +112,14 @@ const emphasis = [0.45, 0.7, 1, 0.7, 0.45, 0.7];
   .tree circle.selected { transform-box: fill-box; transform-origin: center; }
   .tree-key, .tree-key span { display: flex; align-items: center; }
   .tree-key {
-    min-height: 44px;
+    margin-top: 0.55rem;
     justify-content: center;
-    gap: 0.9rem;
+    flex-wrap: wrap;
+    gap: 0.3rem clamp(0.65rem, 1.5vw, 1.15rem);
     font-size: 0.76rem;
     color: var(--faint);
   }
-  .tree-key span { gap: 0.35rem; }
+  .tree-key span { gap: 0.35rem; white-space: nowrap; }
   .tree-key span::before {
     content: "";
     width: 0.54rem;
@@ -153,18 +128,6 @@ const emphasis = [0.45, 0.7, 1, 0.7, 0.45, 0.7];
     border: 1px solid currentColor;
   }
   .tree-key span + span::before { background: var(--accent); border-color: var(--accent); }
-  button {
-    display: grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
-    cursor: pointer;
-    color: var(--accent);
-  }
-  button:hover { background: var(--surface); }
-  .play, .paused .pause { display: none; }
-  .paused .play { display: inline; }
 
   @media (prefers-reduced-motion: no-preference) {
     :global(a:hover) path.selected, :global(a:focus-visible) path.selected {
