@@ -1,0 +1,57 @@
+---
+import type { ReadingMeta } from "@/lib/content";
+
+interface Props {
+  legend: ReadingMeta["legend"];
+}
+const { legend } = Astro.props;
+const settings = [
+  { title: "正文语言", key: "language", options: [["both", "双语"], ["zh", "中文"], ["en", "English"]] },
+  { title: "字号", key: "size", options: [["normal", "标准"], ["large", "大"], ["larger", "特大"]] },
+  { title: "批注", key: "notes", options: [["fold", "按需展开"], ["all", "全部展开"], ["off", "隐藏"]] },
+  { title: "重点高亮", key: "marks", options: [["on", "显示"], ["off", "关闭"]] }
+];
+---
+
+<dialog id="rd-outline" class="rd-dialog no-print" aria-labelledby="rd-outline-title">
+  <header>
+    <h2 id="rd-outline-title">目录</h2>
+    <button type="button" data-close aria-label="关闭目录">×</button>
+  </header>
+  <div class="rd-seg" role="group" aria-label="目录类型">
+    <button type="button" data-list-mode="chapters" aria-pressed="true">章节</button>
+    <button type="button" data-list-mode="figures" aria-pressed="false">图表与图解</button>
+  </div>
+  <nav aria-label="章节和小节" class="rd-jumps" data-jumps="chapters"></nav>
+  <nav aria-label="图表与图解" class="rd-jumps" data-jumps="figures" hidden></nav>
+</dialog>
+
+<dialog id="rd-settings" class="rd-dialog no-print" aria-labelledby="rd-settings-title">
+  <header>
+    <h2 id="rd-settings-title">阅读设置</h2>
+    <button type="button" data-close aria-label="关闭阅读设置">×</button>
+  </header>
+  {settings.map(({ title, key, options }) => (
+    <fieldset data-pref={key}>
+      <legend>{title}</legend>
+      <div class="rd-seg">
+        {options.map(([value, label]) => <button type="button" data-value={value} aria-pressed="false">{label}</button>)}
+      </div>
+    </fieldset>
+  ))}
+  {legend.length > 0 && (
+    <ul class="rd-legend" aria-label="高亮说明">
+      {legend.map((item) => <li><span class={item.className}>{item.label}</span> {item.description}</li>)}
+    </ul>
+  )}
+  <p class="rd-local">阅读设置和进度只保存在此浏览器中。</p>
+</dialog>
+
+<dialog id="rd-reference" class="rd-dialog no-print" aria-labelledby="rd-reference-title">
+  <header>
+    <h2 id="rd-reference-title"></h2>
+    <button type="button" data-close aria-label="关闭预览">×</button>
+  </header>
+  <p></p>
+  <a>跳到原处 <span aria-hidden="true">→</span></a>
+</dialog>

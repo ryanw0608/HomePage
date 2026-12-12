@@ -1,3 +1,31 @@
+import { readingTools, type NotesMode } from "./reading-tools";
+
+// A zoomed SVG shares the document with the original. Give its labels,
+// arrowheads and other fragment references their own local identifiers.
+function copySvg(original: SVGSVGElement) {
+  const copy = original.cloneNode(true) as SVGSVGElement;
+  const ids = new Map<string, string>();
+  for (const el of [copy, ...copy.querySelectorAll("[id]")]) {
+    if (!el.id) continue;
+    const id = "rd-zoom-" + el.id;
+    ids.set(el.id, id);
+    el.id = id;
+  }
+  for (const el of [copy, ...copy.querySelectorAll("*")]) {
+    for (const attr of el.attributes) {
+      if (attr.name === "aria-labelledby" || attr.name === "aria-describedby") {
+        attr.value = attr.value.split(/\s+/).map((part) => ids.get(part) ?? part).join(" ");
+      } else if (attr.localName === "href" && attr.value.startsWith("#")) {
+        const id = ids.get(attr.value.slice(1));
+        if (id) attr.value = "#" + id;
+      } else if (attr.value.includes("url(")) {
+        attr.value = attr.value.replace(/url\(#([^)]+)\)/g, (value, id) => ids.has(id) ? `url(#${ids.get(id)})` : value);
+      }
+    }
+  }
+  return copy;
+}
+
 /*
  * Paper-reading page enhancements (ported from the reading template's
  * app.js). Everything here is optional: without JS the page is complete,
@@ -39,18 +67,32 @@ export function initReading(): void {
   const visible = new Set<HTMLElement>();
 
   function rCheck(r: HTMLElement): void {
-    if (narrow.matches) {
+    if (narrow.matches || root!.classList.contains("rd-notes-folding")) {
       r.classList.remove("ovf", "atend");
+      r.removeAttribute("tabindex");
       return;
     }
     const ovf = r.scrollHeight > r.clientHeight + 2;
     r.classList.toggle("ovf", ovf);
+    if (ovf) r.tabIndex = 0;
+    else r.removeAttribute("tabindex");
     r.classList.toggle("atend", !ovf || r.scrollTop + r.clientHeight >= r.scrollHeight - 4);
   }
 
   function rowCheck(row: HTMLElement): void {
     const r = notes.get(row);
     if (r) rCheck(r);
+    for (const box of row.querySelectorAll<HTMLElement>(".eqbox, .tblwrap, .svgwrap")) {
+      if (box.scrollWidth > box.clientWidth + 1) {
+        box.tabIndex = 0;
+        box.setAttribute("role", "group");
+        box.setAttribute("aria-label", box.matches(".eqbox") ? "可横向滚动的公式" : "可横向滚动的图表");
+      } else {
+        box.removeAttribute("tabindex");
+        box.removeAttribute("role");
+        box.removeAttribute("aria-label");
+      }
+    }
   }
 
   function visibleR(): void {
@@ -84,6 +126,7 @@ export function initReading(): void {
     progress();
   });
   for (const row of rows) io.observe(row);
+  for (const part of root.querySelectorAll<HTMLElement>(".board .dg, .board .ov")) io.observe(part);
 
   /* ---------- nav: active section, centring, arrows, masks, wheel, drag ---------- */
   const links = Array.from(track.querySelectorAll<HTMLAnchorElement>("a"));
@@ -91,9 +134,14 @@ export function initReading(): void {
   let current = -1;
 
   function center(a: HTMLElement, smooth: boolean): void {
-    const left = a.offsetLeft - (track!.clientWidth - a.offsetWidth) / 2;
+    const left = track!.scrollLeft + a.getBoundingClientRect().left - track!.getBoundingClientRect().left -
+      (track!.clientWidth - a.offsetWidth) / 2;
     track!.scrollTo({ left: Math.max(0, left), behavior: smooth ? behavior() : "auto" });
   }
+
+  track.addEventListener("focusin", (event) => {
+    if (event.target instanceof HTMLAnchorElement && event.target.matches(":focus-visible")) center(event.target, false);
+  });
 
   function spy(): void {
     const y = navH + 40;
@@ -102,6 +150,7 @@ export function initReading(): void {
       if (target && target.getBoundingClientRect().top <= y) idx = i;
     });
     if (idx === current) return;
+    tools.select(idx);
     if (current >= 0) {
       links[current].classList.remove("active");
       links[current].removeAttribute("aria-current");
@@ -130,7 +179,7 @@ export function initReading(): void {
   track.addEventListener(
     "wheel",
     (event) => {
-      if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+    if (event.ctrlKey || event.metaKey || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
       const max = track.scrollWidth - track.clientWidth;
       if (max <= 0) return;
       if ((event.deltaY < 0 && track.scrollLeft <= 0) || (event.deltaY > 0 && track.scrollLeft >= max - 1)) return;
@@ -198,8 +247,13 @@ export function initReading(): void {
   lb.setAttribute("aria-label", "放大的图");
   lb.innerHTML =
     '<div class="rd-lb-bar">' +
-    '<p class="rd-lb-tip" aria-hidden="true"><span class="k">点击任意处或按 Esc 关闭</span><span class="t">轻点任意处关闭</span></p>' +
-    '<button class="rd-lb-close" type="button" aria-label="关闭放大的图"><span aria-hidden="true">×</span></button>' +
+    '<p class="rd-lb-tip" aria-hidden="true">方向键平移 · Esc 关闭</p>' +
+    '<div class="rd-lb-tools">' +
+    '<button type="button" data-zoom="out" aria-label="缩小">−</button>' +
+    '<button type="button" data-zoom="fit">适应窗口</button>' +
+    '<button type="button" data-zoom="in" aria-label="放大">+</button>' +
+    '</div>' +
+    '<button class="rd-lb-close" type="button" autofocus aria-label="关闭放大的图"><span aria-hidden="true">×</span></button>' +
     "</div>" +
     '<div class="rd-lb-scroll" role="group" aria-label="放大的图，方向键可平移"><div class="rd-lb-in"></div></div>' +
     '<div class="rd-lb-ring" aria-hidden="true"></div>';
@@ -207,6 +261,9 @@ export function initReading(): void {
   const lbScroll = lb.querySelector<HTMLElement>(".rd-lb-scroll")!;
   const lbIn = lb.querySelector<HTMLElement>(".rd-lb-in")!;
   let opener: HTMLButtonElement | null = null;
+  let initialWidth = 0;
+  let aspect = 1;
+  let fitted = false;
   // Page scroll position while the dialog locks the page (classic scrollbars).
   let lockedY: number | null = null;
 
@@ -222,6 +279,28 @@ export function initReading(): void {
     lbScroll.setAttribute("aria-label", pans ? "放大的图，方向键可平移" : "放大的图");
   }
 
+  function zoom(mode: string): void {
+    const figure = lbIn.firstElementChild as HTMLImageElement | SVGSVGElement | null;
+    if (!figure) return;
+    const before = figure.getBoundingClientRect();
+    const canvas = lbScroll.getBoundingClientRect();
+    const centerX = canvas.left + lbScroll.clientWidth / 2;
+    const centerY = canvas.top + lbScroll.clientHeight / 2;
+    const fit = Math.max(1, Math.min(initialWidth, lbScroll.clientWidth - 57, (lbScroll.clientHeight - 57) / aspect));
+    const scaled = before.width * (mode === "in" ? 1.35 : 1 / 1.35);
+    const width = mode === "fit" ? fit : Math.min(initialWidth * 4, Math.max(fit, scaled));
+    fitted = mode === "fit";
+    figure.style.width = `${width}px`;
+    figure.style.height = `${width * aspect}px`;
+    const after = figure.getBoundingClientRect();
+    // Keep the same detail at the centre of the viewport across zoom steps.
+    lbScroll.scrollBy(
+      after.left + (centerX - before.left) * after.width / before.width - centerX,
+      after.top + (centerY - before.top) * after.height / before.height - centerY
+    );
+    fitScrollArea();
+  }
+
   function openLb(el: HTMLImageElement | SVGSVGElement, button: HTMLButtonElement): void {
     if (lb.open) return;
     const shown = el.getBoundingClientRect();
@@ -234,7 +313,7 @@ export function initReading(): void {
       figure = img;
       ratio = (el.naturalHeight || shown.height) / (el.naturalWidth || shown.width);
     } else {
-      const svg = el.cloneNode(true) as SVGSVGElement;
+      const svg = copySvg(el);
       svg.style.minWidth = "0";
       svg.style.maxWidth = "none";
       svg.removeAttribute("class");
@@ -283,12 +362,15 @@ export function initReading(): void {
     }
     figure.style.width = `${w}px`;
     figure.style.height = `${w * ratio}px`;
+    initialWidth = w;
+    aspect = ratio;
+    fitted = false;
     lbScroll.scrollTo(0, 0);
     fitScrollArea();
   }
 
   window.addEventListener("resize", () => {
-    if (lb.open) fitScrollArea();
+    if (lb.open) fitted ? zoom("fit") : fitScrollArea();
   });
 
   lb.addEventListener("close", () => {
@@ -301,13 +383,23 @@ export function initReading(): void {
     opener?.focus({ preventScroll: true });
     opener = null;
   });
-  // Anywhere, the close button included.
-  lb.addEventListener("click", () => lb.close());
+  lb.addEventListener("click", (event) => {
+    if (!(event.target instanceof Element)) return;
+    const action = event.target.closest<HTMLButtonElement>("[data-zoom]")?.dataset.zoom;
+    if (action) zoom(action);
+    else if (event.target.closest(".rd-lb-close") || event.target === lbIn || event.target === lbScroll) lb.close();
+  });
   // Keys that scroll: the scroll area handles them itself when it has focus;
   // from the close button they are passed on to it (the page behind must not
   // move).
   lb.addEventListener("keydown", (event) => {
-    if (event.target === lbScroll || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    if (["+", "=", "-", "0"].includes(event.key)) {
+      event.preventDefault();
+      zoom(event.key === "0" ? "fit" : event.key === "-" ? "out" : "in");
+      return;
+    }
+    if (event.target === lbScroll) return;
     const line = 40;
     const page = lbScroll.clientHeight * 0.875;
     const delta: Record<string, [number, number]> = {
@@ -350,18 +442,10 @@ export function initReading(): void {
   // often taller than the paragraph itself). With JS, each paragraph's
   // notes fold behind a "批注（N）" button; the header switch opens them all
   // and is remembered. Folded notes use hidden="until-found", so find in
-  // page still reaches them (and opens them). Desktop is unchanged.
-  const NOTES_KEY = "yw-reading-notes";
-  type Fold = { body: HTMLElement; button: HTMLButtonElement };
+  // page still reaches them (and opens them). Desktop defaults to side notes.
+  type Fold = { body: HTMLElement; button: HTMLButtonElement; expanded?: boolean };
   const folds: Fold[] = [];
-  const pref = root.querySelector<HTMLElement>(".rd-notes-pref");
-  const prefButtons = Array.from(pref?.querySelectorAll<HTMLButtonElement>("button[data-notes]") ?? []);
-  let openAll = false;
-  try {
-    openAll = localStorage.getItem(NOTES_KEY) === "all";
-  } catch {
-    /* storage blocked: default to folded */
-  }
+  let notesMode: NotesMode = "fold";
 
   function setFold(fold: Fold, open: boolean): void {
     fold.button.setAttribute("aria-expanded", String(open));
@@ -369,48 +453,40 @@ export function initReading(): void {
     else fold.body.setAttribute("hidden", "until-found");
   }
 
-  function applyNotes(): void {
-    const folding = narrow.matches;
+  function applyNotes(mode = notesMode, reset = false): void {
+    notesMode = mode;
+    if (reset) for (const fold of folds) fold.expanded = undefined;
+    const folding = (narrow.matches || mode === "fold") && mode !== "off";
     root!.classList.toggle("rd-notes-folding", folding);
-    for (const fold of folds) setFold(fold, !folding || openAll);
-    for (const button of prefButtons) {
-      button.setAttribute("aria-pressed", String((button.dataset.notes === "all") === openAll));
-    }
+    for (const fold of folds) setFold(fold, !folding || (fold.expanded ?? mode === "all"));
   }
 
-  let foldId = 0;
-  for (const r of notes.values()) {
+  for (const [row, r] of notes) {
     const body = r.querySelector<HTMLElement>(":scope > .R-body");
     const count = body?.querySelectorAll(".card").length ?? 0;
     if (!body || count === 0) continue;
-    body.id ||= `rd-notes-${(foldId += 1)}`;
+    const marker = row.querySelector(".pmark")?.textContent || r.querySelector(".R-title")?.textContent || "";
+    r.setAttribute("aria-label", marker + " 批注");
+    body.id ||= "rd-notes-" + (folds.length + 1);
     const button = document.createElement("button");
     button.type = "button";
     button.className = "R-toggle";
     button.setAttribute("aria-controls", body.id);
-    button.innerHTML = `<span>批注（${count}）</span><svg aria-hidden="true" viewBox="0 0 12 12" width="12" height="12"><path d="M3 4.5 6 7.5 9 4.5"/></svg>`;
+    button.setAttribute("aria-label", "批注（" + count + "）" + marker);
+    button.innerHTML = '<span>批注（' + count + '）</span><svg aria-hidden="true" viewBox="0 0 12 12" width="12" height="12"><path d="M3 4.5 6 7.5 9 4.5"/></svg>';
     r.prepend(button);
-    const fold = { body, button };
+    const fold: Fold = { body, button };
     folds.push(fold);
-    button.addEventListener("click", () => setFold(fold, button.getAttribute("aria-expanded") !== "true"));
-    body.addEventListener("beforematch", () => setFold(fold, true));
+    function expand(open: boolean) {
+      fold.expanded = open;
+      setFold(fold, open);
+      requestAnimationFrame(() => rowCheck(row));
+    }
+    button.addEventListener("click", () => expand(button.getAttribute("aria-expanded") !== "true"));
+    body.addEventListener("beforematch", () => expand(true));
   }
 
-  if (pref && folds.length === 0) pref.hidden = true;
-  else if (pref) {
-    for (const button of prefButtons) {
-      button.addEventListener("click", () => {
-        openAll = button.dataset.notes === "all";
-        try {
-          localStorage.setItem(NOTES_KEY, openAll ? "all" : "fold");
-        } catch {
-          /* storage blocked: applies to this visit only */
-        }
-        applyNotes();
-      });
-    }
-  }
-  applyNotes();
+  const tools = readingTools(root, nav, links, applyNotes, relayout);
 
   // Opening a details block changes only its own row.
   for (const details of root.querySelectorAll("details")) {
@@ -432,6 +508,7 @@ export function initReading(): void {
     requestAnimationFrame(() => {
       ticking = false;
       spy();
+      tools.update(true);
       progress();
     });
   }
@@ -441,12 +518,13 @@ export function initReading(): void {
     visibleR();
     edges();
     spy();
+    tools.update();
     progress();
   }
 
   window.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("resize", relayout);
-  new ResizeObserver(setNavH).observe(nav);
+  new ResizeObserver(relayout).observe(nav);
   narrow.addEventListener("change", () => {
     applyNotes();
     relayout();
