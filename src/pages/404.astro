@@ -14,9 +14,9 @@ import { withBase } from "@/lib/paths";
     <h1 class="display-title" id="not-found-title">This page doesn't exist</h1>
     <p class="page-lede">It may have moved, or the address may be mistyped.</p>
     <nav class="links" aria-label="Helpful links">
-      <a class="pill-link" href={withBase()}>Home</a>
-      <a class="pill-link" href={withBase("publications/")}>Publications</a>
-      <a class="pill-link" href={withBase("paper-reading/")}>Reading notes</a>
+      <a href={withBase()}>Home</a>
+      <a href={withBase("publications/")}>Publications</a>
+      <a href={withBase("paper-reading/")}>Reading notes</a>
     </nav>
   </section>
 </SiteShell>
@@ -42,12 +42,19 @@ import { withBase } from "@/lib/paths";
   .links {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
+    gap: 0 1.35rem;
     margin-top: 1.6rem;
   }
 
-  .links .pill-link {
-    padding: 0.35rem 0.95rem;
+  .links a {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    color: var(--accent);
+    font-weight: 550;
+    text-underline-offset: 0.2em;
     font-size: 0.9rem;
   }
+
+  .links a:hover { text-decoration: underline; }
 </style>

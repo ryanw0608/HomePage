@@ -6,6 +6,7 @@ export const profile = {
   role: "Master's student in computer science, University of Sydney",
   location: "Sydney, Australia",
   email: "ywan0556@uni.sydney.edu.au",
+  lead: "I study how to make language models run faster, with a focus on speculative decoding and serving systems.",
   summary:
     "My research is on efficient LLM inference, mainly speculative decoding and serving systems, together with agentic systems and AI for condensed matter physics.",
   education: [

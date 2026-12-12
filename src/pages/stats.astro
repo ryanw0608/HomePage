@@ -149,19 +149,17 @@ const lists = [
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 1.8rem;
-    padding-top: clamp(3rem, 8vw, 5rem);
+    padding-top: var(--page-top);
   }
 
   .map-frame {
     overflow: hidden;
     background: var(--raised);
     border: 1px solid var(--line);
-    border-radius: 16px;
-    box-shadow: 0 14px 34px -24px color-mix(in oklab, var(--fg) 18%, transparent);
+    border-radius: 8px;
   }
 
   .map-area {
-    background: linear-gradient(160deg, transparent, color-mix(in oklab, var(--accent) 6%, transparent));
     padding: clamp(1rem, 3vw, 2rem) clamp(0.7rem, 3vw, 2rem);
   }
 

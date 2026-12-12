@@ -5,88 +5,101 @@ import SiteShell from "@/layouts/SiteShell.astro";
 import { withBase } from "@/lib/paths";
 ---
 
-<SiteShell title="About" description="About Yongzhe (Ryan) Wang.">
-  <section class="container about-page" aria-labelledby="about-title">
-    <header class="rise">
-      <h1 class="display-title" id="about-title">About</h1>
-      <p class="about-meta">{profile.displayName} · {profile.secondaryName} · {profile.location}</p>
+<SiteShell title="About" description={`About ${profile.displayName}.`}>
+  <article class="container about-page">
+    <header class="identity rise">
+      <h1 class="display-title">About</h1>
+      <p class="name">{profile.displayName}</p>
+      <p class="location">{profile.location}</p>
+      <ul class="links">
+        {profile.links.map((link) => (
+          <li><ProfileLink link={link} /></li>
+        ))}
+      </ul>
     </header>
-    <div class="article-body about-body rise" style="--rise-order: 1;">
 
-      <h2>Profile</h2>
+    <div class="bio">
+      <p class="lead">
+        I’m a master’s student in computer science at the University of Sydney and a member of the{" "}
+        <a href={profile.lab.href} rel="noopener noreferrer">{profile.lab.name}</a>.
+      </p>
       <p>
-        I am a master's student in computer science at the University of Sydney and a member of the{" "}
-        <a href={profile.lab.href} rel="noopener noreferrer">{profile.lab.name}</a>, advised by{" "}
-        <a href={profile.advisors[0].href} rel="noopener noreferrer">{profile.advisors[0].name}</a> and{" "}
+        My advisors are <a href={profile.advisors[0].href} rel="noopener noreferrer">{profile.advisors[0].name}</a>{" and "}
         <a href={profile.advisors[1].href} rel="noopener noreferrer">{profile.advisors[1].name}</a>.
       </p>
-      <p>
-        My research sits around machine learning systems: efficient LLM inference (speculative decoding and
-        system-level serving optimization), agentic and multi-agent systems (tool use, planning, and reliable
-        workflows), and AI for condensed matter physics (learned models for physical simulation, materials, and
-        scientific discovery).
-      </p>
 
-      <h2>Education</h2>
-      <ul>
-        {
-          profile.education.map((item) => (
-            <li>
-              <strong>{item.degree}</strong> — {item.school}
-            </li>
-          ))
-        }
-      </ul>
-
-      <h2>This site</h2>
-      <p>
-        This site collects my <a href={withBase("publications/")}>publications</a> and{" "}
-        <a href={withBase("paper-reading/")}>paper reading notes</a>. The reading notes go through
-        a paper paragraph by paragraph: the original text, a Chinese translation, and my notes alongside.
-      </p>
-
-      <h2>Links</h2>
-      <ul>
-        {
-          profile.links.map((link) => (
-            <li>
-              <ProfileLink link={link} />
-            </li>
-          ))
-        }
-        <li>
-          <a href={profile.lab.href} rel="noopener noreferrer">{profile.lab.shortName}</a>
-        </li>
-        {
-          profile.advisors.map((advisor) => (
-            <li>
-              <a href={advisor.href} rel="noopener noreferrer">{advisor.name}</a>
-            </li>
-          ))
-        }
-      </ul>
+      <section>
+        <h2>Research interests</h2>
+        <dl>
+          {profile.currentFocus.map((focus) => (
+            <div>
+              <dt>{focus.label}</dt>
+              <dd>{focus.description}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+      <section>
+        <h2>Education</h2>
+        <dl>
+          {profile.education.map((item) => (
+            <div>
+              <dt>{item.degree}</dt>
+              <dd>{item.school}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+      <section>
+        <h2>On this site</h2>
+        <p>
+          I share <a href={withBase("publications/")}>my papers</a> and{" "}
+          <a href={withBase("paper-reading/")}>reading notes</a>. Each note pairs passages from a paper
+          with my Chinese translation, diagrams and comments. You can follow both through{" "}
+          <a href={withBase("rss/")}>RSS</a>.
+        </p>
+      </section>
     </div>
-  </section>
+  </article>
 </SiteShell>
 
 <style>
   .about-page {
     display: grid;
-    gap: 1.6rem;
-    padding-top: clamp(3rem, 8vw, 5rem);
+    grid-template-columns: minmax(13rem, 1fr) minmax(0, 2.3fr);
+    gap: clamp(1.6rem, 5vw, 4.6rem);
+    align-items: start;
+    padding-top: var(--page-top);
   }
 
-  .about-page > * {
-    max-width: 44rem;
+  .name {
+    margin-top: 1.65rem;
+    font: 550 1.28rem/1.4 var(--font-serif);
+    letter-spacing: -0.018em;
   }
 
-  .about-meta {
-    margin: 0.8rem 0 0;
-    color: var(--faint);
-    font-size: 0.92rem;
+  .location { color: var(--faint); font-size: 0.95rem; margin-top: 0.18rem; }
+  .links { margin-top: 1.15rem; font-size: 0.92rem; }
+  .links :global(a) { display: inline-flex; align-items: center; min-height: 44px; gap: 0.2rem; }
+  .about-page :global(a) {
+    color: var(--accent);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.21em;
+    text-decoration-color: color-mix(in srgb, currentColor 30%, transparent);
   }
-
-  .about-body > :global(h2:first-child) {
-    margin-top: 0.5rem;
+  .about-page :global(a:hover) { text-decoration-color: currentColor; }
+  .bio { line-height: 1.7; color: var(--muted); }
+  .lead { font: 430 clamp(1.3rem, 2.2vw, 1.62rem)/1.48 var(--font-serif); color: var(--fg); }
+  .lead + p { margin-top: 0.8rem; }
+  section { margin-top: 2.6rem; border-top: 1px solid var(--line); padding-top: 1.35rem; }
+  h2 { margin-bottom: 1.2rem; color: var(--fg); font: 560 1.55rem/1.3 var(--font-serif); letter-spacing: -0.02em; }
+  dl { display: grid; gap: 1.15rem; }
+  dt { font-weight: 600; color: var(--fg); }
+  dd { margin-top: 0.18rem; }
+  @media (max-width: 740px) {
+    .about-page { grid-template-columns: minmax(0, 1fr); }
+    .name { margin-top: 1rem; }
+    .links { display: flex; gap: 0 1.15rem; flex-wrap: wrap; margin-top: 0.3rem; }
   }
 </style>

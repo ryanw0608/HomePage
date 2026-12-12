@@ -358,9 +358,8 @@ html.rd-aligning { overflow-anchor: none; }
 .rd .L {
   position: relative;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 7px;
   background: var(--raised);
-  box-shadow: 0 1px 2px light-dark(rgb(25 35 55 / 4%), transparent);
   padding: 20px 28px 22px;
 }
 
@@ -996,9 +995,8 @@ html.rd-aligning { overflow-anchor: none; }
 /* ---------- digest / overview ---------- */
 .rd .board {
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 8px;
   background: var(--raised);
-  box-shadow: 0 1px 2px light-dark(rgb(25 35 55 / 4%), transparent);
   padding: 22px 30px 18px;
   font: 400 0.95rem/1.85 var(--font-sans);
 }
@@ -1945,10 +1943,14 @@ html.rd-lb-lock {
   .rd .en { font-size: calc(1.1rem * var(--rd-scale, 1)); }
   .rd .zh { font-size: calc(1rem * var(--rd-scale, 1)); }
   .rd .card { font-size: calc(0.91rem * var(--rd-scale, 1)); }
-  .rd .row:target > .L, .rd .board > :target {
-    outline: 2px solid var(--accent);
-    outline-offset: -2px;
-    border-radius: 8px;
+  .rd .row:target > .L {
+    border-color: color-mix(in srgb, var(--accent) 40%, var(--line));
+    box-shadow: inset 3px 0 var(--accent);
+  }
+  .rd .board > :target {
+    outline: 1px solid var(--accent);
+    outline-offset: 0.45rem;
+    border-radius: 4px;
   }
 }
 

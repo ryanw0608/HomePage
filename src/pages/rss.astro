@@ -50,7 +50,7 @@ const recent = (await feedEntries()).slice(0, 5);
   .feed-page {
     display: grid;
     gap: 2.6rem;
-    padding-top: clamp(3rem, 8vw, 5rem);
+    padding-top: var(--page-top);
   }
 
   h1, .address, .feed-actions {
@@ -68,7 +68,7 @@ const recent = (await feedEntries()).slice(0, 5);
     max-width: 42rem;
     padding: 0.55rem 0.55rem 0.55rem 1.1rem;
     border: 1px solid var(--edge);
-    border-radius: 12px;
+    border-radius: 8px;
     background: var(--raised);
     justify-content: space-between;
     flex-wrap: wrap;
@@ -121,9 +121,8 @@ const recent = (await feedEntries()).slice(0, 5);
   }
 
   h3 {
-    font-size: 1.1rem;
-    line-height: 1.45;
-    font-weight: 650;
+    font: 560 1.45rem/1.25 var(--font-serif);
+    letter-spacing: -0.02em;
     text-underline-offset: 0.2em;
   }
 
