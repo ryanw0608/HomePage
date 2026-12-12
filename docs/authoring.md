@@ -8,8 +8,11 @@ The site has no web editor (Studio was removed 2026-12-11). One source of truth,
 2. **Notion** — capture inbox only, never authoritative. Promote captures via the scaffold
    (checklist below).
 
-Publications and homepage news are plain data in `src/data/publications.ts` (real, public papers
-only; keep `venue: "arXiv preprint"` until a paper is accepted).
+Publications and homepage news are plain data in `src/data/publications.ts`. List only real, public
+papers. Keep `venue: "arXiv preprint"` until a paper is accepted. The homepage previews the first
+three papers. Use `takeaway` for a short finding with comparison conditions. Set a news item's
+`release` to the paper ID only when the announcement repeats the featured paper and its links.
+The homepage skips that announcement while the same paper is featured.
 
 The RSS feed (`/rss.xml`) and its subscription page (`/rss/`) share `src/lib/feed.ts`. They include
 publications and listed paper-reading notes, newest first. The preview shows the latest five.
@@ -227,10 +230,9 @@ proportional typeface inside the mono page — intended contrast. Set `math: tru
 
 ## Index behavior
 
-Rows show a metadata group (language `EN`/`中文`/`EN · 中文`, status chip, `Rating N/5` for papers,
-and computed CJK-aware reading time for MDX notes) followed by topic tag chips. Thresholds
-documented for future work: at ≥6 entries add a URL-param filter bar (progressive enhancement);
-at ≥12 papers add a year jump list.
+The reading index shows dates, venues, summaries, topics and reading time for MDX notes.
+Year headings appear once notes span multiple years. Ratings and recommendations stay
+on the individual pages. Imported readings can offer section shortcuts and local resume links.
 
 ## Publish & verify
 

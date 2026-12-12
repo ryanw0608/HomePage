@@ -1,0 +1,72 @@
+---
+/*
+ * Wordless thumbnail links for the two papers. Schematics only. The
+ * highlighted edges illustrate a draft path and one self-attention output.
+ */
+interface Props {
+  subject: "arbora" | "attention";
+}
+const { subject } = Astro.props;
+const columns = [[84], [52, 116], [28, 65, 103, 140], [20, 57, 92, 128], [32, 72, 112, 148], [44, 85, 125]];
+const parents = [[], [0, 0], [0, 0, 1, 1], [0, 1, 1, 2], [0, 1, 2, 3], [0, 2, 3]];
+const route = [0, 0, 1, 2, 2, 1];
+const x = (level: number) => level * 55 + 22;
+const tokens = [24, 78, 132, 186, 240, 294];
+const emphasis = [0.45, 0.7, 1, 0.7, 0.45, 0.7];
+---
+
+<svg viewBox="0 0 320 168" fill="none" aria-hidden="true">
+  {subject === "arbora" ? (
+    <>
+      {columns.map((ys, level) => ys.map((y, i) => {
+        if (!level) return null;
+        const start = x(level - 1);
+        const from = columns[level - 1][parents[level][i]];
+        return (
+          <path
+            class:list={{ selected: route[level] === i }}
+            d={`M${start} ${from} C${start + 26} ${from} ${start + 29} ${y} ${x(level)} ${y}`}
+          />
+        );
+      }))}
+      {columns.map((ys, level) => ys.map((y, i) => (
+        <circle cx={x(level)} cy={y} r="6" class:list={{ selected: route[level] === i }} />
+      )))}
+    </>
+  ) : (
+    <>
+      {tokens.map((x) => tokens.map((y, i) => (
+        i !== 2 && <path class="attention" d={`M${x} 140 L${y} 28`} />
+      )))}
+      {tokens.map((x, i) => (
+        <path class="selected weight" opacity={emphasis[i]} d={`M${x} 140 L${tokens[2]} 28`} />
+      ))}
+      {tokens.map((x, i) => (
+        <>
+          <rect x={x-9} y="19" width="18" height="18" rx="3" class:list={{ selected: i === 2 }} />
+          <rect x={x-9} y="131" width="18" height="18" rx="3" />
+        </>
+      ))}
+    </>
+  )}
+</svg>
+
+<style>
+  svg {
+    display: block;
+    width: 100%;
+    stroke: color-mix(in srgb, var(--muted) 60%, var(--bg));
+    stroke-width: 1.25;
+  }
+  circle, rect { fill: var(--bg); }
+  .attention { stroke-width: 0.65; opacity: 0.3; }
+  .selected { stroke: var(--accent); stroke-width: 2.1; }
+  .weight { stroke-width: 1.5; }
+  :is(circle,rect).selected { fill: var(--accent); }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(a:hover) path.selected, :global(a:focus-visible) path.selected {
+      stroke-width: 3;
+      transition: stroke-width 180ms ease;
+    }
+  }
+</style>

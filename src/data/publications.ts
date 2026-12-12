@@ -26,6 +26,8 @@ export interface Publication {
   year: number;
   date: string;
   summary: string;
+  /** Short result for the homepage, with its comparison and settings. */
+  takeaway?: string;
   highlight?: string;
   figure?: {
     light: string;
@@ -61,6 +63,8 @@ export const publications: Publication[] = [
     ],
     authorNote: "† core contributors",
     venue: "arXiv preprint",
+    takeaway:
+      "Arbora improved throughput by 21.6% over DFlash2 on average across four target models at temperature zero.",
     year: 2026,
     date: "2026-12-01",
     summary:
@@ -101,12 +105,15 @@ export const publications: Publication[] = [
 export interface NewsItem {
   date: string;
   html: string;
+  /** Publication ID if this just announces the paper and its links. */
+  release?: string;
 }
 
 /* Short dated updates for the homepage. `html` is trusted, authored here. */
 export const news: NewsItem[] = [
   {
     date: "2026-12",
+    release: "arbora",
     html: 'Arbora is out on <a href="https://arxiv.org/abs/2611.38735" rel="noopener noreferrer">arXiv</a>, with <a href="https://github.com/FutureMLS-Lab/Arbora" rel="noopener noreferrer">code</a> and <a href="https://huggingface.co/FutureMLS-Lab/Arbora" rel="noopener noreferrer">weights</a>.'
   }
 ];

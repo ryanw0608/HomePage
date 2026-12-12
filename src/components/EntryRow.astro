@@ -10,229 +10,68 @@ interface Props {
   tags?: string[];
   minutes?: number;
   lang?: "zh" | "en" | "mixed";
-  status?: string;
-  rating?: number;
   headingLevel?: "h2" | "h3";
-  /** One-line English takeaway, shown for zh / mixed entries. */
   tldr?: string;
 }
 
-const {
-  href,
-  title,
-  summary,
-  datestamp,
-  annotation,
-  tags = [],
-  minutes,
-  lang,
-  status,
-  rating,
-  headingLevel = "h2",
-  tldr
-} = Astro.props;
+const { href, title, summary, datestamp, annotation, tags = [], minutes, lang, headingLevel = "h2", tldr } = Astro.props;
 const HeadingTag = headingLevel;
-const displayTags = tags.map((tag) => tagDefinitions[tag as keyof typeof tagDefinitions]?.label ?? tag);
-const langLabel = lang === "zh" ? "中文" : lang === "mixed" ? "EN · 中文" : lang === "en" ? "EN" : undefined;
-const ratingValue = rating ? Math.min(5, Math.max(1, Math.round(rating))) : undefined;
-const ratingLabel = ratingValue ? `Rating ${ratingValue}/5` : undefined;
-
-// Status tone: color families shared with the article verdict chips.
-const statusTone: Record<string, string> = {
-  reviewed: "green",
-  reading: "yellow",
-  skimmed: "blue",
-  revisit: "magenta",
-  queued: "comment"
-};
-const tone = status ? statusTone[status] ?? "comment" : undefined;
-const hasFacts = Boolean(langLabel || (status && tone) || ratingLabel || minutes);
+const labels = tags.map((tag) => tagDefinitions[tag as keyof typeof tagDefinitions]?.label ?? tag);
+const date = new Date(datestamp).toLocaleDateString("en", {
+  year: "numeric", month: "short", day: "numeric", timeZone: "UTC"
+});
 ---
 
-<article class="entry-row">
-  <p class="entry-date">{datestamp}</p>
-  <div class="entry-main">
-    <HeadingTag class="entry-title">
-      <a href={href}>{title}</a>
-    </HeadingTag>
-    {annotation && <p class="entry-annotation">{annotation}</p>}
-    <p class="entry-summary" lang={lang === "en" ? "en" : "zh-CN"}>{summary}</p>
-    {tldr && lang !== "en" && <p class="entry-tldr" lang="en">{tldr}</p>}
-    {
-      (hasFacts || displayTags.length > 0) && (
-        <div class="entry-data">
-          {
-            hasFacts && (
-              <span class="entry-facts">
-                {langLabel && <span class="entry-lang">{langLabel}</span>}
-                {status && tone && <span class:list={["entry-status", `tone-${tone}`]}>{status}</span>}
-                {ratingLabel && <span class="entry-rating">{ratingLabel}</span>}
-                {minutes && <span class="entry-minutes">{minutes} min read</span>}
-              </span>
-            )
-          }
-          {
-            displayTags.length > 0 && (
-              <span class="entry-tags">
-                {displayTags.map((tag) => (
-                  <span class="entry-tag">{tag}</span>
-                ))}
-              </span>
-            )
-          }
-        </div>
-      )
-    }
+<article class="entry">
+  <div class="byline">
+    <time datetime={datestamp}>{date}</time>
+    {annotation && <span>{annotation}</span>}
+    {minutes && <span>{minutes} min read</span>}
+  </div>
+  <div class="note">
+    <HeadingTag class="title"><a href={href}>{title}</a></HeadingTag>
+    <p lang={lang === "en" ? "en" : "zh-CN"}>{summary}</p>
+    {tldr && lang !== "en" && <p class="tldr" lang="en">{tldr}</p>}
+    {labels.length > 0 && <p class="topics">{labels.join("  ·  ")}</p>}
     <slot />
   </div>
 </article>
 
 <style>
-  .entry-row {
+  .entry {
     display: grid;
-    gap: 0.35rem;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.65rem;
+    padding-block: 1.8rem;
     border-top: 1px solid var(--line);
-    padding-block: 1.4rem;
   }
 
-  .entry-row:first-of-type {
-    border-top: 0;
-    padding-top: 0.2rem;
-  }
-
-  .entry-date {
-    margin: 0;
-    color: var(--faint);
-    font-family: var(--font-mono);
-    font-size: 0.8rem;
-  }
-
-  .entry-main {
-    display: grid;
-    gap: 0.4rem;
-    min-width: 0;
-  }
-
-  .entry-title {
-    margin: 0;
-    font-size: 1.1rem;
-    font-weight: 650;
-    letter-spacing: -0.006em;
-    line-height: 1.4;
-  }
-
-  .entry-title a {
-    color: var(--fg);
-    text-decoration: none;
-    transition: color 160ms ease;
-  }
-
-  .entry-title a:hover {
-    color: var(--accent);
-  }
-
-  .entry-annotation {
-    margin: 0;
-    color: var(--accent-2);
-    font-size: 0.88rem;
-    line-height: 1.5;
-  }
-
-  .entry-summary {
-    margin: 0;
-    max-width: 68ch;
-    color: var(--muted);
-    font-size: 0.96rem;
-    line-height: 1.7;
-  }
-
-  .entry-tldr {
-    margin: 0.35rem 0 0;
-    max-width: 68ch;
-    color: var(--faint);
-    font-size: 0.9rem;
-    line-height: 1.55;
-  }
-
-  .entry-data {
+  .entry:last-child { padding-bottom: 0; }
+  .byline {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    gap: 0.45rem 0.9rem;
-    margin: 0.3rem 0 0;
+    gap: 0.5rem 1rem;
     color: var(--faint);
-    font-size: 0.78rem;
+    font-size: 0.87rem;
   }
 
-  .entry-facts,
-  .entry-tags {
-    display: inline-flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.35rem 0.45rem;
+  time { font: 450 0.81rem/1.6 var(--font-mono); }
+  .note { min-width: 0; max-width: 43rem; }
+  .title {
+    margin: 0 0 0.95rem;
+    font: 560 clamp(1.55rem, 3.4vw, 2rem)/1.2 var(--font-serif);
+    letter-spacing: -0.025em;
+    text-wrap: pretty;
   }
 
-  .entry-lang,
-  .entry-status,
-  .entry-rating {
-    border-radius: 999px;
-    background: var(--surface);
-    /* --faint on --surface is 4.49:1 in light; --muted keeps small text AA. */
-    color: var(--muted);
-    padding: 0.1rem 0.55rem;
-  }
+  .title a { transition: color 160ms ease; }
+  .title a:hover { color: var(--accent); }
 
-  .entry-tag {
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    background: transparent;
-    color: var(--muted);
-    padding: 0.08rem 0.55rem;
-  }
-
-  .entry-lang {
-    color: var(--muted);
-    font-weight: 600;
-  }
-
-  .entry-status {
-    font-weight: 600;
-  }
-
-  .tone-green {
-    color: var(--tk-green);
-  }
-
-  .tone-yellow {
-    color: var(--tk-yellow);
-  }
-
-  .tone-blue {
-    color: var(--tk-blue);
-  }
-
-  .tone-magenta {
-    color: var(--tk-magenta);
-  }
-
-  .tone-comment {
-    color: var(--tk-comment);
-  }
-
-  .entry-rating {
-    color: var(--accent-2);
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-  }
-
+  .note p { line-height: 1.83; text-wrap: pretty; }
+  .note .tldr { margin-top: 0.8rem; color: var(--muted); font-size: 0.97rem; line-height: 1.72; }
+  .note .topics { margin-top: 1rem; color: var(--faint); font-size: 0.85rem; }
   @media (min-width: 720px) {
-    .entry-row {
-      grid-template-columns: 7.5rem minmax(0, 1fr);
-      column-gap: 1.5rem;
-    }
-
-    .entry-date {
-      padding-top: 0.3rem;
-    }
+    .entry { grid-template-columns: 20% minmax(0, 1fr); gap: 1.5rem; padding-top: 2.4rem; }
+    .byline { flex-direction: column; gap: 0.4rem; padding-top: 0.4rem; }
   }
 </style>

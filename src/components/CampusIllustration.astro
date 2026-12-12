@@ -1,0 +1,37 @@
+<!-- Decorative AI illustration inspired by the University of Sydney.
+     CSS chooses just one local asset, including without JavaScript. -->
+<div class="quadrangle no-print" aria-hidden="true"></div>
+
+<style>
+  .quadrangle {
+    --art: url("../assets/quadrangle-day.webp");
+    --blend: multiply;
+    --ink: saturate(0.72);
+    --night: url("../assets/quadrangle-night.webp");
+    width: 100%;
+    aspect-ratio: 3 / 2;
+    pointer-events: none;
+    background: var(--art) center / contain no-repeat;
+    mix-blend-mode: var(--blend);
+    filter: var(--ink);
+    mask-image: radial-gradient(ellipse closest-side, black 80%, transparent 142%);
+  }
+
+  :global(:root[data-theme="dark"]) .quadrangle {
+    --art: var(--night);
+    --blend: screen;
+    --ink: saturate(0.6) brightness(0.82);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme="light"])) .quadrangle {
+      --art: var(--night);
+      --blend: screen;
+      --ink: saturate(0.6) brightness(0.82);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .quadrangle { display: none; }
+  }
+</style>

@@ -1,7 +1,8 @@
 ---
 import { getCollection } from "astro:content";
 
-import EntryRow from "@/components/EntryRow.astro";
+import CampusIllustration from "@/components/CampusIllustration.astro";
+import PaperSketch from "@/components/PaperSketch.astro";
 import ProfileLink from "@/components/ProfileLink.astro";
 import PublicationEntry from "@/components/PublicationEntry.astro";
 import { profile } from "@/data/profile";
@@ -10,11 +11,18 @@ import SiteShell from "@/layouts/SiteShell.astro";
 import { byDateDesc, listedEntries } from "@/lib/content";
 import { jsonLd, paperRowProps } from "@/lib/format";
 import { withBase } from "@/lib/paths";
-import { site } from "@/lib/site";
+import { htmlLang, site } from "@/lib/site";
 
 const siteUrl = new URL(withBase(), Astro.site).toString();
 const readings = listedEntries(await getCollection("paper-reading")).sort(byDateDesc);
 const latestReadings = readings.slice(0, 3);
+const selected = publications.slice(0, 3);
+// Don't repeat a release announcement immediately below its paper and links.
+const updates = news.filter((item) => !selected.some((pub) => pub.id === item.release));
+
+const formatDate = (date: string) => new Date(date).toLocaleDateString("en", {
+  month: "short", year: "numeric", ...(date.length > 7 && { day: "numeric" }), timeZone: "UTC"
+});
 
 const icons: Record<string, string> = {
   Email:
@@ -29,91 +37,78 @@ const icons: Record<string, string> = {
 <SiteShell title={site.title} description={site.description}>
   <div class="container home">
     <header class="hero">
-      <h1 class="hero-name rise" style="--rise-order: 0;">
-        {profile.displayName.split(/(\(.*?\))/).map((part) => part.startsWith("(") ? <span>{part}</span> : part)}
-      </h1>
-      <p class="hero-role rise" style="--rise-order: 1;">
-        Master's student in Computer Science<br />
-        <a href={profile.lab.href} rel="noopener noreferrer">{profile.lab.shortName}</a>{" "}
-        <span class="hero-sep" aria-hidden="true">·</span>{" "}University of Sydney
-      </p>
-      <p class="hero-bio rise" style="--rise-order: 2;">
-        {profile.summary} I am advised by{" "}
-        <a href={profile.advisors[0].href} rel="noopener noreferrer">{profile.advisors[0].name}</a>{" and "}
-        <a href={profile.advisors[1].href} rel="noopener noreferrer">{profile.advisors[1].name}</a>.
-      </p>
-      <ul class="hero-links rise" style="--rise-order: 3;" aria-label="Profile links">
-        {
-          profile.links.map((link) => (
+      <div class="intro rise">
+        <h1>{profile.displayName.split(/(\(.*?\))/).map((part) => part.startsWith("(") ? <span>{part}</span> : part)}</h1>
+        <p class="lead">{profile.lead}</p>
+        <p>
+          I’m a master’s student in computer science at the University of Sydney.
+          My advisors at <a href={profile.lab.href} rel="noopener noreferrer">{profile.lab.shortName}</a>{" are "}
+          <a href={profile.advisors[0].href} rel="noopener noreferrer">{profile.advisors[0].name}</a>{" and "}
+          <a href={profile.advisors[1].href} rel="noopener noreferrer">{profile.advisors[1].name}</a>.
+        </p>
+        <ul class="contacts" aria-label="Profile links">
+          {profile.links.map((link) => (
             <li>
-              <ProfileLink link={link} class="pill-link">
-                {icons[link.label] && (
-                  <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" set:html={icons[link.label]} />
-                )}
+              <ProfileLink link={link}>
+                <svg viewBox="0 0 20 20" width="19" height="19" aria-hidden="true" set:html={icons[link.label]} />
               </ProfileLink>
             </li>
-          ))
-        }
-      </ul>
+          ))}
+        </ul>
+      </div>
+      <div class="art"><CampusIllustration /></div>
     </header>
 
-    <section class="block rise" style="--rise-order: 4;" aria-labelledby="pubs-title">
+    <section class="block" aria-labelledby="pubs-title">
       <div class="block-head">
         <h2 id="pubs-title">Publications</h2>
-        <a class="block-more" href={withBase("publications/")}>All publications <span aria-hidden="true">→</span></a>
+        {publications.length > selected.length && <a href={withBase("publications/")}>All publications <span aria-hidden="true">→</span></a>}
       </div>
-      <div class="pub-list">
-        {publications.map((pub) => <PublicationEntry pub={pub} />)}
-      </div>
+      {selected.map((pub) => <PublicationEntry pub={pub} compact />)}
     </section>
 
-    <section class="block rise" style="--rise-order: 5;" aria-labelledby="news-title">
-      <div class="block-head">
-        <h2 id="news-title">News</h2>
-      </div>
-      <ul class="news-list">
-        {
-          news.map((item) => (
+    {latestReadings.length > 0 && (
+      <section class="block" aria-labelledby="reading-title">
+        <div class="block-head">
+          <h2 id="reading-title">Reading notes</h2>
+          {readings.length > latestReadings.length && <a href={withBase("paper-reading/")}>All notes <span aria-hidden="true">→</span></a>}
+        </div>
+        {latestReadings.map((entry) => {
+          const row = paperRowProps(entry);
+          return (
+            <article class="reading">
+              <div>
+                <time datetime={row.datestamp}>{formatDate(row.datestamp)}</time>
+                <h3><a href={row.href}>{row.title}</a></h3>
+                <p lang={row.tldr ? "en" : htmlLang(entry.data.language, entry.data.primaryLanguage)}>{row.tldr || row.summary}</p>
+                <a class="read-link" href={row.href}>Read notes <span aria-hidden="true">→</span></a>
+              </div>
+              {entry.id === "attention-is-all-you-need" && (
+                <a class="note-sketch" href={row.href} aria-label={`Read ${row.title}`}>
+                  <PaperSketch subject="attention" />
+                </a>
+              )}
+            </article>
+          );
+        })}
+      </section>
+    )}
+
+    {updates.length > 0 && (
+      <section class="block" aria-labelledby="news-title">
+        <div class="block-head">
+          <h2 id="news-title">News</h2>
+        </div>
+        <ul class="news-list">
+          {updates.map((item) => (
             <li>
-              <time datetime={item.date}>{item.date}</time>
+              <time datetime={item.date}>{formatDate(item.date)}</time>
               <span set:html={item.html} />
             </li>
-          ))
-        }
-      </ul>
-    </section>
-
-    <section class="block" aria-labelledby="research-title">
-      <div class="block-head">
-        <h2 id="research-title">Research</h2>
-      </div>
-      <ol class="focus-grid">
-        {
-          profile.currentFocus.map((focus) => (
-            <li class="focus-card">
-              <h3>{focus.label}</h3>
-              <p>{focus.description}</p>
-            </li>
-          ))
-        }
-      </ol>
-    </section>
-
-    {
-      latestReadings.length > 0 && (
-        <section class="block" aria-labelledby="reading-title">
-          <div class="block-head">
-            <h2 id="reading-title">Reading notes</h2>
-            <a class="block-more" href={withBase("paper-reading/")}>
-              All notes <span aria-hidden="true">→</span>
-            </a>
-          </div>
-          <div class="reading-list">
-            {latestReadings.map((entry) => <EntryRow {...paperRowProps(entry)} headingLevel="h3" />)}
-          </div>
-        </section>
-      )
-    }
+          ))}
+        </ul>
+      </section>
+    )}
   </div>
 
   <script
@@ -153,286 +148,166 @@ const icons: Record<string, string> = {
 
 <style>
   .home {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: clamp(3rem, 7vw, 4.8rem);
-    padding-top: clamp(3rem, 7vw, 5.25rem);
+    --preview-width: 31%;
+    --gutter: clamp(1.5rem, 4.4vw, 4rem);
   }
-
-  /* ---------------------------------------------------------------- hero */
 
   .hero {
     display: grid;
-    max-width: 38rem;
+    grid-template-columns: minmax(0, 1.28fr) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--gutter);
+    padding-block: clamp(3rem, 4.8vw, 4.3rem) clamp(2.7rem, 4.6vw, 4rem);
   }
 
-  .hero-name {
-    margin: 0;
-    font-family: var(--font-serif);
-    font-size: clamp(1.85rem, 9.45vw, 3.9rem);
-    font-weight: 600;
-    font-optical-sizing: auto;
-    letter-spacing: -0.022em;
-    line-height: 1.05;
+  h1 {
+    font: 550 clamp(2.6rem, 4.55vw, 3.55rem)/1.08 var(--font-serif);
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+    margin-bottom: 1.28rem;
   }
 
-  .hero-name span {
-    color: var(--accent);
-    font-style: italic;
-    font-weight: 500;
-  }
+  h1 span { color: var(--muted); font-weight: 400; font-style: italic; }
 
-  .hero-role {
-    margin: 1.1rem 0 0;
+  .intro p {
+    max-width: 34rem;
     color: var(--muted);
-    font-size: 1.02rem;
-    line-height: 1.6;
-  }
-
-  .hero-sep {
-    margin-inline: 0.35rem;
-    color: var(--faint);
-  }
-
-  .hero-bio {
-    max-width: 35rem;
+    font-size: 1rem;
+    line-height: 1.7;
     text-wrap: pretty;
-    margin: 1.4rem 0 0;
+  }
+
+  .intro .lead {
+    max-width: 33rem;
+    font: 430 clamp(1.2rem, 1.68vw, 1.4rem)/1.48 var(--font-serif);
+    letter-spacing: -0.008em;
     color: var(--fg);
-    font-size: 1.1rem;
-    line-height: 1.75;
   }
+  .intro p + p { margin-top: 0.85rem; }
+  .intro p a { white-space: nowrap; }
 
-  .hero-bio a {
-    white-space: nowrap;
-  }
-
-  .hero-role a,
-  .hero-bio a {
-    color: inherit;
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.22em;
-    text-decoration-color: color-mix(in oklab, var(--accent) 55%, transparent);
-    transition: color 160ms ease, text-decoration-color 160ms ease;
-  }
-
-  .hero-role a:hover,
-  .hero-bio a:hover {
+  .intro p a, .news-list :global(a) {
     color: var(--accent);
-    text-decoration-color: var(--accent);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, currentColor 32%, transparent);
+    text-underline-offset: 0.22em;
+    text-decoration-thickness: 1px;
+    transition: text-decoration-color 150ms ease;
   }
 
-  .hero-links {
+  .intro p a:hover, .news-list :global(a:hover) { text-decoration-color: currentColor; }
+
+  .contacts {
+    margin-top: 1rem;
     display: flex;
     flex-wrap: wrap;
-    gap: 0.6rem;
-    margin: 1.8rem 0 0;
-    padding: 0;
-    list-style: none;
+    gap: 0 1.55rem;
   }
 
-  .hero-links :global(.pill-link) {
-    gap: 0.45rem;
-    padding: 0.42rem 0.95rem 0.42rem 0.8rem;
-    font-size: 0.9rem;
-    box-shadow: 0 1px 2px color-mix(in oklab, var(--fg) 6%, transparent);
-    transition:
-      border-color 160ms ease,
-      color 160ms ease,
-      transform 220ms var(--ease-out);
-  }
-
-  .hero-links :global(.pill-link:hover) {
-    transform: translateY(-1px);
-  }
-
-  .hero-links svg {
-    color: var(--muted);
+  .contacts :global(a) {
+    display: flex;
+    gap: 0.38rem;
+    align-items: center;
+    min-height: 44px;
+    font-size: 0.91rem;
+    font-weight: 550;
     transition: color 160ms ease;
   }
 
-  .hero-links :global(a:hover) svg {
-    color: var(--accent);
-  }
+  .contacts :global(.arrow) { display: none; }
+  .contacts :global(a:hover) { color: var(--accent); }
+  .contacts svg { width: 17px; height: 17px; }
+  .art { margin-inline: auto 0; width: 96%; }
 
-  /* -------------------------------------------------------------- blocks */
-
-  .block {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    min-inline-size: 0;
-    gap: 1.6rem;
-  }
+  .block + .block { margin-top: clamp(2.3rem, 4vw, 3.3rem); }
 
   .block-head {
     display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 1rem;
-    border-bottom: 1px solid var(--line);
-    padding-bottom: 0.7rem;
+    gap: 1.45rem;
+    align-items: center;
+    margin-bottom: 1.75rem;
   }
 
-  .block-head h2 {
-    margin: 0;
-    font-family: var(--font-serif);
-    font-size: 1.55rem;
-    font-weight: 600;
-    letter-spacing: -0.01em;
+  .block-head::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--line);
   }
 
-  .block-more {
+  h2 {
+    font: 600 0.8rem/1.4 var(--font-sans);
+    letter-spacing: 0.115em;
+    text-transform: uppercase;
     color: var(--muted);
-    font-size: 0.88rem;
-    text-decoration: none;
+  }
+
+  .block-head a, .read-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    order: 1;
+    min-height: 44px;
+    color: var(--accent);
+    font-size: 0.89rem;
+    font-weight: 500;
     white-space: nowrap;
-    transition: color 160ms ease;
   }
+  .block-head a span, .read-link span { transition: transform 170ms var(--ease-out); }
+  .block-head a:hover span, .read-link:hover span { transform: translateX(3px); }
 
-  .block-more span {
-    display: inline-block;
-    transition: transform 220ms var(--ease-out);
-  }
+  .block :global(article + article) { margin-top: 2.5rem; }
 
-  .block-more:hover {
-    color: var(--accent);
-  }
-
-  .block-more:hover span {
-    transform: translateX(3px);
-  }
-
-  .pub-list {
+  .reading, .news-list li {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    min-inline-size: 0;
-    gap: 3rem;
+    grid-template-columns: minmax(0, 1fr) var(--preview-width);
+    gap: var(--gutter);
   }
-
-  .news-list {
-    display: grid;
-    gap: 0.75rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
+  .news-list li { grid-template-columns: 7rem minmax(0, 1fr); }
+  .note-sketch { align-self: center; width: min(100%, 15.75rem); margin-left: auto; }
+  .reading h3 {
+    font: 560 clamp(1.35rem, 2.2vw, 1.65rem)/1.25 var(--font-serif);
+    margin-top: 0.55rem;
+    letter-spacing: -0.018em;
   }
-
-  .news-list li {
-    display: grid;
-    grid-template-columns: 5.5rem minmax(0, 1fr);
-    align-items: baseline;
-    gap: 1rem;
-    font-size: 1rem;
-    line-height: 1.65;
-  }
-
-  .news-list time {
-    color: var(--faint);
-    font-family: var(--font-mono);
-    font-size: 0.84rem;
-  }
-
-  .news-list :global(a) {
-    color: var(--accent);
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.2em;
-    text-decoration-color: color-mix(in oklab, var(--accent) 40%, transparent);
-  }
-
-  .news-list :global(a:hover) {
-    text-decoration-color: var(--accent);
-  }
-
-  .focus-grid {
-    display: grid;
-    gap: 1rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .focus-card {
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    background: var(--raised);
-    padding: 1.2rem 1.25rem 1.3rem;
-    transition:
-      border-color 200ms ease,
-      transform 260ms var(--ease-out);
-  }
-
-  .focus-card:hover {
-    border-color: color-mix(in oklab, var(--accent) 45%, var(--line));
-    transform: translateY(-2px);
-  }
-
-  .focus-card h3 {
-    margin: 0;
-    font-size: 1rem;
-    font-weight: 650;
-    line-height: 1.4;
-  }
-
-  .focus-card p {
-    margin: 0.55rem 0 0;
+  .reading h3 a:hover { color: var(--accent); }
+  .reading p, .news-list {
+    font-size: 0.97rem;
+    line-height: 1.7;
     color: var(--muted);
-    font-size: 0.92rem;
-    line-height: 1.65;
+  }
+  .reading p { margin-block: 0.55rem 0.25rem; max-width: 67ch; }
+  .news-list { display: grid; gap: 0.85rem; }
+  time {
+    padding-top: 0.25rem;
+    color: var(--faint);
+    font: 450 0.83rem/1.5 var(--font-mono);
   }
 
-  .reading-list {
-    display: grid;
+  @media (max-width: 980px) {
+    .hero { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
+    .home { --preview-width: 29%; }
   }
 
-  @media (min-width: 720px) {
-    /* Align the News text column with EntryRow's 7.5rem + 1.5rem grid below it. */
-    .news-list li {
-      grid-template-columns: 7.5rem minmax(0, 1fr);
-      column-gap: 1.5rem;
-    }
+  @media (max-width: 780px) {
+    .hero { grid-template-columns: minmax(0, 1fr); padding: 2.8rem 0 2.45rem; gap: 1.1rem; }
+    .art { margin: 0 auto; width: min(70%, 15rem); }
+    .intro { width: min(100%, 34rem); margin-inline: auto; }
+    h1 { font-size: clamp(1.94rem, 9.45vw, 3rem); margin-bottom: 1.15rem; }
+    .intro p { font-size: 0.97rem; line-height: 1.68; }
+    .intro .lead { font-size: 1.21rem; line-height: 1.46; }
+    .contacts { margin-top: 0.85rem; gap: 0 clamp(0.9rem, 5vw, 1.4rem); }
+    .contacts :global(a) { font-size: 0.85rem; gap: 0.25rem; }
+    .block-head { margin-bottom: 1.05rem; gap: 1rem; }
+    .reading, .news-list li { grid-template-columns: 1fr; gap: 0.5rem; }
+    .note-sketch { display: none; }
+    .reading h3 { font-size: 1.35rem; }
+    .reading time, .news-list time { font-size: 0.77rem; }
   }
 
-  @media (min-width: 760px) {
-    .focus-grid {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-  }
-
-  @media (max-width: 520px) {
-    .news-list li {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 0.1rem;
-    }
-  }
-
-  @media (max-width: 480px) {
-    .hero-links {
-      gap: 0.45rem;
-    }
-
-    .hero-links :global(.pill-link) {
-      gap: 0.3rem;
-      min-block-size: 44px;
-      padding: 0.42rem 0.55rem;
-      font-size: 0.85rem;
-    }
-  }
-
-  @media (max-width: 385px) {
-    .hero-links :global(.pill-link) {
-      padding-inline: 0.42rem;
-    }
-  }
-
-  @media (max-width: 370px) {
-    .hero-role {
-      font-size: 0.91rem;
-    }
-
-    .hero-links svg {
-      display: none;
-    }
+  @media (max-width: 365px) {
+    .contacts { gap: 0 1rem; }
+    .contacts svg { width: 15px; }
+    .contacts :global(a) { font-size: 0.78rem; gap: 0.15rem; }
   }
 </style>

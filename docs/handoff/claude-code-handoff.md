@@ -2,9 +2,11 @@
 
 ## CURRENT — 2026-12-12 (read this first; everything below "HISTORY" is superseded where it conflicts)
 
-**2026-12-12 homepage update.** Ryan requested a background and improvements to GitHub navigation,
-RSS and Visitors. The site now uses static teal curves, an abbreviated phone header and a shorter
-entrance animation. GitHub and Scholar profile links open in new tabs and warm connections on intent.
+**2026-12-12 homepage update.** The revised homepage uses a short research introduction and
+two local, AI-generated illustrations inspired by the University of Sydney Quadrangle, one per
+theme. These are decorative drawings. The publication and reading thumbnails are schematic SVGs.
+The full Arbora animation lives on Publications. About lists all three research interests.
+GitHub and Scholar profile links open in new tabs and warm connections on intent.
 The RSS link goes to `/rss/`, with a preview of publications and public notes. Existing subscribers
 keep `/rss.xml`. The unconfigured Visitors page shows the author's Sydney location and two local
 clocks. The Worker remains off. See `docs/admin-setup.md` for the active view's counting rules.

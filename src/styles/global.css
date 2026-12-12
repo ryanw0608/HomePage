@@ -23,17 +23,17 @@
 :root {
   color-scheme: light dark;
 
-  --bg: light-dark(#fbfaf7, #0f1012);
-  --surface: light-dark(#f3f1ec, #16181b);
-  --raised: light-dark(#ffffff, #1b1d21);
-  --fg: light-dark(#1b1c1e, #e9e7e2);
-  --muted: light-dark(#4d5157, #aeb1b7);
-  --faint: light-dark(#60656b, #9ca3ab);
-  --line: light-dark(#e7e3db, #25282d);
-  --edge: light-dark(#cfc8bc, #3b3f46);
-  --accent: light-dark(#1f6f60, #5fc4ad);
-  --accent-2: light-dark(#94561c, #e2aa69);
-  --focus: light-dark(#1f6f60, #5fc4ad);
+  --bg: light-dark(#fbfaf6, #131716);
+  --surface: light-dark(#f2f1ea, #1b211f);
+  --raised: light-dark(#ffffff, #1c2220);
+  --fg: light-dark(#1a2725, #f2eee6);
+  --muted: light-dark(#45504f, #bdc5c1);
+  --faint: light-dark(#606967, #9fa9a5);
+  --line: light-dark(#dcded6, #333c38);
+  --edge: light-dark(#c6cbc1, #4a5450);
+  --accent: light-dark(#12685f, #7bcaba);
+  --accent-2: light-dark(#845224, #dfb17e);
+  --focus: var(--accent);
 
   /* Semantic hues for the MDX note components (callouts, verdicts, diffs). */
   --tk-red: light-dark(#b4314c, #f08a9e);
@@ -52,7 +52,9 @@
   --font-mono: "JetBrains Mono Variable", ui-monospace, "SFMono-Regular", Menlo, Consolas, "PingFang SC",
     "Microsoft YaHei", monospace;
 
-  --content-width: 54rem;
+  --content-width: 65rem;
+  --page-inset: clamp(1.25rem, 5.6vw, 3.75rem);
+  --page-top: clamp(2.4rem, 5.5vw, 4.25rem);
   --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
@@ -104,7 +106,7 @@ a {
 }
 
 .container {
-  width: min(var(--content-width), calc(100% - 2.5rem));
+  width: min(var(--content-width), calc(100% - 2 * var(--page-inset)));
   margin-inline: auto;
 }
 
@@ -134,10 +136,10 @@ a {
 .display-title {
   margin: 0;
   font-family: var(--font-serif);
-  font-size: clamp(2rem, 5vw, 2.6rem);
-  font-weight: 600;
+  font-size: clamp(2.2rem, 5vw, 3.15rem);
+  font-weight: 560;
   font-optical-sizing: auto;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.035em;
   line-height: 1.15;
   text-wrap: balance;
 }
@@ -148,26 +150,6 @@ a {
   color: var(--muted);
   font-size: 1.02rem;
   line-height: 1.7;
-}
-
-/* Shared pill link/button surface used in hero, publication actions, and 404. */
-.pill-link {
-  display: inline-flex;
-  align-items: center;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--raised);
-  color: var(--fg);
-  font-weight: 500;
-  text-decoration: none;
-  transition:
-    border-color 160ms ease,
-    color 160ms ease;
-}
-
-.pill-link:hover {
-  border-color: color-mix(in oklab, var(--accent) 60%, var(--line));
-  color: var(--accent);
 }
 
 /* Shared back-navigation link used on article pages. */

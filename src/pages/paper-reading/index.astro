@@ -39,14 +39,14 @@ const groups = reviewYears.map((year) => ({
     {
       groups.map((group) => (
         <section class="entry-group" aria-label={String(group.year)}>
-          <h2 class="group-label">{group.year}</h2>
+          {groups.length > 1 && <h2 class="group-label">{group.year}</h2>}
           <div class="group-body">
             {group.papers.map((paper) => {
               const row = paperRowProps(paper);
               const toc = isHtmlNote(paper) ? loadReading(paper.id).meta.toc : [];
               const jumps = toc.filter((item) => ["#digest", "#sec-abs", "#overview"].includes(item.href));
               return (
-                <EntryRow {...row} status={paper.data.status} rating={paper.data.rating} headingLevel="h3">
+                <EntryRow {...row} headingLevel={groups.length > 1 ? "h3" : "h2"}>
                   {toc.length > 0 && (
                     <>
                       <div class="note-links">
@@ -70,7 +70,7 @@ const groups = reviewYears.map((year) => ({
   .index-page {
     display: grid;
     gap: 2.8rem;
-    padding-top: clamp(3rem, 8vw, 5rem);
+    padding-top: var(--page-top);
   }
 
   .index-header {
@@ -96,17 +96,9 @@ const groups = reviewYears.map((year) => ({
     text-underline-offset: 0.2em;
   }
 
-  .heading a {
-    padding-inline: 0.85rem;
-    background: var(--raised);
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    font-size: 0.85rem;
-  }
-
-  @media (max-width: 360px) {
-    .heading .display-title { font-size: 1.68rem; }
-    .heading a { padding-inline: 0.55rem; font-size: 0.8rem; }
+  @media (max-width: 400px) {
+    .heading .display-title { font-size: 1.9rem; }
+    .heading a { font-size: 0.82rem; }
   }
 
   .note-links {
@@ -120,15 +112,6 @@ const groups = reviewYears.map((year) => ({
     text-decoration: underline;
   }
 
-  .group-body :global(.entry-title) {
-    font: 600 clamp(1.45rem, 3.5vw, 1.85rem)/1.25 var(--font-serif);
-  }
-
-  .group-body :global(.entry-annotation) { margin-bottom: 0.45rem; }
-  .group-body :global(.entry-tldr) { color: var(--muted); line-height: 1.7; }
-  .group-body :global(.entry-summary) { color: var(--fg); font-size: 1rem; line-height: 1.85; }
-  .group-body :global(.entry-data) { margin-top: 0.7rem; }
-
   .entry-group {
     display: grid;
     gap: 1rem;
@@ -136,8 +119,7 @@ const groups = reviewYears.map((year) => ({
 
   .group-label {
     margin: 0;
-    border-bottom: 1px solid var(--line);
-    padding-bottom: 0.6rem;
+
     color: var(--faint);
     font-family: var(--font-mono);
     font-size: 0.85rem;

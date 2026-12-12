@@ -7,6 +7,7 @@
  * frame); CSS picks the active theme and <picture> picks the static frame
  * under prefers-reduced-motion at the page level.
  */
+import PaperSketch from "@/components/PaperSketch.astro";
 import CopyButton from "@/components/CopyButton.astro";
 import type { Publication } from "@/data/publications";
 import { withBase } from "@/lib/paths";
@@ -15,35 +16,37 @@ interface Props {
   pub: Publication;
   headingLevel?: "h2" | "h3";
   showFigure?: boolean;
+  compact?: boolean;
 }
 
-const { pub, headingLevel = "h3", showFigure = true } = Astro.props;
+const { pub, headingLevel = "h3", compact = false, showFigure = !compact } = Astro.props;
+const detailPath = withBase(`publications/#${pub.id}`);
 const HeadingTag = headingLevel;
 const hasLongAlt = Boolean(pub.figure && pub.figure.alt.length > 120);
 const figDescId = hasLongAlt ? `fig-desc-${pub.id}` : undefined;
 const imgAlt = pub.figure ? (hasLongAlt ? `Figure for ${pub.title}` : pub.figure.alt) : "";
 ---
 
-<article class="pub" id={pub.id}>
+<article class:list={["pub", { compact }]} id={pub.id}>
   <header class="pub-head">
     <HeadingTag class="pub-title">
-      <a href={pub.links[0]?.href} rel="noopener noreferrer">{pub.title}</a>
+      <a href={compact ? detailPath : pub.links[0]?.href} rel={compact ? undefined : "noopener noreferrer"}>{pub.title}</a>
     </HeadingTag>
     <p class="pub-authors">
       {
         pub.authors.map((author, index) => (
           <>
             {author.me ? <strong>{author.name}</strong> : author.name}
-            {author.core && <sup>†</sup>}
+            {author.core && !compact && <sup>†</sup>}
             {index < pub.authors.length - 1 && ", "}
           </>
         ))
       }
     </p>
     <p class="pub-venue">
-      <span>{pub.venue}, {pub.year}</span>
+      <span>{pub.venue} · {compact ? new Date(pub.date).toLocaleDateString("en", { month: "short", year: "numeric", timeZone: "UTC" }) : pub.year}</span>
       {
-        pub.authorNote && (
+        !compact && pub.authorNote && (
           <span class="pub-note">
             {pub.authorNote.split(/(†)/).map((part) => (part === "†" ? <span class="pub-dagger">{part}</span> : part))}
           </span>
@@ -109,6 +112,7 @@ const imgAlt = pub.figure ? (hasLongAlt ? `Figure for ${pub.title}` : pub.figure
         {
           (pub.figure.caption || pub.figure.static) && (
             <figcaption class="pub-figcap">
+              <span class="pub-figure-help">Swipe across the figure or tap to open it full size.</span>
               {pub.figure.caption && <span class="pub-figcap-text">{pub.figure.caption}</span>}
               {pub.figure.static && (
                 <button class="pub-anim-toggle no-print" type="button" data-anim-toggle hidden>
@@ -147,12 +151,13 @@ const imgAlt = pub.figure ? (hasLongAlt ? `Figure for ${pub.title}` : pub.figure
   }
 
   <div class="pub-body">
-    <p class="pub-summary">{pub.summary}</p>
-    {pub.highlight && <p class="pub-highlight">{pub.highlight}</p>}
+    {compact && pub.takeaway && <p class="takeaway">{pub.takeaway}</p>}
+    {!compact && <p class="pub-summary">{pub.summary}</p>}
+    {!compact && pub.highlight && <p class="pub-highlight">{pub.highlight}</p>}
     <div class="pub-links">
       {
         pub.links.map((link) => (
-          <a class="pill-link" href={link.href} rel="noopener noreferrer">
+          <a href={link.href} rel="noopener noreferrer">
             {link.label}
           </a>
         ))
@@ -160,14 +165,24 @@ const imgAlt = pub.figure ? (hasLongAlt ? `Figure for ${pub.title}` : pub.figure
       {
         pub.bibtex && (
           <details class="pub-bib">
-            <summary class="pill-link">BibTeX</summary>
+            <summary>BibTeX</summary>
             <CopyButton target={`bib-${pub.id}`} label="Copy BibTeX" />
             <pre id={`bib-${pub.id}`} tabindex="0" role="region" aria-label="BibTeX"><code>{pub.bibtex}</code></pre>
           </details>
         )
       }
+      {compact && pub.figure && (
+        <a class="figure-link" href={detailPath} aria-label={`View figure for ${pub.title}`}>
+          Figure <span aria-hidden="true">→</span>
+        </a>
+      )}
     </div>
   </div>
+  {compact && pub.id === "arbora" && (
+    <a class="pub-sketch" href={detailPath} aria-label="See how Arbora decodes candidate paths">
+      <PaperSketch subject="arbora" />
+    </a>
+  )}
 </article>
 
 <script>
@@ -230,14 +245,12 @@ const imgAlt = pub.figure ? (hasLongAlt ? `Figure for ${pub.title}` : pub.figure
   }
 
   .pub-figure {
+    min-width: 0;
     margin: 0;
     border: 1px solid var(--line);
-    border-radius: 14px;
+    border-radius: 8px;
     background: light-dark(var(--fig-bg-light, var(--raised)), var(--fig-bg-dark, var(--raised)));
-    padding: clamp(0.6rem, 2.4vw, 1.4rem) clamp(0.6rem, 2.4vw, 1.4rem) clamp(0.7rem, 2vw, 1.1rem);
-    box-shadow:
-      0 1px 2px color-mix(in oklab, var(--fg) 5%, transparent),
-      0 12px 32px -18px color-mix(in oklab, var(--fg) 22%, transparent);
+    padding: 0.7rem 0.7rem 1.1rem;
   }
 
   .pub-figure picture {
@@ -253,6 +266,17 @@ const imgAlt = pub.figure ? (hasLongAlt ? `Figure for ${pub.title}` : pub.figure
   .pub-fig-link {
     display: block;
     cursor: zoom-in;
+  }
+
+  .pub-figure-help { display: none; }
+
+  @media (max-width: 720px) {
+    .pub-fig-link {
+      overflow-x: auto;
+      scrollbar-color: var(--edge) transparent;
+    }
+    .pub-figure img { min-width: 44rem; max-width: none; }
+    .pub-figure-help { display: block; color: var(--muted); font-size: 0.82rem; }
   }
 
   /* Light figure by default; dark figure when the dark theme is active
@@ -289,6 +313,7 @@ const imgAlt = pub.figure ? (hasLongAlt ? `Figure for ${pub.title}` : pub.figure
     color: var(--faint);
     font-size: 0.8rem;
     text-align: center;
+    min-width: 0;
   }
 
   .pub-anim-toggle {
@@ -350,10 +375,10 @@ const imgAlt = pub.figure ? (hasLongAlt ? `Figure for ${pub.title}` : pub.figure
   .pub-title {
     margin: 0;
     font-family: var(--font-serif);
-    font-size: 1.35rem;
-    font-weight: 600;
-    letter-spacing: -0.008em;
-    line-height: 1.3;
+    font-size: clamp(1.35rem, 2.3vw, 1.8rem);
+    font-weight: 560;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
     text-wrap: balance;
   }
 
@@ -385,6 +410,7 @@ const imgAlt = pub.figure ? (hasLongAlt ? `Figure for ${pub.title}` : pub.figure
     color: var(--muted);
     font-size: 0.95rem;
     line-height: 1.6;
+    text-wrap: pretty;
   }
 
   .pub-authors strong {
@@ -407,8 +433,8 @@ const imgAlt = pub.figure ? (hasLongAlt ? `Figure for ${pub.title}` : pub.figure
     flex-wrap: wrap;
     align-items: baseline;
     gap: 0.25rem 1rem;
-    color: var(--accent-2);
-    font-size: 0.92rem;
+    color: var(--muted);
+    font-size: 0.9rem;
     font-weight: 500;
   }
 
@@ -438,17 +464,26 @@ const imgAlt = pub.figure ? (hasLongAlt ? `Figure for ${pub.title}` : pub.figure
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 0.5rem;
+    gap: 0 1.35rem;
     min-inline-size: 0;
     margin-top: 0.5rem;
   }
 
-  .pub-links > .pill-link,
-  .pub-bib summary.pill-link {
-    padding: 0.22rem 0.8rem;
-    font-size: 0.85rem;
+  .pub-links a,
+  .pub-bib summary {
+    min-height: 44px;
+    color: var(--accent);
+    font-size: 0.9rem;
+    font-weight: 550;
+    line-height: 1.5;
+    display: inline-flex;
+    align-items: center;
+    text-underline-offset: 0.25em;
     cursor: pointer;
   }
+
+  .pub-links a:hover, .pub-bib summary:hover { text-decoration: underline; }
+  .pub-links a span { margin-left: 0.45em; }
 
   .pub-bib {
     min-inline-size: 0;
@@ -461,10 +496,7 @@ const imgAlt = pub.figure ? (hasLongAlt ? `Figure for ${pub.title}` : pub.figure
     inline-size: 100%;
   }
 
-  .pub-bib summary {
-    display: inline-flex;
-    list-style: none;
-  }
+  .pub-bib summary { list-style: none; }
 
   .pub-bib summary::after {
     content: "";
@@ -483,12 +515,6 @@ const imgAlt = pub.figure ? (hasLongAlt ? `Figure for ${pub.title}` : pub.figure
 
   .pub-bib summary::-webkit-details-marker {
     display: none;
-  }
-
-  .pub-bib[open] summary {
-    min-height: 44px;
-    border-color: color-mix(in oklab, var(--accent) 60%, var(--line));
-    color: var(--accent);
   }
 
   .pub-bib :global([data-copy-target]) {
@@ -511,20 +537,39 @@ const imgAlt = pub.figure ? (hasLongAlt ? `Figure for ${pub.title}` : pub.figure
     line-height: 1.6;
   }
 
-  @media (pointer: coarse), (max-width: 600px) {
-    .pub-links > .pill-link,
-    .pub-bib summary.pill-link {
-      padding: 0.36rem 0.7rem;
-      min-height: 44px;
-    }
-  }
 
-  @media (max-width: 370px) {
-    .pub-links { gap: 0.35rem; }
-    .pub-links > .pill-link,
-    .pub-bib summary.pill-link {
-      padding-inline: 0.5rem;
-      font-size: 0.8rem;
-    }
+  .compact {
+    gap: 0.22rem var(--gutter);
+    align-items: start;
+  }
+  .compact .pub-title { font-size: clamp(1.35rem, 2.2vw, 1.65rem); }
+  .compact .pub-authors { font-size: 0.91rem; line-height: 1.65; }
+  .compact .pub-links { margin-top: 0; }
+  .compact .pub-venue { order: -1; font-size: 0.835rem; color: var(--faint); }
+  .compact .takeaway {
+    font-size: 0.97rem;
+    line-height: 1.62;
+    color: var(--fg);
+    margin-top: 0.55rem;
+    max-width: 68ch;
+    text-wrap: pretty;
+  }
+  .compact .pub-head { gap: 0.55rem; }
+  .pub-sketch { align-self: start; margin: 1.5rem 0 0; }
+  @media (min-width: 781px) {
+    .compact:has(.pub-sketch) { grid-template-columns: minmax(0, 1fr) var(--preview-width); }
+    .pub-sketch { grid-column: 2; grid-row: 1 / 3; }
+  }
+  @media (max-width: 780px) {
+    .pub-sketch { display: none; }
+    .pub-links { gap: 0 1rem; }
+  }
+  @media (max-width: 420px) {
+    .pub-links { gap: 0 0.85rem; }
+    .pub-links a, .pub-bib summary { font-size: 0.82rem; }
+  }
+  @media (max-width: 355px) {
+    .pub-links { gap: 0 0.68rem; }
+    .figure-link span { display: none; }
   }
 </style>
