@@ -16,7 +16,7 @@ import ReadingResume from "@/components/ReadingResume.astro";
 import SiteShell from "@/layouts/SiteShell.astro";
 import { loadReading } from "@/lib/content";
 import { isoDate, jsonLd, ratingDots } from "@/lib/format";
-import { alphaXivUrl, withBase } from "@/lib/paths";
+import { withBase } from "@/lib/paths";
 
 interface Props {
   paper: CollectionEntry<"paper-reading">;
@@ -93,7 +93,6 @@ const jsonLdText = jsonLd(articleLd);
             <span aria-hidden="true">↗</span>
           </a>
         )}
-        {arxivVersion && <a href={alphaXivUrl(arxivVersion)} lang="en" rel="noopener noreferrer">alphaXiv <span aria-hidden="true">↗</span></a>}
         {arxivVersion && <a href={`https://arxiv.org/pdf/${arxivVersion}`} lang="en" rel="noopener noreferrer">PDF <span aria-hidden="true">↗</span></a>}
       </div>
       <p class="rd-kicker" lang="en">{kicker}</p>
