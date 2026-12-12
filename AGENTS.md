@@ -76,4 +76,4 @@ Use concise imperative commits such as `Improve homepage visual design` or `Docu
 
 ## Agent-Specific Instructions
 
-Claude Code should read `CLAUDE.md` and `docs/handoff/claude-code-handoff.md` before changing files. Do not use Fable for sub-agents or large workflow fan-out in this project. Prefer Opus 4.8 or a cheaper non-Fable tier for mechanical review tasks. Keep sub-agent fan-out small unless the user explicitly approves a larger run.
+Claude Code should read `CLAUDE.md` and `docs/handoff/claude-code-handoff.md` before changing files. Keep sub-agent fan-out small unless the user explicitly approves a larger run.

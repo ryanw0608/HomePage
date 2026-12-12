@@ -63,7 +63,7 @@ The latest deployment succeeded after enabling GitHub Pages Source = GitHub Acti
 - **Publications** are live data in `src/data/publications.ts` (Arbora, arXiv:2611.38735, with
   the lab README's light/dark animated figure). Venue stays "arXiv preprint" until acceptance.
 - Visitor statistics (`/stats/`) **must be kept**.
-  Until `site.siteApi` is set the page renders a static "not switched on yet" state (`noindex`).
+  Until `site.siteApi` is set the page shows the author's Sydney location and a local clock comparison (`noindex`).
 - Visual direction is being redone: owner finds Terminal Luxe "浮夸但不高级". Wanted: refined,
   comfortable reading experience; tasteful, purposeful animation is fine (not required to be
   quiet). Read the top section of `docs/handoff/claude-code-handoff.md` for the current state.
@@ -96,7 +96,3 @@ The latest deployment succeeded after enabling GitHub Pages Source = GitHub Acti
   `public/paper-reading/<slug>/img/`) and rendered by `ReadingLayout` with site chrome and
   `src/styles/reading.css`; the `.mdx` keeps only frontmatter. Never hand-edit the imported files;
   re-import instead. The owner does not want these pages given a special name in the UI.
-
-## Model Policy
-
-Do not use Fable for sub-agents or Workflow sub-agents. Prefer Opus 4.8 (`claude-opus-4-8`) for design/frontend judgment and a cheaper non-Fable tier for mechanical checks.
