@@ -1,242 +1,146 @@
 ---
+import VisitorMap from "@/components/VisitorMap.astro";
+import { profile } from "@/data/profile";
 import SiteShell from "@/layouts/SiteShell.astro";
 import { site } from "@/lib/site";
-import worldDots from "@/data/world-dots.json";
 
 const configured = Boolean(site.siteApi);
-
-// Group dots into one <path> per country (M x y h0 + round stroke-linecap
-// renders identical circles while cutting the SVG from ~7,031 nodes to ~170).
-// Rendered at build time: the map shape needs no JavaScript.
-const groups = new Map<string, [number, number][]>();
-for (const [col, row, cc] of worldDots.dots as [number, number, string][]) {
-  if (!groups.has(cc)) groups.set(cc, []);
-  groups.get(cc)!.push([col, row]);
-}
-const countryPaths = [...groups.entries()].map(([cc, dots]) => ({
-  cc,
-  d: dots.map(([x, y]) => `M${x + 0.5} ${y + 0.5}h0`).join("")
-}));
-const viewW = worldDots.cols;
-const viewH = worldDots.rows;
+const lists = [
+  { key: "countries", title: "Countries & regions", unit: "Visitor-days" },
+  { key: "pages", title: "Top pages", unit: "Page views" },
+  { key: "referrers", title: "Referring sites", unit: "Page views" }
+];
 ---
 
 <SiteShell
   title="Visitors"
   description={configured
-    ? "Live visitor map and traffic stats for this site."
-    : "Visitor statistics for this site (not switched on yet)."}
+    ? "Visitor activity, popular pages and referring sites over the last 30 days."
+    : "My location in Sydney and a comparison with your local time. Visitor analytics are off."}
   noindex={!configured}
 >
   <section class="container stats-page" data-stats-page data-api={site.siteApi}>
-    <header class="stats-header rise">
+    <header class="rise">
       <h1 class="display-title">Visitors</h1>
-      {
-        configured ? (
-          <>
-            <p class="stats-meta">
-              <span class="live-dot" data-live-dot aria-hidden="true"></span>
-              <span data-active-count>–</span> online now
-              <span class="sep">·</span>
-              <span data-total-visitors>–</span> visitors / 30 days
-              <span class="sep">·</span>
-              <span data-total-views>–</span> pageviews
-            </p>
-            <noscript>
-              <p class="stats-noscript">Live visitor numbers require JavaScript.</p>
-            </noscript>
-          </>
-        ) : (
-          <p class="page-lede">Visitor statistics are not switched on yet.</p>
-        )
-      }
+      <p class="page-lede">
+        {configured
+          ? "Where readers came from and what they read in the last 30 days."
+          : "Visitor analytics are off. The pin marks where I’m based."}
+      </p>
     </header>
 
-    <figure class:list={["map-frame", { "map-frame-static": !configured }]}>
-      <svg
-        viewBox={`0 0 ${viewW} ${viewH}`}
-        role="img"
-        aria-label={configured
-          ? "Dot-matrix world map highlighting countries visitors come from"
-          : "Dot-matrix world map"}
-        data-world-map
-      >
-        {countryPaths.map(({ cc, d }) => <path data-cc={cc} d={d} />)}
-      </svg>
-      {
-        configured && (
-          <figcaption class="map-legend" data-map-legend>
-            <span class="legend-item"><span class="swatch sw-base" aria-hidden="true"></span>Land</span>
-            <span class="legend-item"><span class="swatch sw-lit" aria-hidden="true"></span>Visitors</span>
-            <span class="legend-note" data-map-note>Waiting for data…</span>
-          </figcaption>
-        )
-      }
+    {configured && (
+      <>
+        <noscript><p class="note">Enable JavaScript to load visitor statistics.</p></noscript>
+        <p class="note" data-stats-error role="status" hidden>
+          Some statistics couldn’t load. This page will retry automatically.
+        </p>
+        <dl class="metrics" hidden data-live>
+          <div>
+            <dt>Active in the last 5 min</dt>
+            <dd data-active>…</dd>
+          </div>
+          <div>
+            <dt>Visitor-days</dt>
+            <dd data-visitors>…</dd>
+          </div>
+          <div>
+            <dt>Page views</dt>
+            <dd data-views>…</dd>
+          </div>
+        </dl>
+      </>
+    )}
+
+    <figure class="map-frame rise" style="--rise-order: 1;">
+      <div class="map-area"><VisitorMap /></div>
+      {configured ? (
+        <figcaption class="legend" hidden data-live>
+          <span class="key">Fewer <span aria-hidden="true"></span> More visitor-days</span>
+          <span data-map-note>Loading locations…</span>
+        </figcaption>
+      ) : (
+        <figcaption class="clocks">
+          <div>
+            <span>
+              <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6">
+                <path d="M17 8c0 4.5-7 10-7 10S3 12.5 3 8a7 7 0 0 1 14 0Z" />
+                <circle cx="10" cy="8" r="2.4" />
+              </svg>
+              {profile.location}
+            </span>
+            <time data-sydney hidden></time>
+          </div>
+          <div hidden data-local>
+            <span>
+              <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6">
+                <circle cx="10" cy="10" r="8.2" />
+                <path d="M10 4.5V10l3.5 2.4" />
+              </svg>
+              Your local time
+            </span>
+            <time></time>
+          </div>
+        </figcaption>
+      )}
     </figure>
 
-    {
-      configured && (
-        <>
-          <div class="stats-grid">
-            <section aria-labelledby="countries-label">
-              <p class="term-label" id="countries-label">Top countries</p>
-              <ol class="stat-list" data-list-countries></ol>
+    {configured ? (
+      <>
+        <div class="breakdowns" hidden data-live>
+          {lists.map(({ key, title, unit }) => (
+            <section aria-labelledby={key}>
+              <h2 id={key}>{title}</h2>
+              <p class="term-label">{unit}</p>
+              <ol data-list={key} aria-labelledby={key}><li>Loading…</li></ol>
             </section>
-            <section aria-labelledby="pages-label">
-              <p class="term-label" id="pages-label">Top pages</p>
-              <ol class="stat-list" data-list-pages></ol>
-            </section>
-            <section aria-labelledby="referrers-label">
-              <p class="term-label" id="referrers-label">Referrers</p>
-              <ol class="stat-list" data-list-referrers></ol>
-            </section>
-          </div>
-
-          <p class="stats-foot" data-stats-foot>
-            First-party analytics, no cookies. Visitors are counted by a hash that changes every day; IP addresses are never stored. Figures update every few minutes.
-          </p>
-        </>
-      )
-    }
+          ))}
+        </div>
+        <div class="note">
+          <p>Each visitor counts once per UTC day. A reader who visits on two days contributes two visitor-days.</p>
+          <p>Counts are estimates. This site uses a daily identifier without cookies and stores no IP addresses in the analytics dataset.</p>
+          <p hidden data-limit>High traffic has reached the query limit. Totals and country counts may be incomplete.</p>
+        </div>
+      </>
+    ) : (
+      <p class="note" hidden data-clock-note>Both clocks run in your browser. No location access is needed.</p>
+    )}
   </section>
 </SiteShell>
 
 <script>
   const page = document.querySelector<HTMLElement>("[data-stats-page]");
   const api = page?.dataset.api;
-
   if (page && api) {
-    const note = document.querySelector<HTMLElement>("[data-map-note]");
-    const regionNames = new Intl.DisplayNames(["en"], { type: "region" });
-    const countryName = (cc: string) => {
-      try {
-        return regionNames.of(cc) ?? cc;
-      } catch {
-        return cc;
-      }
-    };
-
-    const fmt = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(1)}k` : String(n));
-    // Match the Worker's cache (workers/site-api STATS_TTL): polling faster
-    // only re-reads the cache and spends the Worker's daily request quota.
-    const MAIN_EVERY = 300_000;
-    const ACTIVE_EVERY = 60_000;
-    let lastMain = 0;
-    let lastActive = 0;
-
-    async function get(metric: string) {
-      const res = await fetch(`${api}/stats/${metric}`);
-      if (!res.ok) throw new Error(`${metric} ${res.status}`);
-      return res.json();
-    }
-
-    function renderList(selector: string, rows: { x: string; y: number }[], labeler?: (x: string) => string) {
-      const el = document.querySelector(selector);
-      if (!el) return;
-      el.innerHTML = "";
-      const max = rows[0]?.y || 1;
-      rows.slice(0, 8).forEach((row) => {
-        const li = document.createElement("li");
-        const bar = document.createElement("span");
-        bar.className = "row-bar";
-        bar.style.width = `${Math.max(4, (row.y / max) * 100)}%`;
-        const label = document.createElement("span");
-        label.className = "row-label";
-        label.textContent = labeler ? labeler(row.x) : row.x || "(direct)";
-        const count = document.createElement("span");
-        count.className = "row-count";
-        count.textContent = fmt(row.y);
-        li.append(bar, label, count);
-        el.append(li);
+    import("@/scripts/stats")
+      .then(({ showStats }) => showStats(page, api))
+      .catch(() => {
+        const error = page.querySelector<HTMLElement>("[data-stats-error]")!;
+        error.textContent = "Unable to load visitor statistics. Please reload the page.";
+        error.hidden = false;
       });
-      if (rows.length === 0) {
-        const li = document.createElement("li");
-        li.className = "row-empty";
-        li.textContent = "Nothing yet";
-        el.append(li);
+  } else if (page) {
+    const sydney = page.querySelector<HTMLTimeElement>("time[data-sydney]");
+    const local = page.querySelector<HTMLTimeElement>("[data-local] time");
+    const options = { weekday: "short", hour: "2-digit", minute: "2-digit" } as const;
+    const there = new Intl.DateTimeFormat("en-GB", { ...options, timeZone: "Australia/Sydney" });
+    const here = new Intl.DateTimeFormat("en-GB", options);
+    let timer: number;
+    const tick = () => {
+      clearTimeout(timer);
+      if (document.hidden || !sydney || !local) return;
+      const now = new Date();
+      for (const [clock, formatter] of [[sydney, there], [local, here]] as const) {
+        clock.textContent = formatter.format(now);
+        clock.dateTime = now.toISOString();
       }
-    }
-
-    async function refreshMain() {
-      lastMain = Date.now();
-      try {
-        const [summary, countries, pages, referrers] = await Promise.all([
-          get("summary"),
-          get("countries"),
-          get("pages"),
-          get("referrers")
-        ]);
-
-        const visitors = summary?.visitors ?? 0;
-        const views = summary?.pageviews ?? 0;
-        const elV = document.querySelector("[data-total-visitors]");
-        const elP = document.querySelector("[data-total-views]");
-        if (elV) elV.textContent = fmt(visitors);
-        if (elP) elP.textContent = fmt(views);
-
-        const rows: { x: string; y: number }[] = Array.isArray(countries) ? countries : [];
-        const max = rows[0]?.y || 1;
-        document.querySelectorAll<SVGPathElement>("[data-cc]").forEach((el) => {
-          el.classList.remove("lit-1", "lit-2", "lit-3");
-        });
-        rows.forEach((row) => {
-          const el = document.querySelector<SVGPathElement>(`[data-cc="${CSS.escape(row.x)}"]`);
-          if (!el) return;
-          const ratio = row.y / max;
-          el.classList.add(ratio > 0.66 ? "lit-3" : ratio > 0.25 ? "lit-2" : "lit-1");
-          el.querySelector("title")?.remove();
-          const title = document.createElementNS("http://www.w3.org/2000/svg", "title");
-          title.textContent = `${countryName(row.x)} — ${row.y} ${row.y === 1 ? "visitor" : "visitors"}`;
-          el.prepend(title);
-        });
-
-        if (note) {
-          note.textContent = `${rows.length} ${rows.length === 1 ? "country" : "countries"} · last 30 days`;
-        }
-
-        renderList("[data-list-countries]", rows, countryName);
-        renderList("[data-list-pages]", Array.isArray(pages) ? pages : []);
-        renderList(
-          "[data-list-referrers]",
-          Array.isArray(referrers) ? referrers : [],
-          (x) => x || "(direct)"
-        );
-      } catch {
-        if (note) note.textContent = "Statistics are temporarily unavailable.";
-      }
-    }
-
-    async function refreshActive() {
-      lastActive = Date.now();
-      try {
-        const active = await get("active");
-        const count = active?.visitors ?? 0;
-        const el = document.querySelector("[data-active-count]");
-        if (el) el.textContent = String(count);
-        document.querySelector("[data-live-dot]")?.classList.toggle("is-live", count > 0);
-      } catch {
-        // keep last value
-      }
-    }
-
-    if (document.visibilityState === "visible") {
-      refreshMain();
-      refreshActive();
-    }
-
-    setInterval(() => {
-      if (document.visibilityState === "visible") refreshMain();
-    }, MAIN_EVERY);
-    setInterval(() => {
-      if (document.visibilityState === "visible") refreshActive();
-    }, ACTIVE_EVERY);
-
-    document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState !== "visible") return;
-      const now = Date.now();
-      if (now - lastMain >= MAIN_EVERY) refreshMain();
-      if (now - lastActive >= ACTIVE_EVERY) refreshActive();
-    });
+      sydney.hidden = false;
+      page.querySelector("[data-local]")?.removeAttribute("hidden");
+      page.querySelector("[data-clock-note]")?.removeAttribute("hidden");
+      timer = window.setTimeout(tick, 60_000 - now.getTime() % 60_000);
+    };
+    tick();
+    document.addEventListener("visibilitychange", tick);
   }
 </script>
 
@@ -244,207 +148,153 @@ const viewH = worldDots.rows;
   .stats-page {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 1.6rem;
+    gap: 1.8rem;
     padding-top: clamp(3rem, 8vw, 5rem);
   }
 
-  .stats-header {
-    display: grid;
-    gap: 0;
-  }
-
-  .stats-meta {
-    margin: 1rem 0 0;
-    color: var(--muted);
-    font-size: 0.95rem;
-  }
-
-  .stats-meta .sep {
-    color: var(--faint);
-    margin-inline: 0.5rem;
-  }
-
-  .stats-noscript {
-    margin: 0.9rem 0 0;
-    border-left: 2px solid var(--accent);
-    border-radius: 0 6px 6px 0;
-    background: var(--surface);
-    padding: 0.6rem 0.9rem;
-    color: var(--fg);
-    font-size: 0.9rem;
-    line-height: 1.55;
-  }
-
-  .live-dot {
-    display: inline-block;
-    width: 0.55rem;
-    height: 0.55rem;
-    border-radius: 50%;
-    background: var(--faint);
-    margin-right: 0.45rem;
-    vertical-align: 6%;
-  }
-
-  .live-dot.is-live {
-    background: var(--tk-green);
-    animation: live-pulse 2s ease-out infinite;
-  }
-
-  @keyframes live-pulse {
-    0% {
-      box-shadow: 0 0 0 0 color-mix(in oklab, var(--tk-green) 45%, transparent);
-    }
-
-    70% {
-      box-shadow: 0 0 0 7px transparent;
-    }
-
-    100% {
-      box-shadow: 0 0 0 0 transparent;
-    }
-  }
-
   .map-frame {
-    margin: 0;
+    overflow: hidden;
+    background: var(--raised);
     border: 1px solid var(--line);
-    border-radius: 6px;
-    background: color-mix(in oklab, var(--surface) 55%, var(--bg));
-    padding: 1rem 1rem 0.75rem;
+    border-radius: 16px;
+    box-shadow: 0 14px 34px -24px color-mix(in oklab, var(--fg) 18%, transparent);
   }
 
-  .map-frame-static {
-    padding: 1rem;
+  .map-area {
+    background: linear-gradient(160deg, transparent, color-mix(in oklab, var(--accent) 6%, transparent));
+    padding: clamp(1rem, 3vw, 2rem) clamp(0.7rem, 3vw, 2rem);
   }
 
-  svg {
-    display: block;
-    width: 100%;
-    height: auto;
-  }
-
-  svg path[data-cc] {
-    fill: none;
-    stroke: color-mix(in oklab, var(--fg) 14%, transparent);
-    stroke-width: 0.84;
-    stroke-linecap: round;
-    transition: stroke 400ms ease;
-  }
-
-  svg path.lit-1 {
-    stroke: color-mix(in oklab, var(--accent) 45%, transparent);
-  }
-
-  svg path.lit-2 {
-    stroke: color-mix(in oklab, var(--accent) 72%, transparent);
-  }
-
-  svg path.lit-3 {
-    stroke: var(--accent);
-  }
-
-  .map-legend {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.4rem 1.2rem;
-    margin-top: 0.8rem;
-    color: var(--faint);
-    font-size: 0.72rem;
-    letter-spacing: 0.03em;
-  }
-
-  .legend-item {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-  }
-
-  .swatch {
-    width: 0.55rem;
-    height: 0.55rem;
-    border-radius: 50%;
-  }
-
-  .sw-base {
-    background: color-mix(in oklab, var(--fg) 14%, transparent);
-  }
-
-  .sw-lit {
-    background: var(--accent);
-  }
-
-  .legend-note {
-    margin-left: auto;
-  }
-
-  .stats-grid {
-    display: grid;
-    gap: 1.6rem;
-  }
-
-  .stat-list {
-    display: grid;
-    gap: 0.35rem;
-    list-style: none;
-    margin: 0.7rem 0 0;
-    padding: 0;
-  }
-
-  .stat-list :global(li) {
-    position: relative;
+  figcaption {
     display: flex;
     justify-content: space-between;
     gap: 1rem;
-    padding: 0.32rem 0.55rem;
-    font-size: 0.82rem;
-    overflow: hidden;
-    border-radius: 3px;
-  }
-
-  .stat-list :global(.row-bar) {
-    position: absolute;
-    inset: 0 auto 0 0;
-    background: color-mix(in oklab, var(--accent) 12%, transparent);
-    border-radius: 3px;
-  }
-
-  .stat-list :global(.row-label) {
-    position: relative;
+    padding: 1.1rem clamp(1rem, 3vw, 2rem);
+    border-top: 1px solid var(--line);
     color: var(--muted);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    font-size: 0.9rem;
   }
 
-  .stat-list :global(.row-count) {
-    position: relative;
+  .clocks div, .clocks span, .key {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .clocks div { gap: 1rem; }
+  .clocks svg { color: var(--accent); }
+
+  .clocks time {
+    color: var(--fg);
+    font-family: var(--font-mono);
+    font-size: 0.94rem;
+    font-weight: 500;
+  }
+
+  .legend {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    font-size: 0.85rem;
+  }
+
+  .key span {
+    width: 3rem;
+    height: 0.55rem;
+    border-radius: 2px;
+    background: linear-gradient(to right, color-mix(in oklab, var(--accent) 54%, var(--raised)), var(--accent));
+  }
+
+  .metrics, .breakdowns {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+
+  .metrics dt {
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  .metrics dd {
+    color: var(--accent);
+    font: 600 2rem/1.3 var(--font-serif);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .metrics dd:global(.missing) {
+    margin-top: 0.35rem;
+    color: var(--muted);
+    font: 500 0.88rem/1.5 var(--font-sans);
+  }
+
+  h2 {
+    font: 600 1.35rem/1.4 var(--font-serif);
+    margin-bottom: 0.35rem;
+  }
+
+  .term-label { letter-spacing: 0.07em; }
+
+  ol {
+    display: grid;
+    gap: 0.35rem;
+    margin-top: 1rem;
+    max-height: 23rem;
+    overflow: auto;
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+
+  ol :global(li) {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.65rem;
+    padding: 0.4rem 0.55rem;
+    overflow-wrap: anywhere;
+    border-radius: 4px;
+    background: linear-gradient(to right, color-mix(in oklab, var(--accent) 11%, transparent) var(--bar, 0%), transparent 0);
+  }
+
+  ol :global(strong) {
     color: var(--fg);
     font-weight: 600;
+    font-variant-numeric: tabular-nums;
   }
 
-  .stat-list :global(.row-empty) {
-    color: var(--faint);
+  .note {
+    font-size: 0.88rem;
+    line-height: 1.7;
+    color: var(--muted);
   }
 
-  .stats-foot {
-    margin: 0;
-    color: var(--faint);
-    font-size: 0.72rem;
-  }
-
-  .stats-foot a {
-    color: inherit;
-  }
-
-  @media (min-width: 900px) {
-    .stats-grid {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+  @media (max-width: 46rem) {
+    .clocks, .clocks div {
+      flex-wrap: wrap;
+      gap: 0.7rem;
     }
+
+    .clocks div {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.3rem;
+      font-size: 0.82rem;
+    }
+
+    .clocks time { margin-left: 1.55rem; }
+    .breakdowns, .metrics { grid-template-columns: minmax(0, 1fr); }
+    .metrics { gap: 0.4rem; }
+    .metrics div {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.6rem;
+    }
+
+    .metrics dd { font-size: 1.4rem; }
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .live-dot.is-live {
-      animation: none;
-    }
+  @media (max-width: 350px) {
+    .clocks { flex-direction: column; }
+    .clocks div { flex-direction: row; justify-content: space-between; }
+    .clocks time { margin-left: 0; font-size: 0.84rem; }
   }
 </style>

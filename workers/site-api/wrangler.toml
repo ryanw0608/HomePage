@@ -1,5 +1,7 @@
 name = "site-api"
 main = "index.js"
+workers_dev = true
+preview_urls = false
 compatibility_date = "2026-07-01"
 
 # Deploy from the Cloudflare dashboard by importing the ryanw0608/HomePage
