@@ -28,7 +28,7 @@
   --raised: light-dark(#ffffff, #1b1d21);
   --fg: light-dark(#1b1c1e, #e9e7e2);
   --muted: light-dark(#4d5157, #aeb1b7);
-  --faint: light-dark(#6a6f76, #8b9098);
+  --faint: light-dark(#60656b, #9ca3ab);
   --line: light-dark(#e7e3db, #25282d);
   --edge: light-dark(#cfc8bc, #3b3f46);
   --accent: light-dark(#1f6f60, #5fc4ad);
@@ -415,8 +415,8 @@ a {
 }
 
 .rise {
-  animation: rise-in 620ms var(--ease-out) both;
-  animation-delay: calc(var(--rise-order, 0) * 80ms);
+  animation: rise-in 340ms var(--ease-out) both;
+  animation-delay: calc(var(--rise-order, 0) * 35ms);
 }
 
 @media (prefers-reduced-motion: reduce) {

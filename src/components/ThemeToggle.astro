@@ -48,6 +48,10 @@
 </script>
 
 <style>
+  :global(:root:not([data-theme])) .theme-toggle {
+    visibility: hidden;
+  }
+
   .theme-toggle {
     display: inline-grid;
     place-items: center;

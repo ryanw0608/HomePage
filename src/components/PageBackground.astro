@@ -1,0 +1,105 @@
+---
+// A family of cubic curves, drawn once at build time. The two ridges
+// trade height as the lines move from the back of the plot to the front.
+const lines = Array.from({ length: 37 }, (_, i) => {
+  const t = i / 36;
+  const crest = Math.round(275 - 119 * Math.sin(Math.PI * t) + 32 * t);
+  const trough = Math.round(259 + 53 * Math.sin(Math.PI * t) + 52 * t);
+  const peak = Math.round(54 + 210 * t * t + 50 * t);
+  const x = 226 + 2 * i;
+  const y = 610 - i;
+  const start = 330 + i * 3;
+  return [
+    `M0 ${start}C130 ${start} ${x - 82} ${crest} ${x} ${crest}`,
+    `S${y - 200} ${trough} ${y - 148} ${trough}`,
+    `S${y - 103} ${peak} ${y} ${peak}S770 ${peak + 125} 930 ${peak - 20}`
+  ].join("");
+});
+---
+
+<div class="landscape no-print" aria-hidden="true">
+  <svg viewBox="0 0 930 480" fill="none">
+    <g id="ridges" stroke="currentColor" stroke-width="0.95">
+      <path d={lines.join("")} />
+    </g>
+  </svg>
+  <svg viewBox="0 0 930 480" fill="none">
+    <use href="#ridges" />
+  </svg>
+</div>
+
+<style>
+  .landscape {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    overflow: clip;
+    pointer-events: none;
+    color: var(--accent);
+    background:
+      radial-gradient(ellipse 48rem 32rem at calc(50% + 33rem) 9rem, light-dark(#cde7de, #10302d), transparent),
+      radial-gradient(ellipse 38rem 27rem at 0 0, light-dark(#f6eadb, #211d18), transparent),
+      radial-gradient(ellipse 38rem 24rem at 0 100%, light-dark(#dfede7, #122522), transparent);
+  }
+
+  svg {
+    position: absolute;
+    width: clamp(54rem, 68vw, 72rem);
+    max-width: none;
+    top: 3.6rem;
+    left: 50%;
+    opacity: 0.42;
+    mask-image: linear-gradient(90deg, transparent 18%, #000 48%, #000 72%, transparent 99%);
+  }
+
+  svg + svg {
+    inset: auto 62% -2rem auto;
+    width: 42rem;
+    transform: rotate(180deg);
+    opacity: 0.2;
+  }
+
+  :global(body:not(.layout-home)) svg:first-child {
+    top: -6rem;
+    opacity: 0.17;
+  }
+
+  :global(body.layout-reading) svg {
+    display: none;
+  }
+
+  @media (max-width: 62rem) {
+    svg:first-child {
+      width: 46rem;
+      inset: 2rem -13rem auto auto;
+      mask-image: linear-gradient(98deg, transparent 42%, #000 79%);
+      opacity: 0.22;
+    }
+  }
+
+  @media (max-width: 42rem) {
+    .landscape {
+      background:
+        radial-gradient(ellipse 24rem 20rem at 100% 4rem, light-dark(#d1e9df, #12302b), transparent),
+        radial-gradient(ellipse 22rem 14rem at 0 100%, light-dark(#e2efe9, #102421), transparent);
+    }
+
+    svg:first-child,
+    :global(body:not(.layout-home)) svg:first-child {
+      width: 32rem;
+      top: 1rem;
+      right: -9rem;
+      opacity: 0.23;
+    }
+
+    svg + svg {
+      width: 23rem;
+      right: 34%;
+      opacity: 0.13;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .landscape { display: none; }
+  }
+</style>

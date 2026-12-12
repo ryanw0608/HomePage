@@ -123,9 +123,4 @@ export function loadReading(id: string): { html: string; meta: ReadingMeta } {
   return { html, meta };
 }
 
-// From `site` and `base` in astro.config.mjs.
-export function absoluteEntryUrl(collection: "paper-reading", entry: { id: string }): string {
-  return new URL(entryPath(collection, entry), import.meta.env.SITE).toString();
-}
-
 export type PaperReading = CollectionEntry<"paper-reading">;

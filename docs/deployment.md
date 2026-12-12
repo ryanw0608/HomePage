@@ -57,9 +57,9 @@ npm run preview
 
 For base-path checks, inspect built output through the deployed URL or a static preview that serves the site under `/HomePage/`.
 
-## Verified Production Routes
+## Production Route Checklist
 
-Current routes served under `/HomePage/`:
+Check these routes under `/HomePage/` in the local preview and after deployment.
 
 - `/HomePage/`
 - `/HomePage/publications/`
@@ -68,7 +68,9 @@ Current routes served under `/HomePage/`:
 - `/HomePage/about/`
 - `/HomePage/stats/` (`noindex` while `site.siteApi` is empty)
 - `/HomePage/404.html`
+- `/HomePage/rss/` (subscription instructions and recent entries)
 - `/HomePage/rss.xml`
+- `/HomePage/rss.css` (browser styles for the feed)
 - `/HomePage/sitemap-index.xml`
 - Built CSS and font assets under `/HomePage/_astro/`
 

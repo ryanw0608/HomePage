@@ -7,6 +7,7 @@
  * frame); CSS picks the active theme and <picture> picks the static frame
  * under prefers-reduced-motion at the page level.
  */
+import CopyButton from "@/components/CopyButton.astro";
 import type { Publication } from "@/data/publications";
 import { withBase } from "@/lib/paths";
 
@@ -160,7 +161,8 @@ const imgAlt = pub.figure ? (hasLongAlt ? `Figure for ${pub.title}` : pub.figure
         pub.bibtex && (
           <details class="pub-bib">
             <summary class="pill-link">BibTeX</summary>
-            <pre tabindex="0" role="region" aria-label="BibTeX"><code>{pub.bibtex}</code></pre>
+            <CopyButton target={`bib-${pub.id}`} label="Copy BibTeX" />
+            <pre id={`bib-${pub.id}`} tabindex="0" role="region" aria-label="BibTeX"><code>{pub.bibtex}</code></pre>
           </details>
         )
       }
@@ -454,13 +456,29 @@ const imgAlt = pub.figure ? (hasLongAlt ? `Figure for ${pub.title}` : pub.figure
   }
 
   .pub-bib[open] {
+    position: relative;
     flex-basis: 100%;
     inline-size: 100%;
   }
 
   .pub-bib summary {
-    display: inline-block;
+    display: inline-flex;
     list-style: none;
+  }
+
+  .pub-bib summary::after {
+    content: "";
+    width: 0.42rem;
+    height: 0.42rem;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    margin: 0 0 0.18rem 0.55rem;
+    transform: rotate(45deg);
+  }
+
+  .pub-bib[open] summary::after {
+    margin-block: 0.18rem 0;
+    transform: rotate(225deg);
   }
 
   .pub-bib summary::-webkit-details-marker {
@@ -468,13 +486,21 @@ const imgAlt = pub.figure ? (hasLongAlt ? `Figure for ${pub.title}` : pub.figure
   }
 
   .pub-bib[open] summary {
+    min-height: 44px;
     border-color: color-mix(in oklab, var(--accent) 60%, var(--line));
     color: var(--accent);
   }
 
+  .pub-bib :global([data-copy-target]) {
+    position: absolute;
+    top: 0;
+    right: 0;
+  }
+
   .pub-bib pre {
     max-inline-size: 100%;
-    overflow-x: auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
     margin: 0.6rem 0 0;
     border: 1px solid var(--line);
     border-radius: 10px;
@@ -485,10 +511,20 @@ const imgAlt = pub.figure ? (hasLongAlt ? `Figure for ${pub.title}` : pub.figure
     line-height: 1.6;
   }
 
-  @media (pointer: coarse) {
+  @media (pointer: coarse), (max-width: 600px) {
     .pub-links > .pill-link,
     .pub-bib summary.pill-link {
-      padding: 0.36rem 0.85rem;
+      padding: 0.36rem 0.7rem;
+      min-height: 44px;
+    }
+  }
+
+  @media (max-width: 370px) {
+    .pub-links { gap: 0.35rem; }
+    .pub-links > .pill-link,
+    .pub-bib summary.pill-link {
+      padding-inline: 0.5rem;
+      font-size: 0.8rem;
     }
   }
 </style>
