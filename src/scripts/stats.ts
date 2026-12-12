@@ -57,8 +57,8 @@ function message(list: HTMLOListElement, text: string) {
 }
 
 export function showStats(page: HTMLElement, api: string) {
-  const paths = new Map(Array.from(page.querySelectorAll<SVGPathElement>("[data-cc]"), (path) =>
-    [path.dataset.cc!, path] as const
+  const regions = new Map(Array.from(page.querySelectorAll<SVGGraphicsElement>("[data-cc]"), (region) =>
+    [region.dataset.cc!, region] as const
   ));
   const note = page.querySelector<HTMLElement>("[data-map-note]")!;
   const active = page.querySelector<HTMLElement>("[data-active]")!;
@@ -70,26 +70,26 @@ export function showStats(page: HTMLElement, api: string) {
   page.querySelectorAll("[data-live]").forEach((part) => part.removeAttribute("hidden"));
 
   function updateMap(rows: Row[]) {
-    paths.forEach((path) => {
-      delete path.dataset.level;
-      path.querySelector("title")?.remove();
+    regions.forEach((region) => {
+      delete region.dataset.level;
+      region.querySelector("title")?.remove();
     });
 
     const max = rows[0]?.y || 1;
     let shown = 0;
     for (const { x, y } of rows) {
-      const path = paths.get(x);
-      if (!path) continue; // Some small regions don't occupy any dots on this grid.
+      const region = regions.get(x);
+      if (!region || y === 0) continue;
       const ratio = y / max;
-      path.dataset.level = ratio > 0.66 ? "3" : ratio > 0.25 ? "2" : "1";
+      region.dataset.level = ratio > 0.66 ? "3" : ratio > 0.25 ? "2" : "1";
       const title = document.createElementNS("http://www.w3.org/2000/svg", "title");
       title.textContent = `${country(x)} · ${count.format(y)} visitor-${y === 1 ? "day" : "days"}`;
-      path.prepend(title);
+      region.prepend(title);
       shown++;
     }
-    note.textContent = rows.length
-      ? `${shown} of ${rows.length} locations mapped · All listed below`
-      : "No visits with a location yet.";
+    if (rows.length === 0) note.textContent = "No visits with a location yet.";
+    else if (shown === rows.length) note.textContent = `${shown} ${shown === 1 ? "location" : "locations"} mapped`;
+    else note.textContent = `${shown} of ${rows.length} locations mapped · All listed below`;
   }
 
   function updateLimit(metric: Metric, groups: number) {
