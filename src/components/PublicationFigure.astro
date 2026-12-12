@@ -1,0 +1,155 @@
+---
+import type { Publication } from "@/data/publications";
+import { withBase } from "@/lib/paths";
+
+interface Props {
+  figure: NonNullable<Publication["figure"]>;
+  id: string;
+  title: string;
+}
+
+const { figure, id, title } = Astro.props;
+const themes = ["light", "dark"] as const;
+const reduce = "(prefers-reduced-motion: reduce)";
+---
+
+<figure
+  id={`${id}-figure`}
+  class="pub-figure"
+  data-anim-figure={figure.static ? "" : undefined}
+  style={figure.background
+    ? `--fig-day: ${figure.background.light}; --fig-night: ${figure.background.dark};`
+    : undefined}
+>
+  {themes.map((theme) => {
+    const src = withBase(figure[theme]);
+    const still = figure.static && withBase(figure.static[theme]);
+    return (
+      <a class={`pub-fig-link pub-fig-${theme}`} href={src}
+        data-anim-href={src} data-static-href={still}
+        aria-label="Open the figure full size" aria-describedby={`description-${id}`}>
+        <picture>
+          {still && <source media={reduce} srcset={still} />}
+          <img src={src} alt={`Figure for ${title}`} width={figure.width} height={figure.height} loading="lazy" decoding="async" />
+        </picture>
+      </a>
+    );
+  })}
+  <p class="sr-only" id={`description-${id}`}>{figure.alt}</p>
+  <figcaption>
+    {figure.caption && <span>{figure.caption}</span>}
+    <div class="controls no-print">
+      {figure.static && (
+        <button type="button" data-anim-toggle hidden>
+          <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true">
+            <path class="pause" d="M3 2h3v12H3zm7 0h3v12h-3z" />
+            <path class="play" d="M4 2v12l10-6z" />
+          </svg>
+          <span data-anim-label>Show static figure</span>
+        </button>
+      )}
+      {themes.map((theme) => (
+        <a class={`pub-fig-${theme}`} href={withBase(figure[theme])} data-anim-href={withBase(figure[theme])}
+          data-static-href={figure.static && withBase(figure.static[theme])}>
+          Full size <span aria-hidden="true">↗</span>
+        </a>
+      ))}
+    </div>
+  </figcaption>
+</figure>
+
+<script>
+  const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  for (const figure of document.querySelectorAll<HTMLElement>("[data-anim-figure]")) {
+    const button = figure.querySelector<HTMLButtonElement>("[data-anim-toggle]")!;
+    const label = button.querySelector<HTMLElement>("[data-anim-label]")!;
+    let paused = false;
+
+    function sync() {
+      const still = paused || motion.matches;
+      figure.dataset.animState = still ? "static" : "playing";
+      for (const source of figure.querySelectorAll<HTMLSourceElement>("picture source")) {
+        source.media = still ? "all" : motion.media;
+      }
+      for (const link of figure.querySelectorAll<HTMLAnchorElement>("a[data-static-href]")) {
+        link.href = (still ? link.dataset.staticHref : link.dataset.animHref)!;
+      }
+      button.hidden = motion.matches;
+      label.textContent = still ? "Play animation" : "Show static figure";
+    }
+
+    button.addEventListener("click", () => {
+      paused = !paused;
+      sync();
+    });
+    motion.addEventListener("change", sync);
+    sync();
+  }
+</script>
+
+<style>
+  .pub-figure {
+    scroll-margin-top: 1.5rem;
+    min-inline-size: 0;
+    margin: 0;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: light-dark(var(--fig-day, var(--raised)), var(--fig-night, var(--raised)));
+  }
+
+  .pub-fig-link {
+    display: block;
+    padding: clamp(0.35rem, 1.4vw, 1.2rem);
+    cursor: zoom-in;
+    border-radius: inherit;
+  }
+
+  picture, img { display: block; width: 100%; height: auto; }
+
+  figcaption, .controls, .controls :is(a, button) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  figcaption {
+    justify-content: space-between;
+    gap: 0 1rem;
+    border-top: 1px solid var(--line);
+    background: var(--raised);
+    border-radius: 0 0 10px 10px;
+    padding: 0.35rem clamp(0.85rem, 2.4vw, 1.4rem);
+    min-height: 3.5rem;
+    color: var(--muted);
+    font-size: 0.85rem;
+    line-height: 1.55;
+  }
+
+  .controls { gap: 0 1.25rem; }
+  .controls :is(a, button) {
+    gap: 0.4rem;
+    min-height: 44px;
+    color: var(--accent);
+    cursor: pointer;
+    font-weight: 550;
+    text-underline-offset: 0.22em;
+  }
+  .controls :is(a, button):hover { text-decoration: underline; }
+  .play, [data-anim-state="static"] .pause { display: none; }
+  [data-anim-state="static"] .play { display: inline; }
+
+  .pub-fig-dark { display: none !important; }
+  :global(:root[data-theme="dark"]) .pub-fig-dark { display: var(--visible, block) !important; }
+  :global(:root[data-theme="dark"]) .pub-fig-light { display: none !important; }
+  .controls a { --visible: flex; }
+
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme="light"])) .pub-fig-dark { display: var(--visible, block) !important; }
+    :global(:root:not([data-theme="light"])) .pub-fig-light { display: none !important; }
+  }
+
+  @media (max-width: 760px) {
+    figcaption { align-items: flex-start; flex-direction: column; padding-block: 0.8rem 0.25rem; }
+    .controls { width: 100%; justify-content: space-between; }
+  }
+</style>

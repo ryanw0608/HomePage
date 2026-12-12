@@ -100,6 +100,6 @@ import { withBase } from "@/lib/paths";
   @media (max-width: 740px) {
     .about-page { grid-template-columns: minmax(0, 1fr); }
     .name { margin-top: 1rem; }
-    .links { display: flex; gap: 0 1.15rem; flex-wrap: wrap; margin-top: 0.3rem; }
+    .links { display: grid; grid-template-columns: repeat(2, max-content); gap: 0 2rem; margin-top: 0.3rem; }
   }
 </style>

@@ -13,6 +13,10 @@ papers. Keep `venue: "arXiv preprint"` until a paper is accepted. The homepage p
 three papers. Use `takeaway` for a short finding with comparison conditions. Set a news item's
 `release` to the paper ID only when the announcement repeats the featured paper and its links.
 The homepage skips that announcement while the same paper is featured.
+On the publication page, `results.metrics` is displayed alongside `results.conditions`, which
+should describe the baseline and evaluation settings. Use `results.detail` for results that
+require a different comparison. Add an alphaXiv link with `alphaXivUrl(arxivId)` to the
+publication's links. Paper readings derive this link from their arXiv ID automatically.
 
 The RSS feed (`/rss.xml`) and its subscription page (`/rss/`) share `src/lib/feed.ts`. They include
 publications and listed paper-reading notes, newest first. The preview shows the latest five.

@@ -1982,9 +1982,14 @@ html.rd-lb-lock {
   .rd-header { padding-top: 0.9rem; }
 }
 
-@media (max-width: 360px) {
-  .rd-source { gap: 0.65rem; }
+@media (max-width: 520px) {
+  .rd-source { gap: 0.5rem; justify-content: space-between; flex-wrap: wrap; }
+  .rd-source a:first-child { margin-right: 0; }
   .rd-source .rd-source-version { display: none; }
+}
+
+@media (max-width: 360px) {
+  .rd-source a span[aria-hidden]:last-child { display: none; }
 }
 
 @media print {

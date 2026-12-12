@@ -179,7 +179,7 @@ const year = new Date().getFullYear();
   // and no external page or user data is fetched speculatively.
   const warmed = new Set<string>();
   const links = document.querySelectorAll<HTMLAnchorElement>(
-    'a[href^="https://github.com/"], a[href^="https://scholar.google.com/"]'
+    'a[href^="https://github.com/"], a[href^="https://scholar.google.com/"], a[href^="https://www.linkedin.com/"], a[href^="https://www.alphaxiv.org/"]'
   );
   links.forEach((link) => {
     function warm() {
@@ -365,5 +365,14 @@ const year = new Date().getFullYear();
     .nav-links { gap: 0.67rem; }
     .nav-links a { font-size: 0.78rem; }
     .brand { font-size: 1.38rem; }
+  }
+
+  @media (max-width: 470px) {
+    .footer-links {
+      display: grid;
+      grid-template-columns: repeat(3, max-content);
+      row-gap: 0;
+    }
+    .footer-links :global(a) { font-size: 0.83rem; }
   }
 </style>
