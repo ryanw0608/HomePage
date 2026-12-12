@@ -2,40 +2,63 @@
 import { getCollection } from "astro:content";
 
 import EntryRow from "@/components/EntryRow.astro";
+import ReadingResume from "@/components/ReadingResume.astro";
 import SiteShell from "@/layouts/SiteShell.astro";
-import { byDateDesc, listedEntries } from "@/lib/content";
+import { byDateDesc, isHtmlNote, listedEntries, loadReading } from "@/lib/content";
 import { paperRowProps } from "@/lib/format";
+import { withBase } from "@/lib/paths";
 
 const papers = listedEntries(await getCollection("paper-reading")).sort(byDateDesc);
 
-const reviewYears = [...new Set(papers.map((paper) => paper.data.date.getFullYear()))];
+const reviewYears = [...new Set(papers.map((paper) => paper.data.date.getUTCFullYear()))];
 const groups = reviewYears.map((year) => ({
   year,
-  papers: papers.filter((paper) => paper.data.date.getFullYear() === year)
+  papers: papers.filter((paper) => paper.data.date.getUTCFullYear() === year)
 }));
 ---
 
 <SiteShell title="Reading notes" description="Structured paper reading notes by Yongzhe (Ryan) Wang.">
   <section class="container index-page">
     <header class="index-header rise">
-      <h1 class="display-title">Reading notes</h1>
+      <div class="heading">
+        <h1 class="display-title">Reading notes</h1>
+        <a href={withBase("rss/")}>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
+            <circle cx="5" cy="19" r="2.25" fill="currentColor" />
+            <path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
+          </svg>
+          Subscribe<span class="sr-only"> via RSS</span>
+        </a>
+      </div>
       <p class="page-lede">
-        Papers I have read closely: the original text paragraph by paragraph, with a Chinese translation and
-        my notes alongside.
-      </p>
-      <p class="page-count">
-        {papers.length} {papers.length === 1 ? "reading" : "readings"}
+        I read papers paragraph by paragraph, pairing the original text with a Chinese translation,
+        diagrams and my notes on the evidence behind each claim.
       </p>
     </header>
 
     {
       groups.map((group) => (
         <section class="entry-group" aria-label={String(group.year)}>
-          <p class="group-label" aria-hidden="true">{group.year}</p>
+          <h2 class="group-label">{group.year}</h2>
           <div class="group-body">
-            {group.papers.map((paper) => (
-              <EntryRow {...paperRowProps(paper)} status={paper.data.status} rating={paper.data.rating} />
-            ))}
+            {group.papers.map((paper) => {
+              const row = paperRowProps(paper);
+              const toc = isHtmlNote(paper) ? loadReading(paper.id).meta.toc : [];
+              const jumps = toc.filter((item) => ["#digest", "#sec-abs", "#overview"].includes(item.href));
+              return (
+                <EntryRow {...row} status={paper.data.status} rating={paper.data.rating} headingLevel="h3">
+                  {toc.length > 0 && (
+                    <>
+                      <div class="note-links">
+                        <a href={row.href}>Read notes <span aria-hidden="true">→</span></a>
+                        {jumps.map((item) => <a href={row.href + item.href} lang="zh-CN">{item.label}</a>)}
+                      </div>
+                      <ReadingResume path={row.href} />
+                    </>
+                  )}
+                </EntryRow>
+              );
+            })}
           </div>
         </section>
       ))
@@ -54,11 +77,57 @@ const groups = reviewYears.map((year) => ({
     display: grid;
   }
 
-  .page-count {
-    margin: 1rem 0 0;
-    color: var(--faint);
+  .heading, .note-links, .heading a, .note-links a {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .heading {
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+
+  .heading a, .note-links a {
+    min-height: 44px;
+    color: var(--accent);
+    font-weight: 550;
+    font-size: 0.9rem;
+    text-underline-offset: 0.2em;
+  }
+
+  .heading a {
+    padding-inline: 0.85rem;
+    background: var(--raised);
+    border: 1px solid var(--line);
+    border-radius: 999px;
     font-size: 0.85rem;
   }
+
+  @media (max-width: 360px) {
+    .heading .display-title { font-size: 1.68rem; }
+    .heading a { padding-inline: 0.55rem; font-size: 0.8rem; }
+  }
+
+  .note-links {
+    flex-wrap: wrap;
+    gap: 0.1rem 1.2rem;
+    margin-top: 0.35rem;
+  }
+
+  .note-links a:not(:first-child) { color: var(--muted); }
+  .heading a:hover, .note-links a:hover {
+    text-decoration: underline;
+  }
+
+  .group-body :global(.entry-title) {
+    font: 600 clamp(1.45rem, 3.5vw, 1.85rem)/1.25 var(--font-serif);
+  }
+
+  .group-body :global(.entry-annotation) { margin-bottom: 0.45rem; }
+  .group-body :global(.entry-tldr) { color: var(--muted); line-height: 1.7; }
+  .group-body :global(.entry-summary) { color: var(--fg); font-size: 1rem; line-height: 1.85; }
+  .group-body :global(.entry-data) { margin-top: 0.7rem; }
 
   .entry-group {
     display: grid;

@@ -1,0 +1,67 @@
+---
+interface Props { path: string }
+const { path } = Astro.props;
+---
+<div class="resume no-print" data-resume={path} lang="zh-CN" hidden>
+  <a href={path}>继续阅读<span></span><span aria-hidden="true">→</span></a>
+  <button type="button" aria-label="清除这篇笔记的阅读进度" title="清除阅读进度">×</button>
+</div>
+
+<script>
+  import { positionKey } from "@/scripts/reading-position";
+
+  document.querySelectorAll<HTMLElement>("[data-resume]").forEach((box) => {
+    const path = box.dataset.resume!;
+    const key = positionKey(path);
+    const link = box.querySelector("a")!;
+    const label = link.querySelector("span")!;
+
+    function sync() {
+      box.hidden = true;
+      try {
+        const { id, title } = JSON.parse(localStorage.getItem(key) ?? "{}");
+        if (typeof id !== "string" || !id || typeof title !== "string") return;
+        if (location.pathname === path && !document.getElementById(id)) return;
+        link.href = path + "#" + encodeURIComponent(id);
+        label.textContent = title;
+        box.hidden = false;
+      } catch { /* Private browsing or a stale value. */ }
+    }
+
+    box.querySelector("button")!.addEventListener("click", () => {
+      try { localStorage.removeItem(key); } catch { /* Storage may have been disabled. */ }
+      box.hidden = true;
+    });
+    sync();
+    window.addEventListener("pageshow", sync);
+  });
+</script>
+
+<style>
+  .resume {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: 0.7rem;
+    font: 500 0.88rem/1.5 var(--font-sans);
+  }
+
+  a, button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--accent);
+  }
+
+  a {
+    gap: 0.5rem;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    text-underline-offset: 0.25em;
+  }
+
+  a span:first-child { color: var(--muted); }
+  a:hover { text-decoration: underline; }
+  button { justify-content: center; width: 44px; color: var(--faint); font-size: 1.25rem; cursor: pointer; }
+  button:hover { color: var(--fg); }
+</style>

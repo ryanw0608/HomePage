@@ -11,6 +11,11 @@ The site has no web editor (Studio was removed 2026-12-11). One source of truth,
 Publications and homepage news are plain data in `src/data/publications.ts` (real, public papers
 only; keep `venue: "arXiv preprint"` until a paper is accepted).
 
+The RSS feed (`/rss.xml`) and its subscription page (`/rss/`) share `src/lib/feed.ts`. They include
+publications and listed paper-reading notes, newest first. The preview shows the latest five.
+Keep publication IDs stable because their `/publications/#<id>` links also serve as feed GUIDs.
+News items stay on the homepage.
+
 Per-note visibility (frontmatter): `draft: true` = work-in-progress, never built;
 `visibility: "unlisted"` = built but reachable by URL only (no indexes/RSS/search/robots);
 `visibility: "private"` = never built. Default is `public`.
@@ -68,11 +73,19 @@ What the import does (`scripts/import-reading.mjs`):
 - fails loudly if the page structure is not the reading template's (`header.top`, `nav.toc`,
   `main.wrap`) or a formula does not render.
 
-The look lives in `src/styles/reading.css` (the template's styles ported to site tokens; figures
-keep their drawn colours and sit on a light plate in dark mode), the page in
-`src/layouts/ReadingLayout.astro`, the optional JS (scrollspy, notes-column progress, figure
-zoom) in `src/scripts/reading.ts`. If the reading template gains new components, port their
-styles there. For a published note the build fails if it has not been imported, its `.mdx` has
+The layout lives in `src/layouts/ReadingLayout.astro` and the styles in `src/styles/reading.css`.
+Figures retain their original colours on a light background in dark mode. The optional reader
+controls live in `src/scripts/reading.ts`, `reading-tools.ts` and `reading-position.ts`.
+
+- Keep section and paragraph IDs stable across imports. The outline, shared links and local
+  reading position all use these IDs. The reader chooses whether to resume.
+- The chapter menu uses `.sec-head` and `h3.sub`. The figure menu uses `.figrow` and `.auxrow`
+  with captions. The list page offers shortcuts when the imported TOC has a digest, abstract
+  or overview.
+- Language settings apply to paired paragraphs, captions and footnotes. Keep formulas outside
+  those pairs. With JavaScript disabled or when printing, both languages and all notes remain.
+
+For a published note the build fails if it has not been imported, its `.mdx` has
 a body, or its `page.html` breaks the sanitizing rules (drafts and private notes only warn, see
 step 1). `src/lib/content.ts` re-checks `page.html` at build time. That check is a regex scan,
 not a parser, so it only accepts the exact shape the import writes; the rules are in the header
