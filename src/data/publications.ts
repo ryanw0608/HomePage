@@ -1,5 +1,3 @@
-import { alphaXivUrl } from "@/lib/paths";
-
 /*
  * Publications — real, public papers only (see CLAUDE.md: no fake entries).
  * Venue is the public status only: keep "arXiv preprint" until a paper is
@@ -98,7 +96,7 @@ export const publications: Publication[] = [
     },
     links: [
       { label: "arXiv", href: "https://arxiv.org/abs/2611.38735" },
-      { label: "alphaXiv", href: alphaXivUrl("2611.38735") },
+      { label: "alphaXiv", href: "https://www.alphaxiv.org/abs/2611.38735" },
       { label: "Code", href: "https://github.com/FutureMLS-Lab/Arbora" },
       { label: "Weights", href: "https://huggingface.co/FutureMLS-Lab/Arbora" }
     ],

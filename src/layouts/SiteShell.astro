@@ -179,7 +179,7 @@ const year = new Date().getFullYear();
   // and no external page or user data is fetched speculatively.
   const warmed = new Set<string>();
   const links = document.querySelectorAll<HTMLAnchorElement>(
-    'a[href^="https://github.com/"], a[href^="https://scholar.google.com/"], a[href^="https://www.linkedin.com/"], a[href^="https://www.alphaxiv.org/"]'
+    'a[href^="https://github.com/"], a[href^="https://scholar.google.com/"], a[href^="https://www.linkedin.com/"], .pub-links a[href^="https://"]'
   );
   links.forEach((link) => {
     function warm() {

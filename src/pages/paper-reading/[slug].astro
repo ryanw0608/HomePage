@@ -7,7 +7,7 @@ import ArticleLayout from "@/layouts/ArticleLayout.astro";
 import ReadingLayout from "@/layouts/ReadingLayout.astro";
 import { checkHtmlNote, entrySlug, isHtmlNote, publicEntries, readingTime } from "@/lib/content";
 import { isoDate } from "@/lib/format";
-import { alphaXivUrl, withBase } from "@/lib/paths";
+import { withBase } from "@/lib/paths";
 import { htmlLang } from "@/lib/site";
 
 export async function getStaticPaths() {
@@ -59,10 +59,7 @@ async function renderArticle(entry: typeof paper) {
         { label: "Authors", value: paper.data.authors.join(", ") },
         { label: "Reviewed", value: isoDate(paper.data.date) },
         { label: "Status", value: paper.data.status },
-        ...(paper.data.arxivId ? [
-          { label: "arXiv", value: paper.data.arxivId, href: `https://arxiv.org/abs/${paper.data.arxivId}` },
-          { label: "alphaXiv", value: "View on alphaXiv", href: alphaXivUrl(paper.data.arxivId) }
-        ] : []),
+        ...(paper.data.arxivId ? [{ label: "arXiv", value: paper.data.arxivId, href: `https://arxiv.org/abs/${paper.data.arxivId}` }] : []),
         ...(paper.data.paperUrl ? [{ label: "Source", value: "Open paper", href: paper.data.paperUrl }] : []),
         ...(paper.data.codeUrl ? [{ label: "Code", value: "Repository", href: paper.data.codeUrl }] : [])
       ]}
