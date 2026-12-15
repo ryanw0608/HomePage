@@ -444,6 +444,14 @@ html.rd-aligning { overflow-anchor: none; }
   font-weight: 650;
 }
 
+.rd :is(.zh, .card, .board, .readfig, .gist) {
+  line-break: strict;
+}
+
+.rd .nb {
+  white-space: nowrap;
+}
+
 .rd .src + .zh {
   margin-top: 12px;
 }
@@ -486,8 +494,43 @@ html.rd-aligning { overflow-anchor: none; }
 }
 
 .rd .eqbox .katex-display {
-  flex: 1 1 auto;
-  margin: 0;
+  flex: none;
+  margin: 0 auto;
+}
+
+@media screen {
+  .rd .eqbox {
+    font-size: calc(1rem * var(--rd-scale, 1));
+  }
+
+  .rd .eqbox .katex-display > .katex {
+    font-size: var(--rd-math-size, 1.21em);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Even the global 0.01ms transition makes a synchronous measurement
+     see the previous KaTeX glyph sizes or dark-mode figure padding. */
+  .rd .rd-body, .rd .rd-body * {
+    transition: none !important;
+  }
+}
+
+.rd .rd-scroll-hint {
+  margin: 0.65rem 0 0.25rem;
+  color: var(--accent);
+  font: 500 0.8125rem/1.5 var(--font-sans);
+}
+
+.rd .rd-scroll-hint::before {
+  content: "↔";
+  margin-right: 0.4em;
+  font-size: 1.15em;
+}
+
+/* Keep the table still as the reader reaches the last column. */
+.rd .rd-scroll-hint.atend {
+  visibility: hidden;
 }
 
 .rd .eqbox .eqno {
@@ -699,6 +742,30 @@ html.rd-aligning { overflow-anchor: none; }
   margin: 0 auto;
 }
 
+/* Also hide the zoom control that reading.ts adds outside the diagram. */
+.rd :is(.svgwrap.narrow, .rd-zoomable:has(> .svgwrap.narrow)) {
+  display: none;
+}
+
+@media screen and (max-width: 600px) {
+  .rd :is(.svgwrap.wide, .rd-zoomable:has(> .svgwrap.wide)) {
+    display: none;
+  }
+
+  .rd :is(.svgwrap.narrow, .rd-zoomable:has(> .svgwrap.narrow)) {
+    display: block;
+  }
+}
+
+/* The narrow version and the printed wide version must both fit the
+   column, even when imported with inline dimensions. */
+@media screen and (max-width: 600px), print {
+  .rd .svgwrap:is(.narrow, .wide) > svg {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+}
+
 .rd :is(img.zoom, svg.zoom) {
   cursor: zoom-in;
 }
@@ -837,6 +904,13 @@ html.rd-aligning { overflow-anchor: none; }
 .rd :is(.paper-tab th, .paper-tab td) {
   text-align: center;
   white-space: nowrap;
+}
+
+.rd .paper-tab.t1 th,
+.rd .paper-tab th[colspan] {
+  white-space: normal;
+  text-wrap: balance;
+  vertical-align: middle;
 }
 
 .rd .paper-tab .l {
@@ -1603,19 +1677,44 @@ html.rd-lb-lock {
     padding: 16px 16px 12px;
   }
 
-  /* Name-first result tables: the name column stays in view while the numbers
-     scroll, and long names wrap instead of widening the table. Skipped when a
-     body cell spans rows, because then a row's first cell is not always column
-     one. */
-  .rd .paper-tab:not(:has(tbody [rowspan])) :is(tbody td:first-child, thead tr:first-child > th:first-child) {
+  /* Keep row labels beside their results. In the grouped ablation table
+     only .grp rows start with a label, since it can span several rows. */
+  .rd .paper-tab:not(:has(tbody [rowspan])) :is(tbody td:first-child, thead tr:first-child > th:first-child),
+  .rd .paper-tab.t3 :is(thead tr, tbody tr.grp) > :first-child {
     position: sticky;
     inset-inline-start: 0;
     z-index: 1;
-    min-width: 7.5rem;
-    max-width: 8rem;
+    min-width: var(--label-width, 7.5rem);
+    max-width: var(--label-width, 8rem);
     background: var(--raised);
     box-shadow: inset -1px 0 var(--line);
     white-space: normal;
+  }
+
+  .rd .paper-tab.t3 {
+    --label-width: 3.5em;
+  }
+
+  /* Show a complete pair of BLEU scores or training costs alongside the
+     model name. A cut-off exponent would give a misleading value. */
+  .rd .tblwrap:has(> .paper-tab.t2) {
+    container-type: inline-size;
+  }
+
+  @container (max-width: 25rem) {
+    .rd .paper-tab.t2 {
+      --label-width: clamp(6rem, 100cqi - 9.5rem, 7.5rem);
+    }
+
+    .rd .paper-tab.t2 thead tr:last-child th {
+      min-width: calc((100cqi - var(--label-width)) / 2);
+    }
+  }
+
+  @container (max-width: 18.5rem) or (25rem < width <= 27.5rem) {
+    .rd .paper-tab.t2 :is(th, td) {
+      padding-inline: 3px;
+    }
   }
 
   .rd .sec-no {
@@ -1662,6 +1761,13 @@ html.rd-lb-lock {
   .rd-kicker {
     margin-top: 1.2rem;
   }
+
+  /* Use part of the card gutter before reducing the math size. */
+  .rd .L > .eqbox {
+    margin-inline: -8px;
+    padding-inline: 8px;
+    gap: 8px;
+  }
 }
 
 @media print {
@@ -1678,7 +1784,7 @@ html.rd-lb-lock {
     display: block;
   }
 
-  .rd .R-toggle {
+  .rd .R-toggle, .rd .rd-zoom-btn {
     display: none !important;
   }
 
