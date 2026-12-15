@@ -1,5 +1,25 @@
 import { readingTools, type NotesMode } from "./reading-tools";
 
+// Measure the whole box so the equation number and padding count as well.
+// KaTeX glyph widths round independently, so a single proportional resize
+// can still clip the last symbol. Search to within 0.01em of the best fit.
+function fitEquation(box: HTMLElement): void {
+  const math = box.querySelector<HTMLElement>(".katex-display > .katex");
+  if (!math) return;
+  math.style.removeProperty("--rd-math-size");
+  if (box.scrollWidth <= box.clientWidth) return;
+
+  let low = 0.75; // relative to the reader's Chinese body text size
+  let high = parseFloat(getComputedStyle(math).fontSize) / parseFloat(getComputedStyle(box).fontSize);
+  while (high - low > 0.01) {
+    const size = (low + high) / 2;
+    math.style.setProperty("--rd-math-size", size + "em");
+    if (box.scrollWidth > box.clientWidth) high = size;
+    else low = size;
+  }
+  math.style.setProperty("--rd-math-size", low + "em");
+}
+
 // A zoomed SVG shares the document with the original. Give its labels,
 // arrowheads and other fragment references their own local identifiers.
 function copySvg(original: SVGSVGElement) {
@@ -58,7 +78,7 @@ export function initReading(): void {
   // Rows use content-visibility: auto (reading.css), so off-screen rows are
   // never laid out. Reading scrollHeight on one would force its layout, so
   // only rows on screen are measured; a row is measured when it scrolls in.
-  const rows = Array.from(root.querySelectorAll<HTMLElement>(".row:not(.full)"));
+  const rows = Array.from(root.querySelectorAll<HTMLElement>(".row"));
   const notes = new Map<HTMLElement, HTMLElement>();
   for (const row of rows) {
     const r = row.querySelector<HTMLElement>(":scope > .R");
@@ -79,20 +99,45 @@ export function initReading(): void {
     r.classList.toggle("atend", !ovf || r.scrollTop + r.clientHeight >= r.scrollHeight - 4);
   }
 
+  const hints = new Map<HTMLElement, HTMLElement>();
+
+  function checkOverflow(box: HTMLElement): void {
+    if (!box.clientWidth) return;
+    const equation = box.matches(".eqbox");
+    if (equation) fitEquation(box);
+    const hint = hints.get(box);
+    if (box.scrollWidth <= box.clientWidth) {
+      if (hint) hint.hidden = true;
+      box.removeAttribute("tabindex");
+      box.removeAttribute("role");
+      box.removeAttribute("aria-label");
+      return;
+    }
+
+    const figure = box.matches(".svgwrap");
+    const kind = equation ? "公式" : figure ? "图解" : "表格";
+    box.tabIndex = 0;
+    box.setAttribute("role", "group");
+    box.setAttribute("aria-label", "可横向滚动的" + kind);
+    const label = hint ?? document.createElement("div");
+    const update = () => label.classList.toggle("atend", box.scrollLeft + box.clientWidth >= box.scrollWidth - 0.5);
+    if (!hint) {
+      label.className = "rd-scroll-hint no-print";
+      label.setAttribute("aria-hidden", "true");
+      label.textContent = figure && box.querySelector(".zoom")
+        ? "左右滑动查看 · 点图放大" : "左右滑动查看";
+      box.before(label);
+      hints.set(box, label);
+      box.addEventListener("scroll", update, { passive: true });
+    }
+    label.hidden = false;
+    update();
+  }
+
   function rowCheck(row: HTMLElement): void {
+    for (const box of row.querySelectorAll<HTMLElement>(".eqbox, .tblwrap, .svgwrap")) checkOverflow(box);
     const r = notes.get(row);
     if (r) rCheck(r);
-    for (const box of row.querySelectorAll<HTMLElement>(".eqbox, .tblwrap, .svgwrap")) {
-      if (box.scrollWidth > box.clientWidth + 1) {
-        box.tabIndex = 0;
-        box.setAttribute("role", "group");
-        box.setAttribute("aria-label", box.matches(".eqbox") ? "可横向滚动的公式" : "可横向滚动的图表");
-      } else {
-        box.removeAttribute("tabindex");
-        box.removeAttribute("role");
-        box.removeAttribute("aria-label");
-      }
-    }
   }
 
   function visibleR(): void {
@@ -357,6 +402,8 @@ export function initReading(): void {
       // and let the canvas pan.
       const vb = el.viewBox?.baseVal;
       if (narrow.matches && vb?.width) w = Math.max(w, vb.width);
+      // A phone-specific drawing can already be as wide as its viewBox.
+      if (el.closest(".svgwrap.narrow")) w = Math.max(w, shown.width * 1.5);
       figure.setAttribute("width", String(w));
       figure.setAttribute("height", String(w * ratio));
     }
@@ -420,7 +467,10 @@ export function initReading(): void {
 
   const zoomIcon =
     '<svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18"><circle cx="8.5" cy="8.5" r="5.25"/><path d="M12.4 12.4 17 17M8.5 6.2v4.6M6.2 8.5h4.6"/></svg>';
-  for (const el of root.querySelectorAll<HTMLImageElement | SVGSVGElement>("img.zoom, svg.zoom")) {
+  for (const el of root.querySelectorAll<HTMLImageElement | SVGSVGElement>(
+    "img.zoom, svg.zoom, .svgwrap:is(.wide, .narrow) > svg"
+  )) {
+    el.classList.add("zoom");
     const box = el.closest<HTMLElement>(".svgwrap") ?? el;
     const wrap = document.createElement("div");
     wrap.className = "rd-zoomable";
@@ -440,7 +490,7 @@ export function initReading(): void {
   /* ---------- narrow screens: notes folded per paragraph ---------- */
   // On a phone the notes column falls under each paragraph (three cards,
   // often taller than the paragraph itself). With JS, each paragraph's
-  // notes fold behind a "批注（N）" button; the header switch opens them all
+  // notes fold behind a button naming the cards; the header switch opens them all
   // and is remembered. Folded notes use hidden="until-found", so find in
   // page still reaches them (and opens them). Desktop defaults to side notes.
   type Fold = { body: HTMLElement; button: HTMLButtonElement; expanded?: boolean };
@@ -472,8 +522,11 @@ export function initReading(): void {
     button.type = "button";
     button.className = "R-toggle";
     button.setAttribute("aria-controls", body.id);
-    button.setAttribute("aria-label", "批注（" + count + "）" + marker);
-    button.innerHTML = '<span>批注（' + count + '）</span><svg aria-hidden="true" viewBox="0 0 12 12" width="12" height="12"><path d="M3 4.5 6 7.5 9 4.5"/></svg>';
+    const titles = Array.from(body.querySelectorAll(".card > h4"), (h) => h.textContent.trim()).filter(Boolean);
+    const label = titles.length ? "批注：" + [...new Set(titles)].join(" · ") : "批注（" + count + "）";
+    button.setAttribute("aria-label", label + " " + marker);
+    button.innerHTML = '<span></span><svg aria-hidden="true" viewBox="0 0 12 12" width="12" height="12"><path d="M3 4.5 6 7.5 9 4.5"/></svg>';
+    button.firstElementChild!.textContent = label;
     r.prepend(button);
     const fold: Fold = { body, button };
     folds.push(fold);
@@ -524,6 +577,10 @@ export function initReading(): void {
 
   window.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("resize", relayout);
+  // Dark plates change the space inside a figure. KaTeX fonts can also
+  // arrive after the first scroll to a previously skipped paragraph.
+  new MutationObserver(visibleR).observe(doc, { attributes: true, attributeFilter: ["data-theme"] });
+  document.fonts?.addEventListener("loadingdone", visibleR);
   new ResizeObserver(relayout).observe(nav);
   narrow.addEventListener("change", () => {
     applyNotes();
