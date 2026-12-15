@@ -1,6 +1,12 @@
 # Claude Code Handoff
 
-## CURRENT — 2026-12-12 (read this first; everything below "HISTORY" is superseded where it conflicts)
+## CURRENT — 2026-12-15 (read this first; everything below "HISTORY" is superseded where it conflicts)
+
+**2026-12-15 theme update.** An OS permanently set to dark could show the night illustration
+at noon. Auto now uses each visitor's local device time, with light starting at 06:00 and dark
+at 18:00. Saved manual choices in `yw-theme` still take priority. Choose Auto in the header
+to clear that override. SiteShell sets `data-theme` before the page paints, then refreshes it
+while visible and on return to the page. The OS colour scheme remains the no-JS fallback.
 
 **2026-12-12 homepage update.** The revised homepage uses a short research introduction and
 two local, AI-generated illustrations inspired by the University of Sydney Quadrangle, one per
