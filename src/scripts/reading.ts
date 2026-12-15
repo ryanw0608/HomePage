@@ -6,11 +6,26 @@ import { readingTools, type NotesMode } from "./reading-tools";
 function fitEquation(box: HTMLElement): void {
   const math = box.querySelector<HTMLElement>(".katex-display > .katex");
   if (!math) return;
+  box.classList.remove("rd-wrap-math");
   math.style.removeProperty("--rd-math-size");
   if (box.scrollWidth <= box.clientWidth) return;
 
   let low = 0.75; // relative to the reader's Chinese body text size
   let high = parseFloat(getComputedStyle(math).fontSize) / parseFloat(getComputedStyle(box).fontSize);
+  math.style.setProperty("--rd-math-size", low + "em");
+  if (box.scrollWidth > box.clientWidth) {
+    // Only break between KaTeX groups. A single unbreakable group (e.g.
+    // an aligned matrix) must still scroll, with the number at its end.
+    if (!math.querySelector(".katex-html > .base + .base")) return;
+    box.classList.add("rd-wrap-math");
+    if (box.scrollWidth > box.clientWidth) {
+      box.classList.remove("rd-wrap-math");
+      return;
+    }
+    high = 1;
+    math.style.setProperty("--rd-math-size", "1em");
+    if (box.scrollWidth <= box.clientWidth) return;
+  }
   while (high - low > 0.01) {
     const size = (low + high) / 2;
     math.style.setProperty("--rd-math-size", size + "em");
@@ -481,8 +496,8 @@ export function initReading(): void {
     button.className = "rd-zoom-btn";
     button.setAttribute("aria-haspopup", "dialog");
     button.setAttribute("aria-label", "放大这张图");
-    button.innerHTML = zoomIcon;
-    wrap.append(button);
+    button.innerHTML = zoomIcon + "放大";
+    wrap.prepend(button);
     button.addEventListener("click", () => openLb(el, button));
     el.addEventListener("click", () => openLb(el, button));
   }
@@ -494,7 +509,7 @@ export function initReading(): void {
   // and is remembered. Folded notes use hidden="until-found", so find in
   // page still reaches them (and opens them). Desktop defaults to side notes.
   type Fold = { body: HTMLElement; button: HTMLButtonElement; expanded?: boolean };
-  const folds: Fold[] = [];
+  const folds = new Map<HTMLElement, Fold>();
   let notesMode: NotesMode = "fold";
 
   function setFold(fold: Fold, open: boolean): void {
@@ -505,10 +520,12 @@ export function initReading(): void {
 
   function applyNotes(mode = notesMode, reset = false): void {
     notesMode = mode;
-    if (reset) for (const fold of folds) fold.expanded = undefined;
     const folding = (narrow.matches || mode === "fold") && mode !== "off";
     root!.classList.toggle("rd-notes-folding", folding);
-    for (const fold of folds) setFold(fold, !folding || (fold.expanded ?? mode === "all"));
+    for (const fold of folds.values()) {
+      if (reset) fold.expanded = undefined;
+      setFold(fold, !folding || (fold.expanded ?? mode === "all"));
+    }
   }
 
   for (const [row, r] of notes) {
@@ -517,7 +534,7 @@ export function initReading(): void {
     if (!body || count === 0) continue;
     const marker = row.querySelector(".pmark")?.textContent || r.querySelector(".R-title")?.textContent || "";
     r.setAttribute("aria-label", marker + " 批注");
-    body.id ||= "rd-notes-" + (folds.length + 1);
+    body.id ||= "rd-notes-" + (folds.size + 1);
     const button = document.createElement("button");
     button.type = "button";
     button.className = "R-toggle";
@@ -529,17 +546,20 @@ export function initReading(): void {
     button.firstElementChild!.textContent = label;
     r.prepend(button);
     const fold: Fold = { body, button };
-    folds.push(fold);
-    function expand(open: boolean) {
-      fold.expanded = open;
-      setFold(fold, open);
-      requestAnimationFrame(() => rowCheck(row));
-    }
-    button.addEventListener("click", () => expand(button.getAttribute("aria-expanded") !== "true"));
-    body.addEventListener("beforematch", () => expand(true));
+    folds.set(row, fold);
+    button.addEventListener("click", () => expand(row, button.getAttribute("aria-expanded") !== "true"));
+    body.addEventListener("beforematch", () => expand(row, true));
   }
 
-  const tools = readingTools(root, nav, links, applyNotes, relayout);
+  function expand(row: HTMLElement, open: boolean) {
+    const fold = folds.get(row);
+    if (!fold || notesMode === "off" || fold.button.getAttribute("aria-expanded") === String(open)) return;
+    fold.expanded = open;
+    setFold(fold, open);
+    requestAnimationFrame(() => rowCheck(row));
+  }
+
+  const tools = readingTools(root, nav, links, applyNotes, (target) => expand(target, true), relayout);
 
   // Opening a details block changes only its own row.
   for (const details of root.querySelectorAll("details")) {

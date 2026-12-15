@@ -142,13 +142,13 @@ function paragraphLinks(body: HTMLElement) {
 }
 
 export function readingTools(root: HTMLElement, nav: HTMLElement, links: HTMLAnchorElement[],
-  setNotes: (mode: NotesMode, reset: boolean) => void, relayout: () => void) {
+  setNotes: (mode: NotesMode, reset: boolean) => void,
+  revealNotes: (target: HTMLElement) => void, relayout: () => void) {
   const body = root.querySelector<HTMLElement>(".rd-body")!;
   const outline = root.querySelector<HTMLDialogElement>("#rd-outline")!;
   const settings = root.querySelector<HTMLDialogElement>("#rd-settings")!;
   const reference = root.querySelector<HTMLDialogElement>("#rd-reference")!;
   const current = nav.querySelector<HTMLElement>(".rd-current")!;
-  const position = trackPosition(root, nav);
   const { chapters, figures } = populateOutline(body, outline);
   previews(body, reference);
   paragraphLinks(body);
@@ -239,6 +239,9 @@ export function readingTools(root: HTMLElement, nav: HTMLElement, links: HTMLAnc
     }
   }
 
+  // The initial fragment can reveal a folded note. Apply the stored
+  // reading preferences first, including an explicit choice to hide notes.
+  const position = trackPosition(root, nav, revealNotes);
   root.classList.add("rd-ready");
   return { select, update: position.update };
 }

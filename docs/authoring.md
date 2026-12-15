@@ -92,8 +92,9 @@ controls live in `src/scripts/reading.ts`, `reading-tools.ts` and `reading-posit
 - Language settings apply to paired paragraphs, captions and footnotes. Keep formulas outside
   those pairs. With JavaScript disabled or when printing, both languages and all notes remain.
 - Put a display formula and its optional `.eqno` inside `.eqbox`. The reader fits the formula
-  to the column down to 75% of the selected Chinese body size. Use `<span class="nb">` for
-  a short inline formula and its trailing punctuation.
+  to the column down to 75% of the selected Chinese body size. Longer expressions can wrap
+  at outer operators and between function arguments. Unbreakable expressions scroll.
+  Use `<span class="nb">` for a short inline formula and its trailing punctuation.
 - Wrap tables in `.tblwrap` and SVG figures in `.svgwrap`. Only overflowing boxes get a
   horizontal scroll hint. For alternate layouts, put the diagrams in adjacent
   `.svgwrap.wide` and `.svgwrap.narrow` containers. Screens up to 600px use the narrow SVG
@@ -115,8 +116,10 @@ change `page.html` by re-importing, never by hand.
 
 On phones (≤ 880px) each paragraph's notes fold behind a button listing the `.card > h4`
 headings in order (for example, “批注：背景知识 · 要点”). A page-wide switch
-("按需展开 / 全部展开", default 按需展开) opens them all and is remembered per device. Without
-JavaScript every note is shown. Figures open in a native `<dialog>`: an opaque toolbar holds the
+("按需展开 / 全部展开 / 隐藏", default 按需展开) is remembered per device. Linking directly to
+a paragraph's row ID opens its folded notes. Ordinary scrolling preserves the folded state,
+and choosing 隐藏 keeps notes hidden even on direct links. Without JavaScript every note is
+shown. Figures open in a native `<dialog>`: an opaque toolbar holds the
 hint and the close button above a separately scrolling area; arrow keys, PageUp/PageDown and
 Home/End pan the figure; on narrow screens an SVG figure opens at least as wide as its viewBox.
 

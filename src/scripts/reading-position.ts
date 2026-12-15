@@ -2,7 +2,7 @@
 // paragraphs is estimated until the browser lays them out.
 export const positionKey = (path: string) => "yw-reading-position:" + path;
 
-export function trackPosition(root: HTMLElement, nav: HTMLElement) {
+export function trackPosition(root: HTMLElement, nav: HTMLElement, revealNotes: (target: HTMLElement) => void) {
   const key = positionKey(location.pathname);
   const body = root.querySelector<HTMLElement>(".rd-body")!;
   const percent = nav.querySelector<HTMLElement>(".rd-percent")!;
@@ -84,12 +84,17 @@ export function trackPosition(root: HTMLElement, nav: HTMLElement) {
     let id: string;
     try { id = decodeURIComponent(hash.slice(1)); } catch { return; }
     const target = document.getElementById(id);
-    if (target && body.contains(target)) hold(target);
+    if (!target || !body.contains(target)) return;
+    revealNotes(target);
+    hold(target);
   }
+  window.addEventListener("hashchange", () => follow(location.hash));
+  // Following the same link again does not fire hashchange. The reader
+  // may have folded the notes or scrolled away since the first jump.
   root.addEventListener("click", (event) => {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     const a = event.target instanceof Element ? event.target.closest("a") : null;
-    if (a?.hash && a.origin === location.origin && a.pathname === location.pathname) follow(a.hash);
+    if (a?.hash && a.href === location.href && !a.target && !a.hasAttribute("download")) follow(a.hash);
   });
   const navigation = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
   if (location.hash && navigation?.type !== "back_forward") follow(location.hash);
