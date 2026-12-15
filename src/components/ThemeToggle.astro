@@ -1,4 +1,4 @@
-<button class="theme-toggle no-print" type="button" data-theme-toggle aria-label="Switch theme">
+<label class="theme-toggle no-print">
   <svg class="icon-sun" viewBox="0 0 20 20" width="17" height="17" aria-hidden="true">
     <circle cx="10" cy="10" r="3.6" fill="none" stroke="currentColor" stroke-width="1.6"></circle>
     <g stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
@@ -14,89 +14,53 @@
       stroke-width="1.6"
       stroke-linejoin="round"></path>
   </svg>
-</button>
-
-<script>
-  const buttons = document.querySelectorAll<HTMLButtonElement>("[data-theme-toggle]");
-  const sync = () => {
-    const isDark = document.documentElement.dataset.theme === "dark";
-    buttons.forEach((button) => {
-      button.setAttribute("aria-label", isDark ? "Switch to light theme" : "Switch to dark theme");
-    });
-  };
-
-  buttons.forEach((button) => {
-    button.addEventListener("click", () => {
-      const root = document.documentElement;
-      const next = root.dataset.theme === "dark" ? "light" : "dark";
-      root.dataset.theme = next;
-      sync();
-      try {
-        window.localStorage?.setItem("yw-theme", next);
-      } catch {
-        // Storage can be unavailable in private or restricted browsing contexts.
-      }
-    });
-  });
-
-  // Keep the label right if the system theme changes while unpinned.
-  new MutationObserver(sync).observe(document.documentElement, {
-    attributes: true,
-    attributeFilter: ["data-theme"]
-  });
-  sync();
-</script>
+  <select data-theme-toggle aria-label="Color theme" title="Auto uses local time. Light from 06:00 to 18:00.">
+    <option value="auto">Auto</option>
+    <option value="light">Light</option>
+    <option value="dark">Dark</option>
+  </select>
+  <svg class="chevron" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true">
+    <path d="m2 4 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+  </svg>
+</label>
 
 <style>
-  :global(:root:not([data-theme])) .theme-toggle {
-    visibility: hidden;
-  }
+  :global(:root:not([data-theme])) .theme-toggle { display: none; }
 
   .theme-toggle {
-    display: inline-grid;
-    place-items: center;
-    width: 2.1rem;
-    height: 2.1rem;
-    margin-left: 0.35rem;
-    border: 1px solid transparent;
-    border-radius: 8px;
-    background: transparent;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
     color: var(--muted);
+    border-radius: 7px;
+    transition: background-color 160ms ease, color 160ms ease;
+  }
+
+  .theme-toggle:hover { background: var(--surface); color: var(--fg); }
+  .theme-toggle svg { position: absolute; pointer-events: none; }
+  .icon-sun, .icon-moon { left: 0.5rem; }
+  .chevron { right: 0.45rem; }
+  .icon-moon { display: none; }
+  :global(:root[data-theme="dark"]) .icon-sun { display: none; }
+  :global(:root[data-theme="dark"]) .icon-moon { display: block; }
+
+  select {
+    appearance: none;
     cursor: pointer;
-    transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease;
+    background: transparent;
+    color: inherit;
+    padding: 0 1.5rem 0 1.95rem;
+    font-size: 0.9rem;
+    font-weight: 500;
+    min-height: 44px;
   }
 
-  .theme-toggle:hover {
-    border-color: var(--line);
-    background: var(--surface);
-    color: var(--fg);
-  }
+  option { color: var(--fg); background: var(--raised); }
 
-  .theme-toggle svg {
-    grid-area: 1 / 1;
-    transition: transform 360ms var(--ease-out), opacity 200ms ease;
-  }
-
-  /* Show the moon in light mode (go dark), the sun in dark mode (go light). */
-  .icon-sun {
-    opacity: 0;
-    transform: rotate(-60deg) scale(0.7);
-  }
-
-  :global(:root[data-theme="dark"]) .icon-sun {
-    opacity: 1;
-    transform: none;
-  }
-
-  :global(:root[data-theme="dark"]) .icon-moon {
-    opacity: 0;
-    transform: rotate(40deg) scale(0.7);
-  }
-
-  @media (pointer: coarse) {
-    .theme-toggle {
-      min-inline-size: 44px;
-      min-block-size: 44px;
-    }
+  @media (max-width: 680px) {
+    select { width: 44px; padding: 0; opacity: 0; }
+    .theme-toggle:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; }
+    .icon-sun, .icon-moon { left: 5px; }
+    .chevron { right: 6px; }
   }
 </style>

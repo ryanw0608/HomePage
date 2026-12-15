@@ -13,7 +13,9 @@ On 2026-12-11 the owner retired the earlier **Terminal Luxe** direction ("浮夸
 a refined academic homepage with a genuinely comfortable reading experience; tasteful, purposeful
 animation may stay. Implemented as:
 
-- Themes follow the system by default; the header toggle pins light/dark (`yw-theme`). Tokens use
+- Since 2026-12-15, Auto uses the visitor's device clock (light from 06:00 until 18:00).
+  The header selector pins Light or Dark (`yw-theme`), and Auto clears the pin.
+  Without JavaScript the page follows the system colour scheme. Tokens use
   `light-dark()` in `src/styles/global.css`; warm paper / warm ink, one teal accent (matches the
   Arbora figure), warm secondary for venues.
 - Type: Source Serif 4 for names/titles/section heads, Inter for reading and UI, JetBrains Mono

@@ -59,6 +59,71 @@ const year = new Date().getFullYear();
     <link rel="icon" type="image/svg+xml" href={withBase("favicon.svg")} />
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fbfaf6" />
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#131716" />
+    <script is:inline>
+      // Resolve the visitor's theme before the first paint and before the
+      // campus background loads. CSS follows the OS when scripting is off.
+      (() => {
+        const key = "yw-theme";
+        const root = document.documentElement;
+        const tints = document.querySelectorAll('meta[name="theme-color"]');
+        const colors = { light: tints[0].content, dark: tints[1].content };
+        let mode = "auto";
+        let timer;
+        let picker;
+
+        function apply() {
+          clearTimeout(timer);
+          const now = new Date();
+          const hour = now.getHours();
+          const theme = mode === "auto" ? (hour >= 6 && hour < 18 ? "light" : "dark") : mode;
+          if (root.dataset.theme !== theme) {
+            root.dataset.theme = theme;
+            for (const tint of tints) tint.content = colors[theme];
+          }
+          if (root.dataset.themeMode !== mode) root.dataset.themeMode = mode;
+          if (picker && picker.value !== mode) picker.value = mode;
+
+          // Use a fresh local clock on each minute boundary. This catches
+          // timezone and clock changes without running a timer in hidden tabs.
+          if (mode === "auto" && !document.hidden) {
+            timer = setTimeout(apply, 60000 - now.getTime() % 60000);
+          }
+        }
+
+        function restore() {
+          try {
+            const saved = localStorage.getItem(key);
+            mode = saved === "light" || saved === "dark" ? saved : "auto";
+          } catch {
+            // If storage is blocked, keep any choice made in this document.
+          }
+          apply();
+        }
+
+        restore();
+        document.addEventListener("DOMContentLoaded", () => {
+          picker = document.querySelector("[data-theme-toggle]");
+          if (!picker) return;
+          picker.value = mode;
+          picker.addEventListener("change", () => {
+            mode = picker.value;
+            try {
+              if (mode === "auto") localStorage.removeItem(key);
+              else localStorage.setItem(key, mode);
+            } catch {
+              // The choice still applies until the next navigation.
+            }
+            apply();
+          });
+        }, { once: true });
+        document.addEventListener("visibilitychange", apply);
+        window.addEventListener("focus", apply);
+        window.addEventListener("pageshow", (event) => event.persisted ? restore() : apply());
+        window.addEventListener("storage", (event) => {
+          if (event.key === key || event.key === null) restore();
+        });
+      })();
+    </script>
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content={ogType} />
@@ -107,37 +172,6 @@ const year = new Date().getFullYear();
         </script>
       )
     }
-    <script is:inline>
-      // Theme: an explicit choice (stored by the toggle) wins; otherwise
-      // follow the system and keep following it while the page is open.
-      (() => {
-        const root = document.documentElement;
-        const media = window.matchMedia("(prefers-color-scheme: dark)");
-        let stored = null;
-        try {
-          stored = window.localStorage?.getItem("yw-theme");
-        } catch {
-          stored = null;
-        }
-        if (stored === "light" || stored === "dark") {
-          root.dataset.theme = stored;
-          return;
-        }
-        const apply = () => {
-          root.dataset.theme = media.matches ? "dark" : "light";
-        };
-        apply();
-        media.addEventListener("change", () => {
-          let pinned = null;
-          try {
-            pinned = window.localStorage?.getItem("yw-theme");
-          } catch {
-            pinned = null;
-          }
-          if (!pinned) apply();
-        });
-      })();
-    </script>
   </head>
   <body class:list={{ "layout-reading": layout === "reading" }}>
     <a class="skip-link no-print" href="#main" lang="en">Skip to content</a>

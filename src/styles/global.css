@@ -11,8 +11,9 @@
 /*
  * Design tokens — a refined academic homepage.
  *
- * Warm paper / warm ink in two themes that follow the system by default
- * (the toggle pins one via data-theme). Serif display type (Source Serif 4)
+ * Warm paper / warm ink. SiteShell sets data-theme from the local clock
+ * or a manual preference. Without JS, use the system color scheme.
+ * Serif display type (Source Serif 4)
  * for names and titles, Inter for reading and UI, JetBrains Mono only for
  * code and small data (dates, counts). One accent — the teal of the Arbora
  * figure — plus a warm secondary for venues. Motion is short and purposeful.
