@@ -506,6 +506,34 @@ html.rd-aligning { overflow-anchor: none; }
   .rd .eqbox .katex-display > .katex {
     font-size: var(--rd-math-size, 1.21em);
   }
+
+  /* Keep the equation number in its own flex item. KaTeX groups the
+     expression into .base spans ending at outer relations and operators. */
+  .rd .rd-wrap-math .katex-display {
+    flex-shrink: 1;
+  }
+
+  .rd .rd-wrap-math .katex-html {
+    white-space: normal;
+    overflow-wrap: normal;
+    text-wrap: balance;
+    line-height: 1.8;
+  }
+
+  .rd .rd-wrap-math .katex-html > .base {
+    line-height: normal;
+  }
+
+  /* Also allow a break between function arguments, keeping the exponent
+     and its base together. Leave the source TeX and MathML untouched. */
+  .rd .rd-wrap-math .katex-html > .base:has(> .mop + .mopen):has(> .mpunct) {
+    display: inline;
+  }
+
+  .rd .rd-wrap-math .katex-html > .base > .mpunct::after {
+    content: "\200b";
+    white-space: normal;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -743,7 +771,8 @@ html.rd-aligning { overflow-anchor: none; }
 }
 
 /* Also hide the zoom control that reading.ts adds outside the diagram. */
-.rd :is(.svgwrap.narrow, .rd-zoomable:has(> .svgwrap.narrow)) {
+.rd .svgwrap.narrow,
+.rd .rd-zoomable:has(> .svgwrap.narrow) {
   display: none;
 }
 
@@ -752,8 +781,12 @@ html.rd-aligning { overflow-anchor: none; }
     display: none;
   }
 
-  .rd :is(.svgwrap.narrow, .rd-zoomable:has(> .svgwrap.narrow)) {
+  .rd .svgwrap.narrow {
     display: block;
+  }
+
+  .rd .rd-zoomable:has(> .svgwrap.narrow) {
+    display: grid;
   }
 }
 
@@ -1363,7 +1396,21 @@ html.rd-aligning { overflow-anchor: none; }
 
 /* ---------- figure zoom (reading.ts) ---------- */
 .rd .rd-zoomable {
-  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+
+/* Keep controls and any overflow hint outside the drawing at every size. */
+.rd .rd-zoomable > :is(.svgwrap, img, svg) {
+  grid-column: 1 / -1;
+  grid-row: 2;
+}
+
+.rd .rd-zoomable > .rd-scroll-hint {
+  grid-column: 1;
+  grid-row: 1;
+  margin: 0;
 }
 
 .rd :is(.panel, .orig-body) > .rd-zoomable {
@@ -1375,30 +1422,23 @@ html.rd-aligning { overflow-anchor: none; }
   margin-inline: auto;
 }
 
-/* Shown on hover and keyboard focus; on touch screens the figure itself is
-   the tap target, so the button stays out of the drawing. */
 .rd .rd-zoom-btn {
-  position: absolute;
-  top: 6px;
-  right: 6px;
-  z-index: 1;
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border: 1px solid var(--edge);
-  border-radius: 8px;
-  background: var(--raised);
-  padding: 0;
-  color: var(--fg);
+  grid-column: 2;
+  grid-row: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 34px;
+  padding-inline: 0.375rem;
+  border-radius: 6px;
+  color: var(--accent);
+  font: 500 0.8125rem/1.4 var(--font-sans);
   cursor: zoom-in;
-  opacity: 0;
-  transition: opacity 140ms ease;
 }
 
-.rd .rd-zoomable:hover > .rd-zoom-btn,
+.rd .rd-zoom-btn:hover,
 .rd .rd-zoom-btn:focus-visible {
-  opacity: 1;
+  background: var(--surface);
 }
 
 .rd .rd-zoom-btn svg {
@@ -1410,8 +1450,7 @@ html.rd-aligning { overflow-anchor: none; }
 
 @media (pointer: coarse) {
   .rd .rd-zoom-btn {
-    width: 44px;
-    height: 44px;
+    min-height: 44px;
   }
 }
 
