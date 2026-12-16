@@ -13,8 +13,11 @@ On 2026-12-11 the owner retired the earlier **Terminal Luxe** direction ("浮夸
 a refined academic homepage with a genuinely comfortable reading experience; tasteful, purposeful
 animation may stay. Implemented as:
 
-- Since 2026-12-15, Auto uses the visitor's device clock (light from 06:00 until 18:00).
-  The header selector pins Light or Dark (`yw-theme`), and Auto clears the pin.
+- Since 2026-12-16, Auto follows the colour scheme the visitor's device or browser is set to
+  (`prefers-color-scheme`), and keeps following it while the page is open. The owner rejected the
+  local-clock rule of 2026-12-15: the theme must not be decided separately from the device.
+  The header selector pins Light or Dark (`yw-theme-v2`), and Auto clears the pin. Pins saved
+  under the old `yw-theme` key are dropped.
   Without JavaScript the page follows the system colour scheme. Tokens use
   `light-dark()` in `src/styles/global.css`; warm paper / warm ink, one teal accent (matches the
   Arbora figure), warm secondary for venues.
