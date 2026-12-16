@@ -61,37 +61,33 @@ const year = new Date().getFullYear();
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#131716" />
     <script is:inline>
       // Resolve the visitor's theme before the first paint and before the
-      // campus background loads. CSS follows the OS when scripting is off.
+      // campus background loads. Auto follows the colour scheme the device
+      // or browser is set to; the header selector can pin Light or Dark.
+      // CSS follows the same setting when scripting is off.
       (() => {
-        const key = "yw-theme";
+        // "yw-theme" held pins from the old two-state button, which had no
+        // way back to Auto. Those are dropped so Auto is the default again.
+        const key = "yw-theme-v2";
         const root = document.documentElement;
+        const system = window.matchMedia("(prefers-color-scheme: dark)");
         const tints = document.querySelectorAll('meta[name="theme-color"]');
         const colors = { light: tints[0].content, dark: tints[1].content };
         let mode = "auto";
-        let timer;
         let picker;
 
         function apply() {
-          clearTimeout(timer);
-          const now = new Date();
-          const hour = now.getHours();
-          const theme = mode === "auto" ? (hour >= 6 && hour < 18 ? "light" : "dark") : mode;
-          if (root.dataset.theme !== theme) {
-            root.dataset.theme = theme;
-            for (const tint of tints) tint.content = colors[theme];
-          }
+          const theme = mode === "auto" ? (system.matches ? "dark" : "light") : mode;
+          if (root.dataset.theme !== theme) root.dataset.theme = theme;
+          // In Auto the two media-scoped tints already track the system.
+          tints[0].content = mode === "auto" ? colors.light : colors[theme];
+          tints[1].content = mode === "auto" ? colors.dark : colors[theme];
           if (root.dataset.themeMode !== mode) root.dataset.themeMode = mode;
           if (picker && picker.value !== mode) picker.value = mode;
-
-          // Use a fresh local clock on each minute boundary. This catches
-          // timezone and clock changes without running a timer in hidden tabs.
-          if (mode === "auto" && !document.hidden) {
-            timer = setTimeout(apply, 60000 - now.getTime() % 60000);
-          }
         }
 
         function restore() {
           try {
+            localStorage.removeItem("yw-theme");
             const saved = localStorage.getItem(key);
             mode = saved === "light" || saved === "dark" ? saved : "auto";
           } catch {
@@ -116,8 +112,9 @@ const year = new Date().getFullYear();
             apply();
           });
         }, { once: true });
-        document.addEventListener("visibilitychange", apply);
-        window.addEventListener("focus", apply);
+        // Follow the device when its setting changes, including a scheduled
+        // switch at sunset, while the page stays open.
+        system.addEventListener("change", apply);
         window.addEventListener("pageshow", (event) => event.persisted ? restore() : apply());
         window.addEventListener("storage", (event) => {
           if (event.key === key || event.key === null) restore();

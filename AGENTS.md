@@ -44,8 +44,8 @@ Do not add a generic UI kit. The visual system must be custom enough to signal s
 ## Frontend Quality Bar
 
 The active visual direction (owner decision 2026-12-11, replacing Terminal Luxe) is a **refined
-academic homepage**: light/dark themes based on device local time (updated 2026-12-15,
-system fallback without JS), Source Serif 4 display type, Inter for
+academic homepage**: light/dark themes that follow the device's own colour-scheme setting (owner decision
+2026-12-16, replacing the local-clock rule of 2026-12-15; same behaviour without JS), Source Serif 4 display type, Inter for
 reading, JetBrains Mono only for code and small data, one teal accent, generous whitespace, and
 short purposeful motion (entry fade-up, hover feedback, the Arbora figure animation). See the
 Current Mandate section of `CLAUDE.md` for the full list.
