@@ -709,6 +709,20 @@ html.rd-aligning { overflow-anchor: none; }
   --tag: var(--tk-cyan);
 }
 
+/* Reading level of a paragraph: "重点" (read closely) / "可略读" (skim). */
+.rd .lv {
+  margin: 0 0 6px;
+}
+
+.rd .lv .tag {
+  margin-left: 0;
+}
+
+.rd .tag.core {
+  --tag: var(--tk-yellow);
+  font-weight: 600;
+}
+
 .rd .lbl {
   display: inline-block;
   margin-right: 6px;
@@ -1147,6 +1161,32 @@ html.rd-aligning { overflow-anchor: none; }
 
 .rd .board li::marker {
   color: var(--accent-2);
+}
+
+/* Self-test questions: the answer stays folded until asked for. Plain themed
+   text, unlike details.orig, which holds a figure on a light plate. */
+.rd .board details.qa {
+  max-inline-size: 48em;
+  margin: 6px 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.rd .board details.qa > summary {
+  padding: 7px 12px;
+  color: var(--fg);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.rd .board details.qa[open] > summary {
+  border-bottom: 1px solid var(--line);
+}
+
+.rd .board details.qa > p {
+  margin: 0;
+  padding: 8px 12px 10px;
 }
 
 .rd .board table th {
