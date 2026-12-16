@@ -10,11 +10,6 @@
       "label": "速览"
     },
     {
-      "href": "#sec-front",
-      "n": "",
-      "label": "前置"
-    },
-    {
       "href": "#sec-abs",
       "n": "",
       "label": "摘要"
@@ -67,7 +62,7 @@
     {
       "href": "#overview",
       "n": "",
-      "label": "总览"
+      "label": "回顾"
     }
   ],
   "legend": [
