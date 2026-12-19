@@ -1,0 +1,20 @@
+---
+title: "Relaxed Recursive Transformers: Effective Parameter Sharing with Layer-wise LoRA"
+description: "逐段读懂怎样把预训练层改成循环层，以及怎样在每轮结束处训练下一个词元预测。"
+summary: "共享同一组层后，怎样让模型少跑一轮也能预测？从两轮 Gemma 出发，对照第 3.7 节与附录 J，拆开训练时机、交叉熵权重和来自末轮的自蒸馏，再看逐层 LoRA 如何改变两个出口的表现。"
+tldr: "Small intermediate loss weights and self-distillation preserve final accuracy in a two-loop Gemma ablation, while layer-specific LoRA can improve the final prediction at the expense of the first exit."
+paperTitle: "Relaxed Recursive Transformers: Effective Parameter Sharing with Layer-wise LoRA"
+authors: ["Sangmin Bae","Adam Fisch","Hrayr Harutyunyan","Ziwei Ji","Seungyeon Kim","Tal Schuster"]
+year: 2024
+venue: "arXiv"
+date: "2026-12-19"
+updated: "2026-12-19"
+language: "mixed"
+primaryLanguage: "zh"
+status: "reviewed"
+area: "deep-learning"
+tags: ["transformers"]
+arxivId: "2410.20672"
+paperUrl: "https://arxiv.org/abs/2410.20672"
+format: "html"
+---
