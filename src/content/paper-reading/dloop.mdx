@@ -1,0 +1,20 @@
+---
+title: "DLoop: Looped Speculative Decoding"
+description: "小模型连续起草几段，大模型能否只验证一次？逐段对照 DLoop 的英文原文和中文译文，解释置信度门控与首末段监督。"
+summary: "DLoop 让起草模型沿自己的隐藏状态续写。结合式（4）和表 A7，比较只监督首末段与加上中间段交叉熵的效果，再看训练耗时、显存和解码速度如何变化。"
+tldr: "DLoop drafts several blocks before one verification. In its training ablation, supervising the first and last stages worked better than adding intermediate cross-entropy."
+paperTitle: "DLoop: Looped Speculative Decoding"
+authors: ["Geonmo Gu", "Byeongho Heo", "HeeJae Jun", "Yoohoon Kang", "Sangmin Lee", "Sangdoo Yun", "Dongyoon Han"]
+year: 2026
+venue: "arXiv"
+date: "2026-12-19"
+updated: "2026-12-19"
+language: "mixed"
+primaryLanguage: "zh"
+status: "reviewed"
+area: "efficient-inference"
+tags: ["speculative-decoding", "llm-serving"]
+arxivId: "2610.07659"
+paperUrl: "https://arxiv.org/abs/2610.07659v2"
+format: "html"
+---
