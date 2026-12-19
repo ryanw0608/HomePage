@@ -1,0 +1,20 @@
+---
+title: "Direct Mixture Optimization"
+paperTitle: "Direct Mixture Optimization: Your Looped Language Model is Secretly a Finite Mixture Model"
+description: "循环语言模型每一轮都预测下一个词元。先平均损失，还是先混合概率？两种做法给各轮的梯度权重不同。"
+summary: "用两轮预测算清 DMO 的损失和退出头梯度，对照两种循环结构的消融结果，再看退出后前瞻与键值缓存复用。含逐段中英对照、原图表及附录推导。"
+tldr: "Mixing probabilities before taking the log gives more prediction weight to loops that put more probability on the correct token."
+authors: ["Ziqi Wei", "Kexin Huang", "Leheng Sheng", "Junkang Wu", "Jiancan Wu", "Xiang Wang"]
+year: 2026
+venue: "arXiv"
+date: "2026-12-19"
+updated: "2026-12-19"
+language: "mixed"
+primaryLanguage: "zh"
+status: "reviewed"
+area: "deep-learning"
+tags: ["transformers"]
+arxivId: "2612.14712"
+paperUrl: "https://arxiv.org/abs/2612.14712"
+format: "html"
+---
