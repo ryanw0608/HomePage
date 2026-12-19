@@ -1,7 +1,7 @@
 ---
 title: "Efficient and Robust Drafting with Multi-Token Prediction"
-description: "逐段读 G-MTP 怎样复用四层草稿头和主干缓存，以及三步蒸馏如何让草稿跟上微调后的主干。"
-summary: "用原图、公式和对照实验区分草稿层数与预测步数，比较联合微调和两阶段蒸馏，并解释为什么块效率提高时解码反而可能变慢。"
+description: "逐段读 G-MTP 怎样在每个起草步复用同一个四层 drafter、直接读主干的 KV 缓存，以及在三个前瞻步上做蒸馏怎样让 drafter 跟上微调后的主干。"
+summary: "用原图、公式和对照实验区分 drafter 层数与预测步数，比较联合微调和两阶段蒸馏，并解释为什么块效率提高时解码反而可能变慢。"
 tldr: "G-MTP reuses one four-layer drafter across steps and distills the adapted target distribution at three successive positions to recover block efficiency."
 paperTitle: "Efficient and Robust Drafting with Multi-Token Prediction"
 authors: ["Filippo Galgani", "Ziwei Ji", "Omri Homburger", "Ganesh Jawahar", "Michelle Ramanovich", "Ivan Korotkov", "Luciano Martins", "Utku Evci", "Edouard Yvinec", "Pooja Consul", "Vivek Kumar", "Tal Schuster"]
