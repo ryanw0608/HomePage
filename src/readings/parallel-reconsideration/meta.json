@@ -1,0 +1,140 @@
+{
+  "source": "Give the Drafter a Second Chance to Guess: Parallel Reconsideration for Speculative Decoding.html",
+  "title": "Give the Drafter a Second Chance to Guess: Parallel Reconsideration for Speculative Decoding",
+  "kicker": "arXiv · 2611.05724v1 2026-11-03 · cs.LG",
+  "byline": "Hoang Anh Duy Le · Huibing Dong · Alireza Khadem · Ziteng Sun · Xiang Song · Yizheng Huang · Soroush Radpour · Anshumali Shrivastava · Ye He",
+  "toc": [
+    {
+      "href": "#digest",
+      "n": "",
+      "label": "速览"
+    },
+    {
+      "href": "#sec-abs",
+      "n": "",
+      "label": "摘要"
+    },
+    {
+      "href": "#sec-1",
+      "n": "1",
+      "label": "引言"
+    },
+    {
+      "href": "#sec-2",
+      "n": "2",
+      "label": "背景与动机"
+    },
+    {
+      "href": "#sec-3",
+      "n": "3",
+      "label": "并行复议"
+    },
+    {
+      "href": "#sec-4",
+      "n": "4",
+      "label": "如何训练并行复议"
+    },
+    {
+      "href": "#sec-5",
+      "n": "5",
+      "label": "推理时如何构建草稿树"
+    },
+    {
+      "href": "#sec-6",
+      "n": "6",
+      "label": "实验"
+    },
+    {
+      "href": "#sec-7",
+      "n": "7",
+      "label": "相关工作"
+    },
+    {
+      "href": "#sec-8",
+      "n": "8",
+      "label": "结论"
+    },
+    {
+      "href": "#overview",
+      "n": "",
+      "label": "参考文献"
+    },
+    {
+      "href": "#sec-A",
+      "n": "A",
+      "label": "并行复议的细节"
+    },
+    {
+      "href": "#sec-B",
+      "n": "B",
+      "label": "训练细节"
+    },
+    {
+      "href": "#sec-C",
+      "n": "C",
+      "label": "推理算法细节"
+    },
+    {
+      "href": "#sec-D",
+      "n": "D",
+      "label": "实验细节"
+    },
+    {
+      "href": "#sec-E",
+      "n": "E",
+      "label": "相关工作详述"
+    },
+    {
+      "href": "#sec-F",
+      "n": "F",
+      "label": "实现细节"
+    },
+    {
+      "href": "#sec-G",
+      "n": "G",
+      "label": "局限"
+    },
+    {
+      "href": "#sec-H",
+      "n": "H",
+      "label": "合批前向的实测开销"
+    },
+    {
+      "href": "#sec-I",
+      "n": "I",
+      "label": "两个预测头的监督"
+    },
+    {
+      "href": "#sec-J",
+      "n": "J",
+      "label": "边际熵与逐位置熵"
+    }
+  ],
+  "legend": [
+    {
+      "className": "hl-claim",
+      "label": "主张",
+      "description": "核心主张 / 结论"
+    },
+    {
+      "className": "hl-term",
+      "label": "概念",
+      "description": "关键概念 / 术语"
+    },
+    {
+      "className": "hl-evid",
+      "label": "证据",
+      "description": "证据 / 数据 / 例子"
+    },
+    {
+      "className": "hl-limit",
+      "label": "限定",
+      "description": "限定条件 / 局限 / 易错点"
+    },
+    {
+      "className": "hl-meth",
+      "label": "方法",
+      "description": "方法 / 机制"
+    }
+  ]
+}
