@@ -1,0 +1,115 @@
+{
+  "source": "A Fusion of Minds Multi-Teacher On-Policy Distillation across Dynamic Depth.html",
+  "title": "A Fusion of Minds: Multi-Teacher On-Policy Distillation across Dynamic Depth",
+  "kicker": "arXiv:2612.28238v1 [cs.CL] · 2026-12-17 · Project Page",
+  "byline": "Runyang You, Zhiyuan Liu, Juntao Cheng, Tiezheng Yu, Yongqi Li, Wenjie Li",
+  "toc": [
+    {
+      "href": "#digest",
+      "n": "00",
+      "label": "速览"
+    },
+    {
+      "href": "#sec-abs",
+      "n": "",
+      "label": "摘要"
+    },
+    {
+      "href": "#overview",
+      "n": "",
+      "label": "图 1 总览"
+    },
+    {
+      "href": "#sec-1",
+      "n": "1",
+      "label": "引言"
+    },
+    {
+      "href": "#sec-2",
+      "n": "2",
+      "label": "多教师蒸馏与逐层差距"
+    },
+    {
+      "href": "#sec-3",
+      "n": "3",
+      "label": "方法"
+    },
+    {
+      "href": "#sec-4",
+      "n": "4",
+      "label": "实验设置"
+    },
+    {
+      "href": "#sec-5",
+      "n": "5",
+      "label": "主要结果"
+    },
+    {
+      "href": "#sec-6",
+      "n": "6",
+      "label": "选层、目标与专家权重"
+    },
+    {
+      "href": "#sec-7",
+      "n": "7",
+      "label": "相关工作"
+    },
+    {
+      "href": "#sec-8",
+      "n": "8",
+      "label": "结论"
+    },
+    {
+      "href": "#sec-refs",
+      "n": "",
+      "label": "参考文献"
+    },
+    {
+      "href": "#sec-A",
+      "n": "A",
+      "label": "训练细节与 Fisher 几何"
+    },
+    {
+      "href": "#sec-B",
+      "n": "B",
+      "label": "实验设置与评测流程"
+    },
+    {
+      "href": "#sec-C",
+      "n": "C",
+      "label": "补充分析与对比"
+    },
+    {
+      "href": "#sec-D",
+      "n": "D",
+      "label": "完整基准结果"
+    }
+  ],
+  "legend": [
+    {
+      "className": "hl-claim",
+      "label": "主张",
+      "description": "核心主张 / 结论"
+    },
+    {
+      "className": "hl-term",
+      "label": "概念",
+      "description": "关键概念 / 术语"
+    },
+    {
+      "className": "hl-evid",
+      "label": "证据",
+      "description": "证据 / 数据 / 例子"
+    },
+    {
+      "className": "hl-limit",
+      "label": "限定",
+      "description": "限定条件 / 局限 / 易错点"
+    },
+    {
+      "className": "hl-meth",
+      "label": "方法",
+      "description": "方法 / 机制"
+    }
+  ]
+}
