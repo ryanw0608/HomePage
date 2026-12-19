@@ -1,0 +1,105 @@
+{
+  "source": "Efficient and Robust Drafting with Multi-Token Prediction.html",
+  "title": "Efficient and Robust Drafting with Multi-Token Prediction",
+  "kicker": "arXiv:2611.25813v1 · cs.CL · 2026-11-19 · Google",
+  "byline": "Filippo Galgani, Ziwei Ji, Omri Homburger, Ganesh Jawahar, Michelle Ramanovich, Ivan Korotkov, Luciano Martins, Utku Evci, Edouard Yvinec, Pooja Consul, Vivek Kumar, Tal Schuster",
+  "toc": [
+    {
+      "href": "#digest",
+      "n": "00",
+      "label": "速览"
+    },
+    {
+      "href": "#sec-abs",
+      "n": "",
+      "label": "摘要"
+    },
+    {
+      "href": "#sec-1",
+      "n": "1",
+      "label": "引言"
+    },
+    {
+      "href": "#sec-2",
+      "n": "2",
+      "label": "相关工作"
+    },
+    {
+      "href": "#sec-3",
+      "n": "3",
+      "label": "方法与架构"
+    },
+    {
+      "href": "#sec-4",
+      "n": "4",
+      "label": "实验结果"
+    },
+    {
+      "href": "#sec-5",
+      "n": "5",
+      "label": "领域适配"
+    },
+    {
+      "href": "#sec-6",
+      "n": "6",
+      "label": "讨论与结论"
+    },
+    {
+      "href": "#overview",
+      "n": "",
+      "label": "参考文献"
+    },
+    {
+      "href": "#sec-a",
+      "n": "A",
+      "label": "附录"
+    },
+    {
+      "href": "#sec-a1",
+      "n": "A.1",
+      "label": "前瞻长度与批大小"
+    },
+    {
+      "href": "#sec-a2",
+      "n": "A.2",
+      "label": "端侧测量"
+    },
+    {
+      "href": "#sec-a3",
+      "n": "A.3",
+      "label": "领域微调细节"
+    },
+    {
+      "href": "#sec-a32",
+      "n": "A.3.2",
+      "label": "训练目标与领域适配"
+    }
+  ],
+  "legend": [
+    {
+      "className": "hl-claim",
+      "label": "主张",
+      "description": "核心主张 / 结论"
+    },
+    {
+      "className": "hl-term",
+      "label": "概念",
+      "description": "关键概念 / 术语"
+    },
+    {
+      "className": "hl-evid",
+      "label": "证据",
+      "description": "证据 / 数据 / 例子"
+    },
+    {
+      "className": "hl-limit",
+      "label": "限定",
+      "description": "限定条件 / 局限 / 易错点"
+    },
+    {
+      "className": "hl-meth",
+      "label": "方法",
+      "description": "方法 / 机制"
+    }
+  ]
+}
