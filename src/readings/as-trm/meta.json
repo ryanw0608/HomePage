@@ -1,0 +1,145 @@
+{
+  "source": "Adaptive Supervision Helps Tiny Recursive Models Learn Better.html",
+  "title": "Adaptive Supervision Helps Tiny Recursive Models Learn Better",
+  "kicker": "arXiv:2612.19383v1 · cs.LG · 2026-12-11 · Preprint",
+  "byline": "Zhe Wang · Siqi Liu · Linyi Li / Simon Fraser University · RBC Borealis",
+  "toc": [
+    {
+      "href": "#digest",
+      "n": "00",
+      "label": "速览"
+    },
+    {
+      "href": "#sec-abs",
+      "n": "",
+      "label": "摘要"
+    },
+    {
+      "href": "#sec-1",
+      "n": "1",
+      "label": "引言"
+    },
+    {
+      "href": "#sec-2",
+      "n": "2",
+      "label": "相关工作"
+    },
+    {
+      "href": "#sec-3",
+      "n": "3",
+      "label": "TRM"
+    },
+    {
+      "href": "#sec-4",
+      "n": "4",
+      "label": "自适应监督"
+    },
+    {
+      "href": "#sec-5",
+      "n": "5",
+      "label": "实验"
+    },
+    {
+      "href": "#sec-6",
+      "n": "6",
+      "label": "讨论"
+    },
+    {
+      "href": "#sec-7",
+      "n": "7",
+      "label": "结论"
+    },
+    {
+      "href": "#sec-refs",
+      "n": "",
+      "label": "参考文献"
+    },
+    {
+      "href": "#overview",
+      "n": "",
+      "label": "附录目录"
+    },
+    {
+      "href": "#sec-A",
+      "n": "A",
+      "label": "相关方法"
+    },
+    {
+      "href": "#sec-B",
+      "n": "B",
+      "label": "递归与回传"
+    },
+    {
+      "href": "#sec-C",
+      "n": "C",
+      "label": "实验细节"
+    },
+    {
+      "href": "#sec-C.1",
+      "n": "C.1",
+      "label": "任务示例"
+    },
+    {
+      "href": "#sec-C.2",
+      "n": "C.2",
+      "label": "构造关注集"
+    },
+    {
+      "href": "#sec-C.3",
+      "n": "C.3",
+      "label": "基线"
+    },
+    {
+      "href": "#sec-C.4",
+      "n": "C.4",
+      "label": "超参数与计算资源"
+    },
+    {
+      "href": "#sec-C.5",
+      "n": "C.5",
+      "label": "补充消融"
+    },
+    {
+      "href": "#sec-C.6",
+      "n": "C.6",
+      "label": "实验分析细节"
+    },
+    {
+      "href": "#sec-C.7",
+      "n": "C.7",
+      "label": "适用范围"
+    },
+    {
+      "href": "#sec-D",
+      "n": "D",
+      "label": "失败实验"
+    }
+  ],
+  "legend": [
+    {
+      "className": "hl-claim",
+      "label": "主张",
+      "description": "核心主张 / 结论"
+    },
+    {
+      "className": "hl-term",
+      "label": "概念",
+      "description": "关键概念 / 术语"
+    },
+    {
+      "className": "hl-evid",
+      "label": "证据",
+      "description": "证据 / 数据 / 例子"
+    },
+    {
+      "className": "hl-limit",
+      "label": "限定",
+      "description": "限定条件 / 局限 / 易错点"
+    },
+    {
+      "className": "hl-meth",
+      "label": "方法",
+      "description": "方法 / 机制"
+    }
+  ]
+}
