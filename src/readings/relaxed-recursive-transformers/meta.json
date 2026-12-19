@@ -1,0 +1,145 @@
+{
+  "source": "Relaxed Recursive Transformers: Effective Parameter Sharing with Layer-wise LoRA.html",
+  "title": "Relaxed Recursive Transformers: Effective Parameter Sharing with Layer-wise LoRA",
+  "kicker": "arXiv:2410.20672v3 · cs.CL · 2025-02-28",
+  "byline": "Sangmin Bae · Adam Fisch · Hrayr Harutyunyan · Ziwei Ji · Seungyeon Kim · Tal Schuster",
+  "toc": [
+    {
+      "href": "#digest",
+      "n": "",
+      "label": "速览"
+    },
+    {
+      "href": "#sec-abs",
+      "n": "",
+      "label": "摘要"
+    },
+    {
+      "href": "#S1",
+      "n": "1",
+      "label": "引言"
+    },
+    {
+      "href": "#overview",
+      "n": "",
+      "label": "结构概览"
+    },
+    {
+      "href": "#S2",
+      "n": "2",
+      "label": "方法"
+    },
+    {
+      "href": "#S3",
+      "n": "3",
+      "label": "实验"
+    },
+    {
+      "href": "#S3.SS7",
+      "n": "3.7",
+      "label": "早退训练"
+    },
+    {
+      "href": "#S3.SS8",
+      "n": "3.8",
+      "label": "模拟加速"
+    },
+    {
+      "href": "#S4",
+      "n": "4",
+      "label": "相关工作"
+    },
+    {
+      "href": "#S5",
+      "n": "5",
+      "label": "结论"
+    },
+    {
+      "href": "#refs",
+      "n": "",
+      "label": "参考文献"
+    },
+    {
+      "href": "#A1",
+      "n": "A",
+      "label": "结构"
+    },
+    {
+      "href": "#A2",
+      "n": "B",
+      "label": "共享方式"
+    },
+    {
+      "href": "#A3",
+      "n": "C",
+      "label": "初始化示例"
+    },
+    {
+      "href": "#A4",
+      "n": "D",
+      "label": "预训练"
+    },
+    {
+      "href": "#A5",
+      "n": "E",
+      "label": "设置"
+    },
+    {
+      "href": "#A6",
+      "n": "F",
+      "label": "初始化消融"
+    },
+    {
+      "href": "#A7",
+      "n": "G",
+      "label": "松弛消融"
+    },
+    {
+      "href": "#A8",
+      "n": "H",
+      "label": "前缀微调"
+    },
+    {
+      "href": "#A9",
+      "n": "I",
+      "label": "蒸馏"
+    },
+    {
+      "href": "#A10",
+      "n": "J",
+      "label": "早退消融"
+    },
+    {
+      "href": "#A11",
+      "n": "K",
+      "label": "吞吐量"
+    }
+  ],
+  "legend": [
+    {
+      "className": "hl-claim",
+      "label": "主张",
+      "description": "核心主张 / 结论"
+    },
+    {
+      "className": "hl-term",
+      "label": "概念",
+      "description": "关键概念 / 术语"
+    },
+    {
+      "className": "hl-evid",
+      "label": "证据",
+      "description": "证据 / 数据 / 例子"
+    },
+    {
+      "className": "hl-limit",
+      "label": "限定",
+      "description": "限定条件 / 局限 / 易错点"
+    },
+    {
+      "className": "hl-meth",
+      "label": "方法",
+      "description": "方法 / 机制"
+    }
+  ]
+}
