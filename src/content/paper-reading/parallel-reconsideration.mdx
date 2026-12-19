@@ -1,7 +1,7 @@
 ---
 title: "Give the Drafter a Second Chance to Guess: Parallel Reconsideration for Speculative Decoding"
-description: "并行复议怎样让草稿模型在没把握的位置再猜一次？从停止概率、各深度的损失，到草稿树的筛选与验证。"
-summary: "首次预测和复议都预测同一个词元。逐段读懂作者怎样分配监督、控制梯度和复用解码层，再对照加宽草稿树、加一层和删去训练组件的结果。"
+description: "并行复议怎样让 drafter 在没把握的位置再猜一次？从停止概率、各深度的损失，到草稿树的筛选与验证。"
+summary: "首次预测和复议都预测同一个词元。逐段读懂作者怎样分配监督、控制梯度和复用解码层，再对照加宽草稿树、加一层和去掉自查询或平衡项的结果。"
 tldr: "Parallel Reconsideration batches extra guesses with ordinary drafting. The first prediction receives full supervision, while later passes are weighted by their halting probabilities."
 paperTitle: "Give the Drafter a Second Chance to Guess: Parallel Reconsideration for Speculative Decoding"
 authors: ["Hoang Anh Duy Le", "Huibing Dong", "Alireza Khadem", "Ziteng Sun", "Xiang Song", "Yizheng Huang", "Soroush Radpour", "Anshumali Shrivastava", "Ye He"]
