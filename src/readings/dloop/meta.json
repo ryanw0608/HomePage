@@ -1,0 +1,145 @@
+{
+  "source": "DLoop: Looped Speculative Decoding.html",
+  "title": "DLoop: Looped Speculative Decoding",
+  "kicker": "arXiv:2610.07659v2 [cs.CL] · 2026-10-21 · PDF",
+  "byline": "Geonmo Gu, Byeongho Heo, HeeJae Jun, Yoohoon Kang, Sangmin Lee, Sangdoo Yun, Dongyoon Han",
+  "toc": [
+    {
+      "href": "#digest",
+      "n": "00",
+      "label": "速览"
+    },
+    {
+      "href": "#sec-abs",
+      "n": "",
+      "label": "摘要"
+    },
+    {
+      "href": "#sec-1",
+      "n": "1",
+      "label": "引言"
+    },
+    {
+      "href": "#sec-2",
+      "n": "2",
+      "label": "相关工作"
+    },
+    {
+      "href": "#sec-3",
+      "n": "3",
+      "label": "循环式投机解码"
+    },
+    {
+      "href": "#sec-32",
+      "n": "3.2",
+      "label": "置信度门控起草循环"
+    },
+    {
+      "href": "#sec-33",
+      "n": "3.3",
+      "label": "循环感知训练"
+    },
+    {
+      "href": "#sec-4",
+      "n": "4",
+      "label": "实验"
+    },
+    {
+      "href": "#sec-42",
+      "n": "4.2",
+      "label": "实验结果"
+    },
+    {
+      "href": "#sec-5",
+      "n": "5",
+      "label": "结论"
+    },
+    {
+      "href": "#sec-refs",
+      "n": "",
+      "label": "参考文献"
+    },
+    {
+      "href": "#sec-A",
+      "n": "A",
+      "label": "附录"
+    },
+    {
+      "href": "#overview",
+      "n": "",
+      "label": "附录目录"
+    },
+    {
+      "href": "#sec-A1",
+      "n": "A.1",
+      "label": "评测流程"
+    },
+    {
+      "href": "#sec-A2",
+      "n": "A.2",
+      "label": "分基准结果"
+    },
+    {
+      "href": "#sec-A3",
+      "n": "A.3",
+      "label": "并发服务吞吐量"
+    },
+    {
+      "href": "#sec-A4",
+      "n": "A.4",
+      "label": "起草段数与验证次数的变化"
+    },
+    {
+      "href": "#sec-A5",
+      "n": "A.5",
+      "label": "不同段数的单轮开销"
+    },
+    {
+      "href": "#sec-A6",
+      "n": "A.6",
+      "label": "起草循环示例"
+    },
+    {
+      "href": "#sec-A7",
+      "n": "A.7",
+      "label": "门控与训练"
+    },
+    {
+      "href": "#sec-A73",
+      "n": "A.7.3",
+      "label": "起草段监督"
+    },
+    {
+      "href": "#sec-A8",
+      "n": "A.8",
+      "label": "长度对比"
+    }
+  ],
+  "legend": [
+    {
+      "className": "hl-claim",
+      "label": "主张",
+      "description": "核心主张 / 结论"
+    },
+    {
+      "className": "hl-term",
+      "label": "概念",
+      "description": "关键概念 / 术语"
+    },
+    {
+      "className": "hl-evid",
+      "label": "证据",
+      "description": "证据 / 数据 / 例子"
+    },
+    {
+      "className": "hl-limit",
+      "label": "限定",
+      "description": "限定条件 / 局限 / 易错点"
+    },
+    {
+      "className": "hl-meth",
+      "label": "方法",
+      "description": "方法 / 机制"
+    }
+  ]
+}
