@@ -1,0 +1,19 @@
+---
+title: "Loop-Distill: Refining Information Flow in Diffusion Language Models"
+paperTitle: "Loop-Distill: Refining Information Flow in Diffusion Language Models"
+description: "分块扩散模型的浅层何时该向循环教师学习？中英逐段对照，附损失门控、循环选层和消融结果图解。"
+summary: "同一个模型在训练时多算几次浅层，只有掩码预测变好时，学生才模仿这些层的隐藏状态。逐段对照论文和附录，拆解损失权重、停止梯度、监督位置及训练代价。"
+tldr: "Loop-Distill uses a shared-weight teacher that repeats shallow layers during training and supervises masked states only when its reconstruction loss beats the student's."
+authors: ["Tieyuan Chen", "Huabin Liu", "Ruiqi Liang", "Shijie Li", "Xuyang Zhang", "Yang Hu", "Weiyao Lin", "Jianguo Li"]
+year: 2027
+venue: "ICLR"
+date: "2026-12-19"
+updated: "2026-12-19"
+language: "mixed"
+primaryLanguage: "zh"
+status: "reviewed"
+area: "efficient-inference"
+tags: ["transformers", "optimization"]
+paperUrl: "https://www.alphaxiv.org/abs/2612.loop-distill"
+format: "html"
+---
