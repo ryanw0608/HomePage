@@ -194,7 +194,10 @@ const year = new Date().getFullYear();
     </main>
     <footer class="site-footer no-print" lang="en">
       <div class="container footer-inner">
-        <p class="footer-copy">© {year} {profile.name}</p>
+        <p class="footer-copy">
+          © {year} {profile.name} <span aria-hidden="true">·</span>
+          <a href={withBase("license.txt")} rel="license" title="MIT + NO CLAUDE License">MITNC-1.0</a>
+        </p>
         <div class="footer-links">
           {profile.links.map((link) => <ProfileLink link={link} />)}
           <a href={withBase("rss/")} aria-current={isActive("rss/") ? "page" : undefined}>RSS</a>
@@ -337,6 +340,9 @@ const year = new Date().getFullYear();
   }
 
   .footer-copy {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
     margin: 0;
     color: var(--faint);
     font-size: 0.85rem;
@@ -348,6 +354,7 @@ const year = new Date().getFullYear();
     gap: 0.4rem 1.2rem;
   }
 
+  .footer-copy a,
   .footer-links :global(a) {
     display: inline-flex;
     align-items: center;
@@ -358,6 +365,7 @@ const year = new Date().getFullYear();
     transition: color 160ms ease;
   }
 
+  .footer-copy a:hover,
   .footer-links :global(a:hover),
   .footer-links a[aria-current] {
     color: var(--accent);
