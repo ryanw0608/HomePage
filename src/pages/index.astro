@@ -2,7 +2,6 @@
 import { getCollection } from "astro:content";
 
 import CampusIllustration from "@/components/CampusIllustration.astro";
-import PaperSketch from "@/components/PaperSketch.astro";
 import ProfileLink from "@/components/ProfileLink.astro";
 import PublicationEntry from "@/components/PublicationEntry.astro";
 import { profile } from "@/data/profile";
@@ -85,11 +84,6 @@ const icons: Record<string, string> = {
                 <p lang={row.tldr ? "en" : htmlLang(entry.data.language, entry.data.primaryLanguage)}>{row.tldr || row.summary}</p>
                 <a class="read-link" href={row.href}>Read notes <span aria-hidden="true">→</span></a>
               </div>
-              {entry.id === "attention-is-all-you-need" && (
-                <a class="note-sketch" href={row.href} aria-label={`Read ${row.title}`}>
-                  <PaperSketch subject="attention" />
-                </a>
-              )}
             </article>
           );
         })}
@@ -266,7 +260,6 @@ const icons: Record<string, string> = {
     gap: var(--gutter);
   }
   .news-list li { grid-template-columns: 7rem minmax(0, 1fr); }
-  .note-sketch { align-self: center; width: min(100%, 15.75rem); margin-left: auto; }
   .reading h3 {
     font: 560 clamp(1.35rem, 2.2vw, 1.65rem)/1.25 var(--font-serif);
     margin-top: 0.55rem;
@@ -304,7 +297,6 @@ const icons: Record<string, string> = {
     .contacts :global(a) { font-size: 0.85rem; gap: 0.25rem; }
     .block-head { margin-bottom: 1.05rem; gap: 1rem; }
     .reading, .news-list li { grid-template-columns: 1fr; gap: 0.5rem; }
-    .note-sketch { display: none; }
     .reading h3 { font-size: 1.35rem; }
     .reading time, .news-list time { font-size: 0.77rem; }
   }

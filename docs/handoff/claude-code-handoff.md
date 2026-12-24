@@ -68,13 +68,11 @@ Owner decisions this session:
   `python3 -m http.server`), then the Playwright `chrome-headless-shell` in `~/.cache/ms-playwright`
   with `--no-sandbox --force-prefers-reduced-motion --blink-settings=preferredColorScheme=0|1
   --screenshot` (the browser-use MCP's Chromium crashes on this server).
-- **Paper readings are imported HTML rendered by the site.** The owner's reading page for
-  Attention Is All You Need (`~/reading/attention/`, reading excerpts + translation + notes; owner
-  decided it may be published) *is* the entry at `/paper-reading/attention-is-all-you-need/`; the
-  old short MDX note was dropped. After a Lody "master" review of the first version (pasted the
-  page as-is), the owner chose the "site renders it" approach so every future reading fits the
-  site with one command: `npm run import-reading` + `ReadingLayout` + `src/styles/reading.css`
-  (see `docs/authoring.md` → Paper readings). The generator in `~/reading/` was not changed.
+- **Paper readings are imported HTML rendered by the site.** The owner retired the
+  Attention Is All You Need test entry on 2026-12-24. Its source remains in
+  `~/reading/attention/`. Use DLoop for live reading checks.
+  Import new notes with `npm run import-reading`. The site renders them with
+  `ReadingLayout` and `src/styles/reading.css` (see `docs/authoring.md` → Paper readings).
   Owner: no special name/badge for these pages in the UI; CDN reachability in China to be
   tested later (the page itself no longer loads anything external).
 - **Overnight pass 2026-12-11 → 12 (owner asleep, authorized "optimize everything"; push still

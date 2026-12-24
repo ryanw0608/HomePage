@@ -64,7 +64,7 @@ Check these routes under `/HomePage/` in the local preview and after deployment.
 - `/HomePage/`
 - `/HomePage/publications/`
 - `/HomePage/paper-reading/`
-- `/HomePage/paper-reading/attention-is-all-you-need/`
+- `/HomePage/paper-reading/dloop/`
 - `/HomePage/about/`
 - `/HomePage/stats/` (`noindex` while `site.siteApi` is empty)
 - `/HomePage/404.html`

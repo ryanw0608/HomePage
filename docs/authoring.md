@@ -57,7 +57,7 @@ generator has to change. The owner decided (2026-12-11) these reading excerpts m
 2. Import the page (re-run whenever the source page is regenerated):
 
    ```bash
-   npm run import-reading -- attention-is-all-you-need "/home/ryanw/reading/attention/Attention Is All You Need.html"
+   npm run import-reading -- example-note "$HOME/reading/example-note/paper.html"
    ```
 
 What the import does (`scripts/import-reading.mjs`):
