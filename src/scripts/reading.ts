@@ -83,6 +83,20 @@ export function initReading(): void {
   const behavior = (): ScrollBehavior => (reduce.matches ? "auto" : "smooth");
   let navH = 48;
 
+  const key = root.querySelector<HTMLButtonElement>(".rd-key button");
+  if (key) {
+    key.hidden = false;
+    const closeKey = () => { key.ariaExpanded = "false"; };
+    key.addEventListener("click", () => { key.ariaExpanded = String(key.ariaExpanded !== "true"); });
+    key.addEventListener("blur", closeKey);
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") closeKey();
+    });
+    document.addEventListener("pointerdown", (event) => {
+      if (key.ariaExpanded === "true" && event.target instanceof Node && !key.contains(event.target)) closeKey();
+    });
+  }
+
   /* ---------- sticky offset follows the real nav height ---------- */
   function setNavH(): void {
     navH = Math.round(nav!.getBoundingClientRect().height);

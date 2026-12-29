@@ -1,10 +1,4 @@
 ---
-import type { ReadingMeta } from "@/lib/content";
-
-interface Props {
-  legend: ReadingMeta["legend"];
-}
-const { legend } = Astro.props;
 const settings = [
   { title: "正文语言", key: "language", options: [["both", "双语"], ["zh", "中文"], ["en", "English"]] },
   { title: "字号", key: "size", options: [["normal", "标准"], ["large", "大"], ["larger", "特大"]] },
@@ -47,11 +41,6 @@ const settings = [
       </div>
     </fieldset>
   ))}
-  {legend.length > 0 && (
-    <ul class="rd-legend" aria-label="高亮说明">
-      {legend.map((item) => <li><span class={item.className}>{item.label}</span> {item.description}</li>)}
-    </ul>
-  )}
   <p class="rd-local">阅读设置只保存在此浏览器中。</p>
 </dialog>
 

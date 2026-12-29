@@ -73,7 +73,7 @@ const year = new Date().getFullYear();
         const tints = document.querySelectorAll('meta[name="theme-color"]');
         const colors = { light: tints[0].content, dark: tints[1].content };
         let mode = "auto";
-        let picker;
+        let options = [];
 
         function apply() {
           const theme = mode === "auto" ? (system.matches ? "dark" : "light") : mode;
@@ -82,7 +82,7 @@ const year = new Date().getFullYear();
           tints[0].content = mode === "auto" ? colors.light : colors[theme];
           tints[1].content = mode === "auto" ? colors.dark : colors[theme];
           if (root.dataset.themeMode !== mode) root.dataset.themeMode = mode;
-          if (picker && picker.value !== mode) picker.value = mode;
+          for (const option of options) option.setAttribute("aria-checked", String(option.value === mode));
         }
 
         function restore() {
@@ -98,11 +98,14 @@ const year = new Date().getFullYear();
 
         restore();
         document.addEventListener("DOMContentLoaded", () => {
-          picker = document.querySelector("[data-theme-toggle]");
+          const picker = document.querySelector("[data-theme-toggle]");
           if (!picker) return;
-          picker.value = mode;
-          picker.addEventListener("change", () => {
-            mode = picker.value;
+          options = picker.querySelectorAll('[role="menuitemradio"]');
+          apply();
+          picker.addEventListener("click", (event) => {
+            const option = event.target.closest('[role="menuitemradio"]');
+            if (!option) return;
+            mode = option.value;
             try {
               if (mode === "auto") localStorage.removeItem(key);
               else localStorage.setItem(key, mode);
@@ -455,12 +458,14 @@ const year = new Date().getFullYear();
     --page-inset: clamp(1.25rem, 3vw, 2.8rem);
   }
 
+  /* Not sticky, but above that nav (z-index 50) so the theme menu can cover it. */
   :global(body.layout-reading) .site-header {
-    position: static;
+    position: relative;
+    z-index: 60;
   }
 
   @media (max-width: 600px) {
-    .site-header { position: static; }
+    .site-header { position: relative; }
     .header-inner { min-height: 4rem; gap: 0.45rem; }
     .brand { font-size: 1.6rem; }
     .nav-links { gap: clamp(0.8rem, 4.7vw, 1.3rem); }

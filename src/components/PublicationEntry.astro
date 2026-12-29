@@ -44,15 +44,29 @@ const source = pub.links.find((link) => link.label === "arXiv") ?? pub.links[0];
       {pub.links.map((link) => <a href={link.href} rel="noopener noreferrer">{link.label}</a>)}
       {compact && pub.figure && (
         <a class="forward-link" href={figurePath} aria-label={`View figure for ${pub.title}`}>
-          Figure <span aria-hidden="true">→</span>
+          <span class="figure-label">Figure <span aria-hidden="true">→</span></span>
         </a>
       )}
       {pub.bibtex && (
-        <details class="pub-bib">
-          <summary>BibTeX</summary>
-          <CopyButton target={`bib-${pub.id}`} label="Copy BibTeX" />
-          <pre id={`bib-${pub.id}`} tabindex="0" role="region" aria-label="BibTeX"><code>{pub.bibtex}</code></pre>
-        </details>
+        <>
+          <button type="button" class="bib-toggle" aria-expanded="false" aria-controls={`bib-panel-${pub.id}`} hidden>
+            BibTeX
+          </button>
+          <details class="pub-bib">
+            <summary>BibTeX</summary>
+            <div class="bib-panel" id={`bib-panel-${pub.id}`}>
+              <div class="bib-inner">
+                <div class="bib-card">
+                  <div class="bib-toolbar">
+                    <span>BibTeX</span>
+                    <CopyButton target={`bib-${pub.id}`} label="Copy BibTeX" />
+                  </div>
+                  <pre id={`bib-${pub.id}`} tabindex="0" role="region" aria-label="BibTeX"><code>{pub.bibtex}</code></pre>
+                </div>
+              </div>
+            </div>
+          </details>
+        </>
       )}
     </div>
   </div>
@@ -80,11 +94,30 @@ const source = pub.links.find((link) => link.label === "arXiv") ?? pub.links[0];
   {!compact && pub.figure && <PublicationFigure figure={pub.figure} id={pub.id} title={pub.title} />}
 </article>
 
+<script>
+  // Keep native details without JS. Once enhanced, the panel occupies a separate
+  // grid row so neither the trigger nor the adjacent figure moves as it opens.
+  for (const button of document.querySelectorAll<HTMLButtonElement>(".bib-toggle")) {
+    const panel = document.getElementById(button.getAttribute("aria-controls")!)!;
+    const fallback = panel.closest("details")!;
+    const show = (open: boolean) => {
+      panel.inert = !open;
+      button.setAttribute("aria-expanded", String(open));
+    };
+    show(fallback.open);
+    button.closest(".pub-body")!.after(panel);
+    fallback.remove();
+    button.hidden = false;
+    button.addEventListener("click", () => show(panel.inert));
+  }
+</script>
+
 <style>
   .pub {
+    --pub-gap: 1.15rem;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 1.15rem;
+    gap: 0;
     align-items: start;
     min-width: 0;
   }
@@ -109,7 +142,10 @@ const source = pub.links.find((link) => link.label === "arXiv") ?? pub.links[0];
   .author sup { margin-left: 0.1em; font: 0.8em Georgia, serif; }
   .pub-note { color: var(--faint); font-size: 0.85rem; margin-top: -0.55rem; }
 
-  .pub-body { min-inline-size: 0; }
+  .pub-body {
+    margin-top: var(--pub-gap);
+    min-inline-size: 0;
+  }
   .pub-links {
     display: flex;
     align-items: baseline;
@@ -119,7 +155,7 @@ const source = pub.links.find((link) => link.label === "arXiv") ?? pub.links[0];
     font-size: 0.96rem;
     font-weight: 550;
   }
-  .pub-links a, .pub-bib summary {
+  .pub-links :is(a, summary, .bib-toggle:not([hidden])) {
     display: inline-flex;
     align-items: center;
     gap: 0.45em;
@@ -127,11 +163,36 @@ const source = pub.links.find((link) => link.label === "arXiv") ?? pub.links[0];
     cursor: pointer;
     text-underline-offset: 0.25em;
   }
-  .pub-links a:hover, .pub-bib summary:hover { text-decoration: underline; }
+  .pub-links :is(a:not(.forward-link), .bib-toggle, summary):hover { text-decoration: underline; }
+
+  /* One rule spans the flex gap and follows the travelling arrow. */
+  .figure-label {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45em;
+    line-height: 1.25;
+  }
+  .figure-label::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 -0.07em;
+    height: 1px;
+    background: currentColor;
+    opacity: 0;
+    transition: opacity var(--time-fast) ease, right var(--time-move) var(--ease-spring);
+  }
+  .forward-link:is(:hover, :focus-visible) .figure-label::after { opacity: 1; }
+  @media (prefers-reduced-motion: no-preference) {
+    .pub-links .forward-link { padding-right: 4px; margin-right: -4px; }
+    .forward-link:is(:hover, :focus-visible) .figure-label::after { right: -4px; }
+  }
+
   .pub-bib { min-width: 0; max-width: 100%; }
+  .pub-bib[open] { flex-basis: 100%; grid-column: 1 / -1; }
   .pub-bib summary { list-style: none; }
   .pub-bib summary::-webkit-details-marker { display: none; }
-  .pub-bib summary::after {
+  .bib-toggle::after, .pub-bib summary::after {
     content: "";
     width: 0.44rem;
     height: 0.44rem;
@@ -140,27 +201,55 @@ const source = pub.links.find((link) => link.label === "arXiv") ?? pub.links[0];
     transform: translateY(-0.12rem) rotate(45deg);
     transition: transform var(--time-move) var(--ease-out);
   }
-  .pub-bib[open] summary::after { transform: translateY(0.12rem) rotate(225deg); }
-  .pub-bib[open] { position: relative; flex-basis: 100%; }
-  .pub-bib[open] pre { animation: rise-in var(--time-move) var(--ease-out); }
-  .pub-bib :global([data-copy-target]) { position: absolute; top: 0; right: 0; }
-  .pub-bib pre {
-    margin-top: 0.7rem;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-    padding: 1rem;
-    border-radius: 7px;
-    background: var(--surface);
-    color: var(--fg);
-    font: 400 0.8rem/1.65 var(--font-mono);
+  .bib-toggle[aria-expanded="true"]::after, .pub-bib[open] summary::after {
+    transform: translateY(0.12rem) rotate(225deg);
   }
 
+  .bib-panel {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-rows: 1fr;
+    transition: grid-template-rows var(--time-move) var(--ease-out),
+      opacity var(--time-move) var(--ease-out), transform var(--time-move) var(--ease-out),
+      visibility var(--time-move);
+  }
+  .bib-panel[inert] { grid-template-rows: 0fr; opacity: 0; visibility: hidden; transform: translateY(-4px); }
+  .bib-inner { min-height: 0; overflow: hidden; }
+  .bib-card {
+    margin-top: 0.55rem;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    color: var(--fg);
+    background: var(--surface);
+  }
+  .bib-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.45rem 0.65rem 0.45rem 1rem;
+    border-bottom: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 0.85rem;
+    font-weight: 550;
+  }
+  .pub-bib .bib-toolbar { display: none; }
+  .bib-card pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    padding: 0.9rem 1rem;
+    font: 400 0.8rem/1.65 var(--font-mono);
+  }
+  .bib-card pre:focus-visible { outline-offset: -2px; }
+
   .overview {
+    margin-top: var(--pub-gap);
     display: grid;
     gap: 1.45rem clamp(1.5rem, 4vw, 3.6rem);
     border-top: 1px solid var(--line);
     padding-block: 1.55rem 0.6rem;
   }
+  .pub > :global(.pub-figure) { margin-top: var(--pub-gap); }
   .summary { line-height: 1.74; max-width: 65ch; }
   .summary p + p { color: var(--muted); margin-top: 0.65rem; }
   .results dl { display: flex; gap: clamp(1.2rem, 3.1vw, 2.4rem); }
@@ -173,7 +262,10 @@ const source = pub.links.find((link) => link.label === "arXiv") ?? pub.links[0];
   .results dt { font-size: 0.9rem; color: var(--fg); font-weight: 500; margin-top: 0.25rem; }
   .results p { margin-top: 0.8rem; color: var(--faint); font-size: 0.86rem; line-height: 1.6; }
 
-  .compact { gap: 0.65rem var(--gutter); }
+  .compact {
+    --pub-gap: 0.65rem;
+    gap: 0 var(--gutter);
+  }
   .compact .pub-head { gap: 0.55rem; }
   .compact .pub-venue { font-size: 0.835rem; }
   .compact .pub-title { font-size: clamp(1.35rem, 2.2vw, 1.65rem); line-height: 1.25; letter-spacing: -0.02em; }
@@ -188,17 +280,21 @@ const source = pub.links.find((link) => link.label === "arXiv") ?? pub.links[0];
     .results { padding-left: clamp(1.4rem, 3vw, 2.5rem); border-left: 1px solid var(--line); }
   }
   @media (max-width: 780px) {
-    .pub { gap: 0.85rem; }
+    .pub { --pub-gap: 0.85rem; gap: 0; }
     .pub-authors { font-size: 0.92rem; }
     .pub-head { gap: 0.7rem; }
     .pub-links { font-size: 0.9rem; gap: 0 1.1rem; }
-    .compact :global([data-tree]) { grid-row: 2; justify-self: center; width: min(100%, 18rem); }
+    .compact :global([data-tree]) {
+      grid-row: 2;
+      justify-self: center;
+      width: min(100%, 18rem);
+      margin-top: var(--pub-gap);
+    }
     .overview { padding-top: 1.1rem; }
   }
   @media (max-width: 520px) {
     .compact .pub-links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 0.6rem; }
-    .compact .pub-links a { justify-self: start; }
-    .compact .pub-bib[open] { grid-column: 1 / -1; }
+    .compact .pub-links :is(a, .bib-toggle) { justify-self: start; }
     .pub-links { gap: 0 0.75rem; justify-content: space-between; font-size: 0.85rem; }
     .pub-title { text-wrap: pretty; }
   }

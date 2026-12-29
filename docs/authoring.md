@@ -92,6 +92,8 @@ previews, figure zoom and anchor helpers). Only display preferences persist.
   overview when present in the imported table of contents.
 - Language settings apply to paired paragraphs, captions and footnotes. Keep formulas outside
   those pairs. With JavaScript disabled or when printing, both languages and all notes remain.
+- The reading layout uses the imported legend for the floating colour key. Keep labels short
+  enough to read together on a phone. Switching highlights off also hides the key.
 - Put a display formula and its optional `.eqno` inside `.eqbox`. The reader fits the formula
   to the column down to 75% of the selected Chinese body size. Longer expressions can wrap
   at outer operators and between function arguments. Unbreakable expressions scroll.

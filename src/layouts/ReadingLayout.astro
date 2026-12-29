@@ -107,16 +107,6 @@ const jsonLdText = jsonLd(articleLd);
           <li>{recommendation} {stars && <span class="rd-rating" role="img" aria-label={`rated ${data.rating} of 5`}>{stars}</span>}</li>
         )}
       </ul>
-      {meta.legend.length > 0 && (
-        <ul class="rd-legend no-print" aria-label="高亮图例">
-          {meta.legend.map((item) => (
-            <li>
-              <span class={item.className} title={item.description}>{item.label}</span>
-              <span class="sr-only">{item.description}</span>
-            </li>
-          ))}
-        </ul>
-      )}
     </header>
 
     <nav class="rd-toc no-print" aria-label="章节">
@@ -162,7 +152,24 @@ const jsonLdText = jsonLd(articleLd);
       </div>
     </nav>
 
-    <ReadingDialogs legend={meta.legend} />
+    {meta.legend.length > 0 && (
+      <aside class="rd-key no-print" aria-label="高亮图例">
+        <ul id="rd-legend" class="rd-legend">
+          {meta.legend.map((item) => (
+            <li>
+              <span class={item.className}>{item.label}</span>
+              <span class="rd-meaning">{item.description}</span>
+            </li>
+          ))}
+        </ul>
+        <button type="button" aria-label="高亮释义" aria-controls="rd-legend" aria-expanded="false" hidden>
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="m4 10 4-4 4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+      </aside>
+    )}
+    <ReadingDialogs />
     <div class="rd-body container" set:html={html} />
 
     <footer class="rd-end container no-print">
