@@ -1,0 +1,90 @@
+{
+  "source": "domino.html",
+  "title": "Domino: Decoupling Causal Modeling from Autoregressive Drafting in Speculative Decoding",
+  "kicker": "arXiv:2605.29707v1 · cs.CL · 2026-05-28 · CC BY 4.0 · 原文 #S4",
+  "byline": "Jianuo Huang, Yaojie Zhang, Qituan Zhang, Hao Lin, Hanlin Xu, Linfeng Zhang · EPIC Lab (SJTU), HUST, UESTC, Fudan University, Huawei",
+  "toc": [
+    {
+      "href": "#digest",
+      "n": "00",
+      "label": "速览"
+    },
+    {
+      "href": "#sec-abs",
+      "n": "",
+      "label": "摘要"
+    },
+    {
+      "href": "#sec-1",
+      "n": "1",
+      "label": "引言"
+    },
+    {
+      "href": "#sec-2",
+      "n": "2",
+      "label": "相关工作"
+    },
+    {
+      "href": "#sec-3",
+      "n": "3",
+      "label": "预备知识"
+    },
+    {
+      "href": "#sec-4",
+      "n": "4",
+      "label": "方法论"
+    },
+    {
+      "href": "#sec-5",
+      "n": "5",
+      "label": "实验"
+    },
+    {
+      "href": "#sec-6",
+      "n": "6",
+      "label": "结论"
+    },
+    {
+      "href": "#sec-7",
+      "n": "7",
+      "label": "局限"
+    },
+    {
+      "href": "#overview",
+      "n": "",
+      "label": "参考文献"
+    },
+    {
+      "href": "#sec-a",
+      "n": "A",
+      "label": "附录"
+    }
+  ],
+  "legend": [
+    {
+      "className": "hl-claim",
+      "label": "主张",
+      "description": "核心主张 / 结论"
+    },
+    {
+      "className": "hl-term",
+      "label": "概念",
+      "description": "关键概念 / 术语"
+    },
+    {
+      "className": "hl-evid",
+      "label": "证据",
+      "description": "证据 / 数据 / 例子"
+    },
+    {
+      "className": "hl-limit",
+      "label": "限定",
+      "description": "限定条件 / 局限 / 易错点"
+    },
+    {
+      "className": "hl-meth",
+      "label": "方法",
+      "description": "方法 / 机制"
+    }
+  ]
+}

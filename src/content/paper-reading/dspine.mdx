@@ -1,0 +1,20 @@
+---
+title: "Draft in Parallel, Condition Through Depth: Adjacent Causal Injection for Speculative Decoding"
+description: "DSpine 如何把前一个位置的预测逐层传给后一个位置？从相邻位置的信息传递、输出嵌入监督读到 SGLang 吞吐量。"
+summary: "DSpine 在每层把前一位置的预测特征传给后一位置。结合两组消融，分别看信息在什么时候传入、浅层学什么目标，再对照 SGLang 的计时结果。"
+tldr: "With Qwen3-8B at temperature 0, DSpine averaged 4.82 tokens per verification pass across seven benchmarks, compared with 3.77 for DFlash."
+paperTitle: "Draft in Parallel, Condition Through Depth: Adjacent Causal Injection for Speculative Decoding"
+authors: ["Haohui Zhang", "Keyu Chen", "Haocheng Sun", "Weibo Gu", "Ruizhi Qiao", "Xing Sun", "Bo Jiang"]
+year: 2026
+venue: "arXiv preprint"
+date: "2026-12-29"
+language: "mixed"
+primaryLanguage: "zh"
+status: "reviewed"
+area: "efficient-inference"
+tags: ["speculative-decoding", "gradients", "llm-serving"]
+arxivId: "2609.36173"
+paperUrl: "https://arxiv.org/abs/2609.36173v2"
+projectUrl: "https://dspine-project.github.io/"
+format: "html"
+---

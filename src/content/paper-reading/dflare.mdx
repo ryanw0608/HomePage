@@ -1,0 +1,20 @@
+---
+title: "DFlare: Scaling Up Draft Capacity for Block Diffusion Speculative Decoding"
+description: "DFlare 怎样让不同草稿层各自选择目标模型的特征？逐式解读第 4 节的逐层融合、两套 KV 投影和位置权重。"
+summary: "DFlare 让草稿模型的每一层单独混合目标模型的隐藏状态。沿着第 4 节的三个公式，看哪些权重能提前算好、哪两路输入需要分开投影，以及训练后期如何加强对靠后位置的监督。"
+tldr: "DFlare gives each draft layer its own mixture of target features and separates key and value projections for the target context and the draft block."
+paperTitle: "DFlare: Scaling Up Draft Capacity for Block Diffusion Speculative Decoding"
+authors: ["Jiebin Zhang", "Zhenghan Yu", "Song Liu", "Eugene J. Yu", "Zheng Li", "Dawei Zhu", "Jiangshan Duo", "Weimin Xiong", "Yifan Song", "Guanghua Yu", "Jianchen Zhu", "Sujian Li"]
+year: 2026
+venue: "arXiv preprint"
+date: "2026-12-29"
+language: "mixed"
+primaryLanguage: "zh"
+status: "reviewed"
+area: "efficient-inference"
+tags: ["speculative-decoding", "attention", "kv-cache"]
+arxivId: "2606.02091"
+paperUrl: "https://arxiv.org/abs/2606.02091v2"
+codeUrl: "https://github.com/Tencent/AngelSlim"
+format: "html"
+---

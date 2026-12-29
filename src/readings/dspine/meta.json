@@ -1,0 +1,135 @@
+{
+  "source": "DSpine_Adjacent_Causal_Injection_arXiv2609.36173v2.html",
+  "title": "Draft in Parallel, Condition Through Depth: Adjacent Causal Injection for Speculative Decoding",
+  "kicker": "arXiv:2609.36173v2 [cs.LG] · 2026-10-10 · PDF · Project · 原文 CC BY 4.0",
+  "byline": "Haohui Zhang, Keyu Chen, Haocheng Sun, Weibo Gu, Ruizhi Qiao, Xing Sun, Bo Jiang · Shanghai Jiao Tong University, Tencent YouTu Lab, Xiamen University",
+  "toc": [
+    {
+      "href": "#digest",
+      "n": "00",
+      "label": "速览"
+    },
+    {
+      "href": "#sec-abs",
+      "n": "",
+      "label": "摘要"
+    },
+    {
+      "href": "#sec-1",
+      "n": "1",
+      "label": "引言"
+    },
+    {
+      "href": "#sec-2",
+      "n": "2",
+      "label": "预备知识"
+    },
+    {
+      "href": "#sec-3",
+      "n": "3",
+      "label": "实证观察"
+    },
+    {
+      "href": "#overview",
+      "n": "4",
+      "label": "DSpine 方法"
+    },
+    {
+      "href": "#sec-42",
+      "n": "4.2",
+      "label": "相邻因果注入"
+    },
+    {
+      "href": "#sec-43",
+      "n": "4.3",
+      "label": "前驱条件解码"
+    },
+    {
+      "href": "#sec-44",
+      "n": "4.4",
+      "label": "逐层输出嵌入监督"
+    },
+    {
+      "href": "#sec-5",
+      "n": "5",
+      "label": "实验"
+    },
+    {
+      "href": "#sec-52",
+      "n": "5.2",
+      "label": "主实验结果"
+    },
+    {
+      "href": "#sec-53",
+      "n": "5.3",
+      "label": "服务吞吐量"
+    },
+    {
+      "href": "#sec-55",
+      "n": "5.5",
+      "label": "消融实验"
+    },
+    {
+      "href": "#sec-6",
+      "n": "6",
+      "label": "相关工作"
+    },
+    {
+      "href": "#sec-7",
+      "n": "7",
+      "label": "结论"
+    },
+    {
+      "href": "#sec-refs",
+      "n": "",
+      "label": "参考文献"
+    },
+    {
+      "href": "#sec-A",
+      "n": "A",
+      "label": "DSpine 实现细节"
+    },
+    {
+      "href": "#sec-B",
+      "n": "B",
+      "label": "条件诊断实验详情"
+    },
+    {
+      "href": "#sec-C",
+      "n": "C",
+      "label": "主实验与服务评测细节"
+    },
+    {
+      "href": "#sec-license",
+      "n": "",
+      "label": "许可与来源说明"
+    }
+  ],
+  "legend": [
+    {
+      "className": "hl-claim",
+      "label": "主张",
+      "description": "核心主张 / 结论"
+    },
+    {
+      "className": "hl-term",
+      "label": "概念",
+      "description": "关键概念 / 术语"
+    },
+    {
+      "className": "hl-evid",
+      "label": "证据",
+      "description": "证据 / 数据 / 例子"
+    },
+    {
+      "className": "hl-limit",
+      "label": "限定",
+      "description": "限定条件 / 局限 / 易错点"
+    },
+    {
+      "className": "hl-meth",
+      "label": "方法",
+      "description": "方法 / 机制"
+    }
+  ]
+}

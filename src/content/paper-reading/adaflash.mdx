@@ -1,0 +1,20 @@
+---
+title: "AdaFlash: Adaptive Speculative Decoding via On-Policy Distilled Diffusion Drafters"
+description: "AdaFlash 的中英解读。结合并发下的吞吐量和接受长度，说明在线蒸馏如何改进起草，长度预测头怎样减少验证开销。"
+summary: "高并发下，多接受几个 token 也可能更慢。对照表 1 和消融实验，区分在线蒸馏带来的预测改进与缩短验证序列节省的时间。"
+tldr: "At 128 concurrent requests on Qwen3-Coder-30B-A3B, AdaFlash verified shorter drafts and achieved 1.69× mean speedup over standard decoding, versus 1.02× for DFlash."
+paperTitle: "AdaFlash: Adaptive Speculative Decoding via On-Policy Distilled Diffusion Drafters"
+authors: ["Yu-Yang Qian", "Hao-Cong Wu", "Chen Chen", "Jiacheng Sun", "Zhenhua Dong", "Peng Zhao", "Zhi-Hua Zhou"]
+year: 2026
+venue: "COLM Workshop on Efficient Reasoning"
+date: "2026-12-29"
+language: "mixed"
+primaryLanguage: "zh"
+status: "reviewed"
+area: "efficient-inference"
+tags: ["speculative-decoding", "llm-serving", "optimization"]
+arxivId: "2607.19223"
+paperUrl: "https://arxiv.org/abs/2607.19223v3"
+codeUrl: "https://github.com/ZinYY/AdaFlash"
+format: "html"
+---

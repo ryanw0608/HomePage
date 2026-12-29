@@ -1,0 +1,145 @@
+{
+  "source": "DFlare - Scaling Up Draft Capacity for Block Diffusion Speculative Decoding.html",
+  "title": "DFlare: Scaling Up Draft Capacity for Block Diffusion Speculative Decoding",
+  "kicker": "arXiv:2606.02091v2 [cs.CL] · 2026-06-02 · PDF · HTML §4 · 原论文 CC BY 4.0",
+  "byline": "Jiebin Zhang, Zhenghan Yu, Song Liu, Eugene J. Yu, Zheng Li, Dawei Zhu, Jiangshan Duo, Weimin Xiong, Yifan Song, Guanghua Yu, Jianchen Zhu, Sujian Li · Peking University & Tencent",
+  "toc": [
+    {
+      "href": "#digest",
+      "n": "00",
+      "label": "速览"
+    },
+    {
+      "href": "#sec-abs",
+      "n": "",
+      "label": "摘要"
+    },
+    {
+      "href": "#sec-1",
+      "n": "1",
+      "label": "引言"
+    },
+    {
+      "href": "#sec-2",
+      "n": "2",
+      "label": "相关工作"
+    },
+    {
+      "href": "#sec-3",
+      "n": "3",
+      "label": "预备知识"
+    },
+    {
+      "href": "#sec-4",
+      "n": "4",
+      "label": "方法"
+    },
+    {
+      "href": "#sec-41",
+      "n": "4.1",
+      "label": "自适应逐层融合"
+    },
+    {
+      "href": "#sec-42",
+      "n": "4.2",
+      "label": "异构 KV 投影"
+    },
+    {
+      "href": "#sec-43",
+      "n": "4.3",
+      "label": "渐进位置加权损失"
+    },
+    {
+      "href": "#sec-5",
+      "n": "5",
+      "label": "实验"
+    },
+    {
+      "href": "#sec-52",
+      "n": "5.2",
+      "label": "主要结果"
+    },
+    {
+      "href": "#sec-6",
+      "n": "6",
+      "label": "分析"
+    },
+    {
+      "href": "#sec-61",
+      "n": "6.1",
+      "label": "草稿层数分析"
+    },
+    {
+      "href": "#sec-62",
+      "n": "6.2",
+      "label": "目标特征层数分析"
+    },
+    {
+      "href": "#sec-63",
+      "n": "6.3",
+      "label": "结构设计消融"
+    },
+    {
+      "href": "#overview",
+      "n": "7",
+      "label": "结论"
+    },
+    {
+      "href": "#sec-lim",
+      "n": "",
+      "label": "局限性"
+    },
+    {
+      "href": "#sec-refs",
+      "n": "",
+      "label": "参考文献"
+    },
+    {
+      "href": "#sec-A",
+      "n": "A",
+      "label": "附录"
+    },
+    {
+      "href": "#sec-A1",
+      "n": "A.1",
+      "label": "训练实现"
+    },
+    {
+      "href": "#sec-A4",
+      "n": "A.4",
+      "label": "SGLang 并发吞吐"
+    },
+    {
+      "href": "#sec-A5",
+      "n": "A.5",
+      "label": "消融明细表"
+    }
+  ],
+  "legend": [
+    {
+      "className": "hl-claim",
+      "label": "主张",
+      "description": "核心主张 / 结论"
+    },
+    {
+      "className": "hl-term",
+      "label": "概念",
+      "description": "关键概念 / 术语"
+    },
+    {
+      "className": "hl-evid",
+      "label": "证据",
+      "description": "证据 / 数据 / 例子"
+    },
+    {
+      "className": "hl-limit",
+      "label": "限定",
+      "description": "限定条件 / 局限 / 易错点"
+    },
+    {
+      "className": "hl-meth",
+      "label": "方法",
+      "description": "方法 / 机制"
+    }
+  ]
+}

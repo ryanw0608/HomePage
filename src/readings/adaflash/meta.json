@@ -1,0 +1,130 @@
+{
+  "source": "AdaFlash: Adaptive Speculative Decoding via On-Policy Distilled Diffusion Drafters.html",
+  "title": "AdaFlash: Adaptive Speculative Decoding via On-Policy Distilled Diffusion Drafters",
+  "kicker": "arXiv:2607.19223v3 [cs.LG] · 2026-09-26 (v3) · COLM 2026 Workshop (Spotlight) · PDF · Code · 原创双栏解读（非原文转载）",
+  "byline": "Yu-Yang Qian, Hao-Cong Wu, Chen Chen, Jiacheng Sun, Zhenhua Dong, Peng Zhao, Zhi-Hua Zhou · Nanjing University & Huawei Foundation Model Dept",
+  "toc": [
+    {
+      "href": "#digest",
+      "n": "00",
+      "label": "速览"
+    },
+    {
+      "href": "#sec-abs",
+      "n": "",
+      "label": "摘要"
+    },
+    {
+      "href": "#sec-1",
+      "n": "1",
+      "label": "引言"
+    },
+    {
+      "href": "#sec-2",
+      "n": "2",
+      "label": "背景与发现"
+    },
+    {
+      "href": "#sec-22",
+      "n": "2.2",
+      "label": "双高方差"
+    },
+    {
+      "href": "#sec-3",
+      "n": "3",
+      "label": "方法"
+    },
+    {
+      "href": "#sec-31",
+      "n": "3.1",
+      "label": "OPD 蒸馏"
+    },
+    {
+      "href": "#sec-32",
+      "n": "3.2",
+      "label": "长度头"
+    },
+    {
+      "href": "#sec-33",
+      "n": "3.3",
+      "label": "异步调度"
+    },
+    {
+      "href": "#sec-4",
+      "n": "4",
+      "label": "实验"
+    },
+    {
+      "href": "#sec-42",
+      "n": "4.2",
+      "label": "主实验"
+    },
+    {
+      "href": "#sec-43",
+      "n": "4.3",
+      "label": "消融超参"
+    },
+    {
+      "href": "#sec-5",
+      "n": "5",
+      "label": "结论"
+    },
+    {
+      "href": "#sec-refs",
+      "n": "",
+      "label": "参考文献"
+    },
+    {
+      "href": "#sec-A",
+      "n": "A",
+      "label": "附录 A"
+    },
+    {
+      "href": "#sec-B",
+      "n": "B",
+      "label": "附录 B"
+    },
+    {
+      "href": "#overview",
+      "n": "",
+      "label": "附录实验总览"
+    },
+    {
+      "href": "#sec-B1",
+      "n": "B.1",
+      "label": "B.1 实现"
+    },
+    {
+      "href": "#sec-B2",
+      "n": "B.2",
+      "label": "B.2 扩展实验"
+    }
+  ],
+  "legend": [
+    {
+      "className": "hl-claim",
+      "label": "主张",
+      "description": "核心主张 / 结论"
+    },
+    {
+      "className": "hl-term",
+      "label": "概念",
+      "description": "关键概念 / 术语"
+    },
+    {
+      "className": "hl-evid",
+      "label": "证据",
+      "description": "证据 / 数据 / 例子"
+    },
+    {
+      "className": "hl-limit",
+      "label": "限定",
+      "description": "限定条件 / 局限 / 易错点"
+    },
+    {
+      "className": "hl-meth",
+      "label": "方法",
+      "description": "方法 / 机制"
+    }
+  ]
+}
