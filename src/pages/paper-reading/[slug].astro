@@ -5,7 +5,7 @@ import { mdxComponents } from "@/components/mdx";
 import Verdict from "@/components/mdx/Verdict.astro";
 import ArticleLayout from "@/layouts/ArticleLayout.astro";
 import ReadingLayout from "@/layouts/ReadingLayout.astro";
-import { checkHtmlNote, entrySlug, isHtmlNote, publicEntries, readingTime } from "@/lib/content";
+import { checkHtmlNote, isHtmlNote, publicEntries, readingTime } from "@/lib/content";
 import { isoDate } from "@/lib/format";
 import { withBase } from "@/lib/paths";
 import { htmlLang } from "@/lib/site";
@@ -17,7 +17,7 @@ export async function getStaticPaths() {
   const papers = publicEntries(all.filter(checkHtmlNote));
 
   return papers.map((paper) => ({
-    params: { slug: entrySlug(paper) },
+    params: { slug: paper.id },
     props: { paper }
   }));
 }

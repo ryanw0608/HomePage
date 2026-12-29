@@ -67,7 +67,7 @@ function copySvg(original: SVGSVGElement) {
  * the section nav is a plain row of anchors and figures are not zoomable.
  *
  * - sticky section nav: scrollspy, centring, arrows/masks, wheel and drag
- * - right (notes) column: overflow state, fade hint, per-row progress
+ * - right (notes) column: overflow state and fade hint
  * - figure zoom: a button per figure opens a native modal <dialog>
  * - narrow screens: each paragraph's notes folded behind a button
  */
@@ -89,7 +89,11 @@ export function initReading(): void {
     doc.style.setProperty("--navh", `${navH}px`);
   }
 
-  /* ---------- right column: overflow state, fade hint, progress ---------- */
+  function updateStuck(): void {
+    nav!.classList.toggle("is-stuck", nav!.getBoundingClientRect().top <= 1);
+  }
+
+  /* ---------- right column: overflow state and fade hint ---------- */
   // Rows use content-visibility: auto (reading.css), so off-screen rows are
   // never laid out. Reading scrollHeight on one would force its layout, so
   // only rows on screen are measured; a row is measured when it scrolls in.
@@ -163,18 +167,6 @@ export function initReading(): void {
     r.addEventListener("scroll", () => rCheck(r), { passive: true });
   }
 
-  function progress(): void {
-    if (narrow.matches) return;
-    for (const row of visible) {
-      const rc = row.getBoundingClientRect();
-      const r = notes.get(row);
-      const span = rc.height - (r ? r.offsetHeight : 0) - 10;
-      let p = span > 40 ? (navH + 10 - rc.top) / span : rc.top <= navH + 10 ? 1 : 0;
-      p = Math.max(0, Math.min(1, p));
-      r?.querySelector<HTMLElement>(".R-prog")?.style.setProperty("--p", p.toFixed(4));
-    }
-  }
-
   const io = new IntersectionObserver((entries) => {
     for (const entry of entries) {
       const row = entry.target as HTMLElement;
@@ -183,15 +175,30 @@ export function initReading(): void {
         rowCheck(row);
       } else visible.delete(row);
     }
-    progress();
   });
   for (const row of rows) io.observe(row);
-  for (const part of root.querySelectorAll<HTMLElement>(".board .dg, .board .ov")) io.observe(part);
+  for (const part of root.querySelectorAll<HTMLElement>(".board .dg, .board .ov, .sec-head[id]")) io.observe(part);
 
-  /* ---------- nav: active section, centring, arrows, masks, wheel, drag ---------- */
+  /* ---------- nav: active section, sliding indicator, centring, arrows, masks, wheel, drag ---------- */
   const links = Array.from(track.querySelectorAll<HTMLAnchorElement>("a"));
   const targets = links.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1))));
   let current = -1;
+
+  const indicator = document.createElement("span");
+  indicator.className = "rd-toc-indicator";
+  indicator.setAttribute("aria-hidden", "true");
+  indicator.hidden = true;
+  track.append(indicator);
+
+  function updateIndicator(instant = false): void {
+    const active = links[current];
+    indicator.classList.toggle("slide", !instant && !indicator.hidden);
+    indicator.hidden = !active?.offsetWidth;
+    if (!indicator.hidden) {
+      const width = Math.max(12, active.offsetWidth - 16);
+      indicator.style.transform = `translateX(${active.offsetLeft + 8}px) scaleX(${width})`;
+    }
+  }
 
   function center(a: HTMLElement, smooth: boolean): void {
     const left = track!.scrollLeft + a.getBoundingClientRect().left - track!.getBoundingClientRect().left -
@@ -221,6 +228,7 @@ export function initReading(): void {
       center(links[idx], true);
     }
     current = idx;
+    updateIndicator();
   }
 
   function edges(): void {
@@ -239,7 +247,7 @@ export function initReading(): void {
   track.addEventListener(
     "wheel",
     (event) => {
-    if (event.ctrlKey || event.metaKey || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+      if (event.ctrlKey || event.metaKey || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
       const max = track.scrollWidth - track.clientWidth;
       if (max <= 0) return;
       if ((event.deltaY < 0 && track.scrollLeft <= 0) || (event.deltaY > 0 && track.scrollLeft >= max - 1)) return;
@@ -310,22 +318,31 @@ export function initReading(): void {
     '<p class="rd-lb-tip" aria-hidden="true">方向键平移 · Esc 关闭</p>' +
     '<div class="rd-lb-tools">' +
     '<button type="button" data-zoom="out" aria-label="缩小">−</button>' +
-    '<button type="button" data-zoom="fit">适应窗口</button>' +
+    '<button type="button" data-zoom="fit" aria-pressed="false">适应窗口</button>' +
     '<button type="button" data-zoom="in" aria-label="放大">+</button>' +
-    '</div>' +
-    '<button class="rd-lb-close" type="button" autofocus aria-label="关闭放大的图"><span aria-hidden="true">×</span></button>' +
+    "</div>" +
+    '<button class="rd-lb-close" type="button" autofocus aria-label="关闭放大的图">' +
+    '<svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 5l10 10M15 5 5 15"/></svg>' +
+    "</button>" +
     "</div>" +
     '<div class="rd-lb-scroll" role="group" aria-label="放大的图，方向键可平移"><div class="rd-lb-in"></div></div>' +
     '<div class="rd-lb-ring" aria-hidden="true"></div>';
   root.appendChild(lb);
   const lbScroll = lb.querySelector<HTMLElement>(".rd-lb-scroll")!;
   const lbIn = lb.querySelector<HTMLElement>(".rd-lb-in")!;
+  const fitBtn = lb.querySelector<HTMLButtonElement>('[data-zoom="fit"]')!;
   let opener: HTMLButtonElement | null = null;
   let initialWidth = 0;
   let aspect = 1;
   let fitted = false;
   // Page scroll position while the dialog locks the page (classic scrollbars).
   let lockedY: number | null = null;
+  let clearLbTimer: number | undefined;
+
+  const clearLb = (): void => {
+    clearTimeout(clearLbTimer);
+    if (!lb.open) lbIn.replaceChildren();
+  };
 
   // The scroll-area ring sits inside the area's own scrollbars (classic
   // scrollbars take room inside it); the name says "pan" only when it can.
@@ -350,6 +367,7 @@ export function initReading(): void {
     const scaled = before.width * (mode === "in" ? 1.35 : 1 / 1.35);
     const width = mode === "fit" ? fit : Math.min(initialWidth * 4, Math.max(fit, scaled));
     fitted = mode === "fit";
+    fitBtn.setAttribute("aria-pressed", String(fitted));
     figure.style.width = `${width}px`;
     figure.style.height = `${width * aspect}px`;
     const after = figure.getBoundingClientRect();
@@ -363,6 +381,7 @@ export function initReading(): void {
 
   function openLb(el: HTMLImageElement | SVGSVGElement, button: HTMLButtonElement): void {
     if (lb.open) return;
+    clearTimeout(clearLbTimer);
     const shown = el.getBoundingClientRect();
     let figure: HTMLImageElement | SVGSVGElement;
     let ratio: number;
@@ -427,6 +446,7 @@ export function initReading(): void {
     initialWidth = w;
     aspect = ratio;
     fitted = false;
+    fitBtn.setAttribute("aria-pressed", "false");
     lbScroll.scrollTo(0, 0);
     fitScrollArea();
   }
@@ -441,9 +461,17 @@ export function initReading(): void {
       window.scrollTo({ top: lockedY, behavior: "instant" });
       lockedY = null;
     }
-    lbIn.replaceChildren();
+    if (reduce.matches || !CSS.supports("transition-behavior", "allow-discrete")) {
+      lbIn.replaceChildren();
+    } else {
+      clearTimeout(clearLbTimer);
+      clearLbTimer = window.setTimeout(clearLb, 220);
+    }
     opener?.focus({ preventScroll: true });
     opener = null;
+  });
+  lb.addEventListener("transitionend", (event) => {
+    if (event.target === lb && !lb.open) clearLb();
   });
   lb.addEventListener("click", (event) => {
     if (!(event.target instanceof Element)) return;
@@ -559,18 +587,21 @@ export function initReading(): void {
     requestAnimationFrame(() => rowCheck(row));
   }
 
-  const tools = readingTools(root, nav, links, applyNotes, (target) => expand(target, true), relayout);
+  const tools = readingTools(
+    root,
+    nav,
+    links,
+    visible,
+    applyNotes,
+    (target) => expand(target.closest<HTMLElement>(".row") ?? target, true),
+    relayout
+  );
 
   // Opening a details block changes only its own row.
   for (const details of root.querySelectorAll("details")) {
     const row = details.closest<HTMLElement>(".row");
     if (!row) continue;
-    details.addEventListener("toggle", () =>
-      setTimeout(() => {
-        rowCheck(row);
-        progress();
-      }, 30)
-    );
+    details.addEventListener("toggle", () => requestAnimationFrame(() => rowCheck(row)));
   }
 
   /* ---------- wiring ---------- */
@@ -580,19 +611,19 @@ export function initReading(): void {
     ticking = true;
     requestAnimationFrame(() => {
       ticking = false;
+      updateStuck();
       spy();
-      tools.update(true);
-      progress();
+      tools.align();
     });
   }
 
   function relayout(): void {
     setNavH();
+    updateStuck();
     visibleR();
     edges();
     spy();
-    tools.update();
-    progress();
+    updateIndicator(true);
   }
 
   window.addEventListener("scroll", onScroll, { passive: true });

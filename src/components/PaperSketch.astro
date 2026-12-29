@@ -1,6 +1,6 @@
 ---
-type Props = { subject: "arbora"; href: string } | { subject: "attention"; href?: never };
-const { subject, href } = Astro.props;
+interface Props { href: string }
+const { href } = Astro.props;
 const columns = [[84], [52, 116], [28, 65, 103, 140], [20, 57, 92, 128], [32, 72, 112, 148], [44, 85, 125]];
 const parents = [[], [0, 0], [0, 0, 1, 1], [0, 1, 1, 2], [0, 1, 2, 3], [0, 2, 3]];
 const route = [0, 0, 1, 2, 2, 1];
@@ -13,41 +13,22 @@ const edges = columns.slice(1).flatMap((ys, i) => ys.map((y, child) => {
     selected: route[i + 1] === child
   };
 }));
-const tokens = [24, 78, 132, 186, 240, 294];
-const emphasis = [0.45, 0.7, 1, 0.7, 0.45, 0.7];
 ---
 
-{subject === "arbora" ? (
-  <div class="tree" data-tree>
-    <a href={href} aria-label="See how Arbora verifies candidate paths">
-      <svg viewBox="0 0 320 168" fill="none" aria-hidden="true">
-        {edges.map(({ d }) => <path d={d} />)}
-        {columns.map((ys, level) => ys.map((y) => <circle cx={x(level)} cy={y} r="6" />))}
-        {edges.filter((edge) => edge.selected).map(({ d }) => <path class="selected" d={d} pathLength="1" />)}
-        {route.map((index, level) => <circle class="selected" cx={x(level)} cy={columns[level][index]} r="6" />)}
-      </svg>
-    </a>
-    <div class="tree-key">
-      <span>Candidate</span>
-      <span>Accepted path</span>
-    </div>
+<div class="tree" data-tree>
+  <a href={href} aria-label="See how Arbora verifies candidate paths">
+    <svg viewBox="0 0 320 168" fill="none" aria-hidden="true">
+      {edges.map(({ d }) => <path d={d} />)}
+      {columns.map((ys, level) => ys.map((y) => <circle cx={x(level)} cy={y} r="6" />))}
+      {edges.filter((edge) => edge.selected).map(({ d }) => <path class="selected" d={d} pathLength="1" />)}
+      {route.map((index, level) => <circle class="selected" cx={x(level)} cy={columns[level][index]} r="6" />)}
+    </svg>
+  </a>
+  <div class="tree-key">
+    <span>Candidate</span>
+    <span>Accepted path</span>
   </div>
-) : (
-  <svg viewBox="0 0 320 168" fill="none" aria-hidden="true">
-    {tokens.map((x) => tokens.map((y, i) => (
-      i !== 2 && <path class="attention" d={`M${x} 140 L${y} 28`} />
-    )))}
-    {tokens.map((x, i) => (
-      <path class="selected weight" opacity={emphasis[i]} d={`M${x} 140 L${tokens[2]} 28`} />
-    ))}
-    {tokens.map((x, i) => (
-      <>
-        <rect x={x-9} y="19" width="18" height="18" rx="3" class:list={{ selected: i === 2 }} />
-        <rect x={x-9} y="131" width="18" height="18" rx="3" />
-      </>
-    ))}
-  </svg>
-)}
+</div>
 
 <script>
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
@@ -63,7 +44,7 @@ const emphasis = [0.45, 0.7, 1, 0.7, 0.45, 0.7];
     function draw() {
       if (reduce.matches || animations.some((a) => a.playState === "running")) return;
       reset();
-      const step = 520;
+      const step = 290;
       segments.forEach((edge, i) => {
         animations.push(edge.animate(
           [{ strokeDashoffset: "1" }, { strokeDashoffset: "0" }],
@@ -74,9 +55,9 @@ const emphasis = [0.45, 0.7, 1, 0.7, 0.45, 0.7];
         if (!i) return;
         animations.push(node.animate([
           { opacity: 0, transform: "scale(0.7)" },
-          { opacity: 1, transform: "scale(1.25)", offset: 0.3 },
+          { opacity: 1, transform: "scale(1.16)", offset: 0.3 },
           { opacity: 1, transform: "scale(1)" }
-        ], { delay: step * i - 90, duration: 300, fill: "backwards" }));
+        ], { delay: step * i - 65, duration: 240, fill: "backwards" }));
       });
     }
 
@@ -102,11 +83,9 @@ const emphasis = [0.45, 0.7, 1, 0.7, 0.45, 0.7];
     stroke: color-mix(in srgb, var(--muted) 60%, var(--bg));
     stroke-width: 1.25;
   }
-  circle, rect { fill: var(--bg); }
-  .attention { stroke-width: 0.65; opacity: 0.3; }
+  circle { fill: var(--bg); }
   .selected { stroke: var(--accent); stroke-width: 2.1; }
-  .weight { stroke-width: 1.5; }
-  :is(circle,rect).selected { fill: var(--accent); }
+  circle.selected { fill: var(--accent); }
   .tree a { display: block; }
   .tree path.selected { stroke-dasharray: 1; stroke-linecap: round; }
   .tree circle.selected { transform-box: fill-box; transform-origin: center; }
@@ -132,7 +111,7 @@ const emphasis = [0.45, 0.7, 1, 0.7, 0.45, 0.7];
   @media (prefers-reduced-motion: no-preference) {
     :global(a:hover) path.selected, :global(a:focus-visible) path.selected {
       stroke-width: 3;
-      transition: stroke-width 180ms ease;
+      transition: stroke-width var(--time-fast) ease;
     }
   }
 </style>

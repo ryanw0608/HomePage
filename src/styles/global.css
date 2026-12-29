@@ -56,7 +56,11 @@
   --content-width: 65rem;
   --page-inset: clamp(1.25rem, 5.6vw, 3.75rem);
   --page-top: clamp(2.4rem, 5.5vw, 4.25rem);
-  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --time-fast: 150ms;
+  --time-move: 240ms;
+  --time-enter: 360ms;
+  --ease-out: cubic-bezier(0.22, 0.8, 0.28, 1);
+  --ease-spring: cubic-bezier(0.27, 1.48, 0.48, 1);
 }
 
 :root[data-theme="light"] {
@@ -74,6 +78,7 @@ html {
   font-feature-settings: "cv11", "ss01";
   scroll-behavior: smooth;
   scroll-padding-top: 5rem;
+  scrollbar-gutter: stable;
 }
 
 body {
@@ -160,19 +165,22 @@ a {
   color: var(--muted);
   font-size: 0.88rem;
   text-decoration: none;
-  transition: color 160ms ease;
+  transition: color var(--time-fast) ease;
 }
 
-.back-link span {
-  transition: transform 220ms var(--ease-out);
-}
-
-.back-link:hover {
+.back-link:is(:hover, :focus-visible) {
   color: var(--accent);
 }
 
-.back-link:hover span {
-  transform: translateX(-3px);
+@media (prefers-reduced-motion: no-preference) {
+  :is(.back-link, .forward-link) span[aria-hidden] {
+    display: inline-block;
+    transition: transform var(--time-move) var(--ease-spring);
+  }
+
+  .back-link:not([href^="#"]):is(:hover, :focus-visible) span[aria-hidden] { transform: translateX(-3px); }
+  .back-link[href^="#"]:is(:hover, :focus-visible) span[aria-hidden] { transform: translateY(-3px); }
+  .forward-link:is(:hover, :focus-visible) span[aria-hidden] { transform: translateX(4px); }
 }
 
 /*
@@ -253,7 +261,7 @@ a {
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
   text-decoration-color: color-mix(in oklab, var(--accent) 40%, transparent);
-  transition: text-decoration-color 160ms ease;
+  transition: text-decoration-color var(--time-fast) ease;
 }
 
 .article-body :where(a:hover) {
@@ -388,7 +396,7 @@ a {
 @keyframes rise-in {
   from {
     opacity: 0;
-    transform: translateY(0.6rem);
+    transform: translateY(7px);
   }
 
   to {
@@ -398,8 +406,8 @@ a {
 }
 
 .rise {
-  animation: rise-in 340ms var(--ease-out) both;
-  animation-delay: calc(var(--rise-order, 0) * 35ms);
+  animation: rise-in var(--time-enter) var(--ease-out) backwards;
+  animation-delay: calc(var(--rise-order, 0) * 45ms);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -408,7 +416,7 @@ a {
   *::after {
     animation: none !important;
     scroll-behavior: auto !important;
-    transition-duration: 0.01ms !important;
+    transition: none !important;
   }
 }
 

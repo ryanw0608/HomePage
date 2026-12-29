@@ -17,10 +17,10 @@ export function publicEntries<T extends { data: VisibilityData }>(entries: T[]):
 
 // Everything that gets LISTED (indexes, RSS, counts, prev/next, related):
 // public only — unlisted pages are reachable by URL but never advertised.
-export function listedEntries<T extends { data: VisibilityData }>(entries: T[]): T[] {
+export function listedEntries(entries: PaperReading[]): PaperReading[] {
   return import.meta.env.PROD
     ? publicEntries(entries).filter((entry) => entry.data.visibility !== "unlisted")
-    : entries;
+    : entries.filter((entry) => isPublished(entry) || checkHtmlNote(entry));
 }
 
 export function byDateDesc<T extends { data: { date: Date } }>(a: T, b: T): number {
@@ -31,10 +31,6 @@ export function readingTime(text: string): number {
   const cjk = Array.from(text.matchAll(/[\u4e00-\u9fff]/g)).length;
   const words = text.replace(/[\u4e00-\u9fff]/g, " ").trim().split(/\s+/).filter(Boolean).length;
   return Math.max(1, Math.ceil(cjk / 450 + words / 220));
-}
-
-export function entrySlug(entry: { id: string }): string {
-  return entry.id;
 }
 
 export function entryPath(collection: "paper-reading", entry: { id: string }): string {
@@ -101,7 +97,7 @@ function htmlNoteProblem(entry: HtmlNoteEntry): string | undefined {
     const more = problems.length > 10 ? `\n  … and ${problems.length - 10} more` : "";
     return (
       `${entry.id}: ${dir}/page.html breaks the reading-page rules (src/lib/schema/reading-html.mjs):\n${shown}${more}\n` +
-      "Re-import with `npm run import-reading`, or fix the file by hand."
+      "Fix the source and re-import with `npm run import-reading`."
     );
   }
   return undefined;

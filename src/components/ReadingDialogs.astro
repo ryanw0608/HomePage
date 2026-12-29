@@ -16,9 +16,13 @@ const settings = [
 <dialog id="rd-outline" class="rd-dialog no-print" aria-labelledby="rd-outline-title">
   <header>
     <h2 id="rd-outline-title">目录</h2>
-    <button type="button" data-close aria-label="关闭目录">×</button>
+    <button type="button" data-close aria-label="关闭目录">
+      <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+        <path d="M5 5l10 10M15 5 5 15" />
+      </svg>
+    </button>
   </header>
-  <div class="rd-seg" role="group" aria-label="目录类型">
+  <div class="rd-seg" role="group" aria-label="目录类型" style="--seg-count: 2">
     <button type="button" data-list-mode="chapters" aria-pressed="true">章节</button>
     <button type="button" data-list-mode="figures" aria-pressed="false">图表与图解</button>
   </div>
@@ -29,12 +33,16 @@ const settings = [
 <dialog id="rd-settings" class="rd-dialog no-print" aria-labelledby="rd-settings-title">
   <header>
     <h2 id="rd-settings-title">阅读设置</h2>
-    <button type="button" data-close aria-label="关闭阅读设置">×</button>
+    <button type="button" data-close aria-label="关闭阅读设置">
+      <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+        <path d="M5 5l10 10M15 5 5 15" />
+      </svg>
+    </button>
   </header>
   {settings.map(({ title, key, options }) => (
     <fieldset data-pref={key}>
       <legend>{title}</legend>
-      <div class="rd-seg">
+      <div class="rd-seg" style={`--seg-count: ${options.length}`}>
         {options.map(([value, label]) => <button type="button" data-value={value} aria-pressed="false">{label}</button>)}
       </div>
     </fieldset>
@@ -44,14 +52,18 @@ const settings = [
       {legend.map((item) => <li><span class={item.className}>{item.label}</span> {item.description}</li>)}
     </ul>
   )}
-  <p class="rd-local">阅读设置和进度只保存在此浏览器中。</p>
+  <p class="rd-local">阅读设置只保存在此浏览器中。</p>
 </dialog>
 
 <dialog id="rd-reference" class="rd-dialog no-print" aria-labelledby="rd-reference-title">
   <header>
     <h2 id="rd-reference-title"></h2>
-    <button type="button" data-close aria-label="关闭预览">×</button>
+    <button type="button" data-close aria-label="关闭预览">
+      <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+        <path d="M5 5l10 10M15 5 5 15" />
+      </svg>
+    </button>
   </header>
   <p></p>
-  <a>跳到原处 <span aria-hidden="true">→</span></a>
+  <a class="forward-link">跳到原处 <span aria-hidden="true">→</span></a>
 </dialog>

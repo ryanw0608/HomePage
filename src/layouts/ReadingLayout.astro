@@ -12,7 +12,6 @@ import "katex/dist/katex.min.css";
 import "@/styles/reading.css";
 import { profile } from "@/data/profile";
 import ReadingDialogs from "@/components/ReadingDialogs.astro";
-import ReadingResume from "@/components/ReadingResume.astro";
 import SiteShell from "@/layouts/SiteShell.astro";
 import { loadReading } from "@/lib/content";
 import { isoDate, jsonLd, ratingDots } from "@/lib/format";
@@ -108,7 +107,6 @@ const jsonLdText = jsonLd(articleLd);
           <li>{recommendation} {stars && <span class="rd-rating" role="img" aria-label={`rated ${data.rating} of 5`}>{stars}</span>}</li>
         )}
       </ul>
-      <ReadingResume path={Astro.url.pathname} />
       {meta.legend.length > 0 && (
         <ul class="rd-legend no-print" aria-label="高亮图例">
           {meta.legend.map((item) => (
@@ -128,6 +126,7 @@ const jsonLdText = jsonLd(articleLd);
             <path d="M3 5h1m3 0h10M3 10h1m3 0h10M3 15h1m3 0h10" />
           </svg>
           目录
+          <span class="rd-current-label"></span>
         </button>
         <div class="rd-toc-view">
           <div class="rd-toc-track">
@@ -139,21 +138,28 @@ const jsonLdText = jsonLd(articleLd);
           </div>
           <span class="rd-toc-mask l" aria-hidden="true"></span>
           <span class="rd-toc-mask r" aria-hidden="true"></span>
-          <button class="rd-toc-btn l" type="button" aria-label="向左滚动章节" tabindex="-1">‹</button>
-          <button class="rd-toc-btn r" type="button" aria-label="向右滚动章节" tabindex="-1">›</button>
+          <button class="rd-toc-btn l" type="button" aria-label="向左滚动章节" tabindex="-1">
+            <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10 3.5 5.5 8 10 12.5" />
+            </svg>
+          </button>
+          <button class="rd-toc-btn r" type="button" aria-label="向右滚动章节" tabindex="-1">
+            <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 3.5 10.5 8 6 12.5" />
+            </svg>
+          </button>
         </div>
-        <button class="rd-tool rd-current" type="button" data-open="rd-outline" aria-haspopup="dialog" hidden>跳转章节</button>
-        <span class="rd-percent" hidden></span>
-        <button class="rd-tool rd-settings-btn" type="button" data-open="rd-settings" aria-label="阅读设置" aria-haspopup="dialog" hidden>
-          <span aria-hidden="true" lang="en">Aa</span>
-        </button>
-        <a class="rd-tool rd-top" href="#paper-top" aria-label="返回文章开头" title="返回文章开头">
-          <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M10 17V4m-6 6 6-6 6 6" />
-          </svg>
-        </a>
+        <div class="rd-toc-actions">
+          <button class="rd-tool rd-settings-btn" type="button" data-open="rd-settings" aria-label="阅读设置" aria-haspopup="dialog" hidden>
+            <span aria-hidden="true" lang="en">Aa</span>
+          </button>
+          <a class="rd-tool rd-top" href="#paper-top" aria-label="返回文章开头" title="返回文章开头">
+            <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10 17V4m-6 6 6-6 6 6" />
+            </svg>
+          </a>
+        </div>
       </div>
-      <div class="rd-progress" aria-hidden="true"></div>
     </nav>
 
     <ReadingDialogs legend={meta.legend} />

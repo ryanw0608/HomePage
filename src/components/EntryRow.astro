@@ -1,77 +1,99 @@
 ---
-import { tags as tagDefinitions } from "@/data/taxonomy";
+import { tags } from "@/data/taxonomy";
+import type { PaperReading } from "@/lib/content";
+import { isHtmlNote, loadReading } from "@/lib/content";
+import { paperRowProps } from "@/lib/format";
 
 interface Props {
-  href: string;
-  title: string;
-  summary: string;
-  datestamp: string;
-  annotation?: string;
-  tags?: string[];
-  minutes?: number;
-  lang?: "zh" | "en" | "mixed";
-  headingLevel?: "h2" | "h3";
-  tldr?: string;
+  paper: PaperReading;
+  heading: "h2" | "h3";
 }
 
-const { href, title, summary, datestamp, annotation, tags = [], minutes, lang, headingLevel = "h2", tldr } = Astro.props;
-const HeadingTag = headingLevel;
-const labels = tags.map((tag) => tagDefinitions[tag as keyof typeof tagDefinitions]?.label ?? tag);
+const { paper, heading: Heading } = Astro.props;
+const { href, title, summary, datestamp, annotation, minutes, lang, tldr } = paperRowProps(paper);
+const topics = paper.data.tags.map((tag) => tags[tag].label);
+const keywords = [paper.id, paper.data.arxivId, ...paper.data.authors, ...topics].join(" ");
+const jumps = isHtmlNote(paper)
+  ? loadReading(paper.id).meta.toc.filter(({ href }) => ["#digest", "#sec-abs", "#sec-4", "#overview"].includes(href))
+  : [];
 const date = new Date(datestamp).toLocaleDateString("en", {
   year: "numeric", month: "short", day: "numeric", timeZone: "UTC"
 });
 ---
 
-<article class="entry">
+<article class="entry" data-tags={paper.data.tags.join(" ")} data-keywords={keywords}>
   <div class="byline">
     <time datetime={datestamp}>{date}</time>
     {annotation && <span>{annotation}</span>}
     {minutes && <span>{minutes} min read</span>}
   </div>
-  <div class="note">
-    <HeadingTag class="title"><a href={href}>{title}</a></HeadingTag>
-    <p lang={lang === "en" ? "en" : "zh-CN"}>{summary}</p>
-    {tldr && lang !== "en" && <p class="tldr" lang="en">{tldr}</p>}
-    {labels.length > 0 && <p class="topics">{labels.join("  ·  ")}</p>}
-    <slot />
-  </div>
+  <Heading>
+    <a class="forward-link" href={href}>{title}<span aria-hidden="true">→</span></a>
+  </Heading>
+  <p lang={lang === "en" ? "en" : "zh-CN"}>{summary}</p>
+  {tldr && lang !== "en" && <p class="tldr" lang="en">{tldr}</p>}
+  {jumps.length > 0 && (
+    <div class="jumps" lang="zh-CN">
+      {jumps.map((item) => <a href={href + item.href}>{item.label}</a>)}
+    </div>
+  )}
 </article>
 
 <style>
   .entry {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0.65rem;
-    padding-block: 1.8rem;
+    padding-block: clamp(1.45rem, 3vw, 2rem);
     border-top: 1px solid var(--line);
+    overflow-wrap: anywhere;
   }
 
   .entry:last-child { padding-bottom: 0; }
   .byline {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem 1rem;
+    align-items: baseline;
+    gap: 0.25rem 1rem;
     color: var(--faint);
-    font-size: 0.87rem;
+    font-size: 0.84rem;
   }
 
-  time { font: 450 0.81rem/1.6 var(--font-mono); }
-  .note { min-width: 0; max-width: 43rem; }
-  .title {
-    margin: 0 0 0.95rem;
-    font: 560 clamp(1.55rem, 3.4vw, 2rem)/1.2 var(--font-serif);
-    letter-spacing: -0.025em;
-    text-wrap: pretty;
+  time { font: 450 0.8rem/1.6 var(--font-mono); color: var(--accent); }
+  h2, h3 {
+    margin: 0.5rem 0 0.8rem;
+    font: 560 clamp(1.48rem, 2.7vw, 1.94rem)/1.2 var(--font-serif);
+    letter-spacing: -0.023em;
+    text-wrap: balance;
   }
+  h2 a, h3 a {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    transition: color var(--time-fast) ease;
+  }
+  a:is(:hover, :focus-visible), a span { color: var(--accent); }
+  a span { font: 450 0.78em/1 var(--font-sans); }
 
-  .title a { transition: color 160ms ease; }
-  .title a:hover { color: var(--accent); }
-
-  .note p { line-height: 1.83; text-wrap: pretty; }
-  .note .tldr { margin-top: 0.8rem; color: var(--muted); font-size: 0.97rem; line-height: 1.72; }
-  .note .topics { margin-top: 1rem; color: var(--faint); font-size: 0.85rem; }
-  @media (min-width: 720px) {
-    .entry { grid-template-columns: 20% minmax(0, 1fr); gap: 1.5rem; padding-top: 2.4rem; }
-    .byline { flex-direction: column; gap: 0.4rem; padding-top: 0.4rem; }
+  p { max-width: 43rem; line-height: 1.8; text-wrap: pretty; }
+  .tldr { margin-top: 0.55rem; color: var(--muted); font-size: 0.96rem; line-height: 1.7; }
+  .jumps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.2rem;
+    margin: 0.52rem 0 -0.6rem;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--accent);
+  }
+  .jumps a {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    text-underline-offset: 0.25em;
+  }
+  .jumps a:is(:hover, :focus-visible) { text-decoration: underline; }
+  @media (max-width: 540px) {
+    .byline { font-size: 0.78rem; gap: 0.25rem 0.65rem; }
+    .jumps { gap: 0 1rem; }
+    h2 a, h3 a { gap: 0.5rem; }
   }
 </style>

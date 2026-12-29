@@ -31,7 +31,6 @@ export function paperRowProps(entry: PaperReading) {
     ]
       .filter(Boolean)
       .join(" · "),
-    tags: entry.data.tags,
     minutes: isHtmlNote(entry) ? undefined : readingTime(entry.body ?? ""),
     lang: entry.data.language,
     tldr: entry.data.tldr

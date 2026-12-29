@@ -1,19 +1,21 @@
 <label class="theme-toggle no-print">
-  <svg class="icon-sun" viewBox="0 0 20 20" width="17" height="17" aria-hidden="true">
-    <circle cx="10" cy="10" r="3.6" fill="none" stroke="currentColor" stroke-width="1.6"></circle>
-    <g stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
-      <path d="M10 1.8v2M10 16.2v2M1.8 10h2M16.2 10h2M4.2 4.2l1.4 1.4M14.4 14.4l1.4 1.4M4.2 15.8l1.4-1.4M14.4 5.6l1.4-1.4"
-      ></path>
-    </g>
-  </svg>
-  <svg class="icon-moon" viewBox="0 0 20 20" width="17" height="17" aria-hidden="true">
-    <path
-      d="M16.4 12.6A6.9 6.9 0 0 1 7.4 3.6a6.9 6.9 0 1 0 9 9Z"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="1.6"
-      stroke-linejoin="round"></path>
-  </svg>
+  <span class="theme-icon" aria-hidden="true">
+    <svg class="icon-sun" viewBox="0 0 20 20" width="17" height="17">
+      <circle cx="10" cy="10" r="3.6" fill="none" stroke="currentColor" stroke-width="1.6"></circle>
+      <g stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+        <path d="M10 1.8v2M10 16.2v2M1.8 10h2M16.2 10h2M4.2 4.2l1.4 1.4M14.4 14.4l1.4 1.4M4.2 15.8l1.4-1.4M14.4 5.6l1.4-1.4"
+        ></path>
+      </g>
+    </svg>
+    <svg class="icon-moon" viewBox="0 0 20 20" width="17" height="17">
+      <path
+        d="M16.4 12.6A6.9 6.9 0 0 1 7.4 3.6a6.9 6.9 0 1 0 9 9Z"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.6"
+        stroke-linejoin="round"></path>
+    </svg>
+  </span>
   <select data-theme-toggle aria-label="Color theme" title="Auto follows your device's light or dark setting.">
     <option value="auto">Auto</option>
     <option value="light">Light</option>
@@ -33,16 +35,83 @@
     align-items: center;
     color: var(--muted);
     border-radius: 7px;
-    transition: background-color 160ms ease, color 160ms ease;
+    transition:
+      background-color var(--time-fast) var(--ease-out),
+      color var(--time-fast) var(--ease-out);
   }
 
-  .theme-toggle:hover { background: var(--surface); color: var(--fg); }
-  .theme-toggle svg { position: absolute; pointer-events: none; }
-  .icon-sun, .icon-moon { left: 0.5rem; }
-  .chevron { right: 0.45rem; }
-  .icon-moon { display: none; }
-  :global(:root[data-theme="dark"]) .icon-sun { display: none; }
-  :global(:root[data-theme="dark"]) .icon-moon { display: block; }
+  .theme-toggle:hover,
+  .theme-toggle:has(select:focus-visible) {
+    background: var(--surface);
+    color: var(--fg);
+  }
+
+  .theme-toggle:has(select:focus-visible) {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  .theme-icon,
+  .chevron {
+    position: absolute;
+    pointer-events: none;
+  }
+
+  .theme-icon {
+    left: 0.5rem;
+    display: grid;
+    place-items: center;
+    width: 17px;
+    height: 17px;
+  }
+
+  .icon-sun,
+  .icon-moon {
+    grid-area: 1 / 1;
+    transform-origin: center;
+    transition:
+      transform var(--time-move) var(--ease-spring),
+      opacity var(--time-fast) var(--ease-out);
+  }
+
+  .icon-sun {
+    opacity: 1;
+    transform: rotate(0deg) scale(1);
+  }
+
+  .icon-moon {
+    opacity: 0;
+    transform: rotate(-75deg) scale(0.55);
+  }
+
+  :global(:root[data-theme="dark"]) .icon-sun {
+    opacity: 0;
+    transform: rotate(75deg) scale(0.55);
+  }
+
+  :global(:root[data-theme="dark"]) .icon-moon {
+    opacity: 1;
+    transform: rotate(0deg) scale(1);
+  }
+
+  .chevron {
+    right: 0.45rem;
+    transition: transform var(--time-fast) var(--ease-out);
+  }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    :global(:root[data-theme="light"]) .theme-toggle:hover .icon-sun {
+      transform: rotate(22deg) scale(1.04);
+    }
+
+    :global(:root[data-theme="dark"]) .theme-toggle:hover .icon-moon {
+      transform: rotate(-14deg) scale(1.04);
+    }
+
+    .theme-toggle:hover .chevron {
+      transform: translateY(1px);
+    }
+  }
 
   select {
     appearance: none;
@@ -53,14 +122,18 @@
     font-size: 0.9rem;
     font-weight: 500;
     min-height: 44px;
+    border-radius: inherit;
+  }
+
+  select:focus-visible {
+    outline: none;
   }
 
   option { color: var(--fg); background: var(--raised); }
 
   @media (max-width: 680px) {
     select { width: 44px; padding: 0; opacity: 0; }
-    .theme-toggle:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; }
-    .icon-sun, .icon-moon { left: 5px; }
+    .theme-icon { left: 5px; }
     .chevron { right: 6px; }
   }
 </style>

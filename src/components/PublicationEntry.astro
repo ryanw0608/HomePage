@@ -43,7 +43,7 @@ const source = pub.links.find((link) => link.label === "arXiv") ?? pub.links[0];
     <div class="pub-links">
       {pub.links.map((link) => <a href={link.href} rel="noopener noreferrer">{link.label}</a>)}
       {compact && pub.figure && (
-        <a class="figure-link" href={figurePath} aria-label={`View figure for ${pub.title}`}>
+        <a class="forward-link" href={figurePath} aria-label={`View figure for ${pub.title}`}>
           Figure <span aria-hidden="true">→</span>
         </a>
       )}
@@ -57,7 +57,7 @@ const source = pub.links.find((link) => link.label === "arXiv") ?? pub.links[0];
     </div>
   </div>
 
-  {compact && pub.id === "arbora" && pub.figure && <PaperSketch subject="arbora" href={figurePath} />}
+  {compact && pub.id === "arbora" && pub.figure && <PaperSketch href={figurePath} />}
 
   {!compact && (
     <div class="overview">
@@ -96,8 +96,8 @@ const source = pub.links.find((link) => link.label === "arXiv") ?? pub.links[0];
     letter-spacing: -0.028em;
     text-wrap: balance;
   }
-  .pub-title a { transition: color 160ms ease; }
-  .pub-title a:hover { color: var(--accent); }
+  .pub-title a { transition: color var(--time-fast) ease; }
+  .pub-title a:is(:hover, :focus-visible) { color: var(--accent); }
   .pub-authors {
     color: var(--muted);
     font-size: 0.99rem;
@@ -138,9 +138,11 @@ const source = pub.links.find((link) => link.label === "arXiv") ?? pub.links[0];
     border-right: 1.5px solid currentColor;
     border-bottom: 1.5px solid currentColor;
     transform: translateY(-0.12rem) rotate(45deg);
+    transition: transform var(--time-move) var(--ease-out);
   }
   .pub-bib[open] summary::after { transform: translateY(0.12rem) rotate(225deg); }
   .pub-bib[open] { position: relative; flex-basis: 100%; }
+  .pub-bib[open] pre { animation: rise-in var(--time-move) var(--ease-out); }
   .pub-bib :global([data-copy-target]) { position: absolute; top: 0; right: 0; }
   .pub-bib pre {
     margin-top: 0.7rem;

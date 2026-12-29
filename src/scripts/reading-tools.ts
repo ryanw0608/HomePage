@@ -1,4 +1,4 @@
-import { trackPosition } from "./reading-position";
+import { createReadingAnchor } from "./reading-anchor";
 
 export type NotesMode = "fold" | "all" | "off";
 
@@ -78,15 +78,17 @@ function populateOutline(body: HTMLElement, dialog: HTMLDialogElement) {
     board.prepend(index);
   }
 
-  const buttons = dialog.querySelectorAll<HTMLButtonElement>("[data-list-mode]");
-  if (!figures.children.length) dialog.querySelector<HTMLElement>(".rd-seg")!.hidden = true;
-  for (const button of buttons) {
+  const seg = dialog.querySelector<HTMLElement>(".rd-seg")!;
+  if (!figures.children.length) seg.hidden = true;
+  const buttons = Array.from(seg.querySelectorAll("button"));
+  buttons.forEach((button, idx) => {
     button.addEventListener("click", () => {
       for (const option of buttons) option.setAttribute("aria-pressed", String(option === button));
+      seg.style.setProperty("--seg-index", String(idx));
       chapters.hidden = button.dataset.listMode !== "chapters";
       figures.hidden = !chapters.hidden;
     });
-  }
+  });
   return { chapters, figures };
 }
 
@@ -111,51 +113,80 @@ function previews(body: HTMLElement, dialog: HTMLDialogElement) {
   });
 }
 
+const linkIcons =
+  '<svg class="rd-plink-copy" width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">' +
+  '<path d="m7 13 6-6M9 5l1-1a4.2 4.2 0 0 1 6 6l-1 1m-4 4-1 1a4.2 4.2 0 0 1-6-6l1-1"/>' +
+  "</svg>" +
+  '<svg class="rd-plink-check" width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+  '<path d="M4.5 10.5 8.2 14.2 15.8 6.4"/>' +
+  "</svg>";
+
 function paragraphLinks(body: HTMLElement) {
   for (const marker of body.querySelectorAll<HTMLElement>(".row[id] > .L > .pmark")) {
     const row = marker.closest<HTMLElement>(".row")!;
     const link = document.createElement("a");
+    link.className = "rd-plink";
     link.href = "#" + encodeURIComponent(row.id);
     link.title = "复制此处链接";
     link.setAttribute("aria-label", link.title + " " + marker.textContent);
-    link.innerHTML = '<svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="m7 13 6-6M9 5l1-1a4.2 4.2 0 0 1 6 6l-1 1m-4 4-1 1a4.2 4.2 0 0 1-6-6l1-1"/></svg>';
+    link.innerHTML = linkIcons;
     const status = document.createElement("span");
+    status.className = "rd-copy-status";
     status.setAttribute("role", "status");
     marker.after(link, status);
-    let timer: number;
-    link.addEventListener("click", async (event) => {
-      if (!navigator.clipboard || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-      event.preventDefault();
-      try {
-        const url = new URL(link.href);
-        url.search = "";
-        await navigator.clipboard.writeText(url.href);
-        status.textContent = "链接已复制";
-      } catch {
-        location.hash = link.hash;
-        status.textContent = "请复制地址栏链接";
-      }
-      clearTimeout(timer);
-      timer = window.setTimeout(() => { status.textContent = ""; }, 2400);
-    });
   }
+
+  const timers = new WeakMap<HTMLAnchorElement, number>();
+  body.addEventListener("click", async (event) => {
+    if (!(event.target instanceof Element) || event.defaultPrevented || event.button !== 0 ||
+        !navigator.clipboard || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const link = event.target.closest<HTMLAnchorElement>("a.rd-plink");
+    if (!link) return;
+    event.preventDefault();
+    const status = link.nextElementSibling!;
+    try {
+      const url = new URL(link.href);
+      url.search = "";
+      await navigator.clipboard.writeText(url.href);
+      link.dataset.copied = "true";
+      status.textContent = "链接已复制";
+    } catch {
+      location.hash = link.hash;
+      delete link.dataset.copied;
+      status.textContent = "请复制地址栏链接";
+    }
+    clearTimeout(timers.get(link));
+    timers.set(
+      link,
+      window.setTimeout(() => {
+        delete link.dataset.copied;
+        status.textContent = "";
+      }, 2200)
+    );
+  });
 }
 
-export function readingTools(root: HTMLElement, nav: HTMLElement, links: HTMLAnchorElement[],
+export function readingTools(
+  root: HTMLElement,
+  nav: HTMLElement,
+  links: HTMLAnchorElement[],
+  visible: ReadonlySet<HTMLElement>,
   setNotes: (mode: NotesMode, reset: boolean) => void,
-  revealNotes: (target: HTMLElement) => void, relayout: () => void) {
+  revealNotes: (target: HTMLElement) => void,
+  relayout: () => void
+) {
   const body = root.querySelector<HTMLElement>(".rd-body")!;
   const outline = root.querySelector<HTMLDialogElement>("#rd-outline")!;
   const settings = root.querySelector<HTMLDialogElement>("#rd-settings")!;
   const reference = root.querySelector<HTMLDialogElement>("#rd-reference")!;
-  const current = nav.querySelector<HTMLElement>(".rd-current")!;
+  const currentLabel = nav.querySelector<HTMLElement>(".rd-current-label")!;
   const { chapters, figures } = populateOutline(body, outline);
   previews(body, reference);
   paragraphLinks(body);
-  let bookmark: { block: HTMLElement; top: number } | undefined;
+  let layoutAnchor: { block: HTMLElement; top: number } | undefined;
   settings.addEventListener("close", () => {
-    if (bookmark) position.hold(bookmark.block, bookmark.top);
-    bookmark = undefined;
+    if (layoutAnchor) anchor.hold(layoutAnchor.block, layoutAnchor.top);
+    layoutAnchor = undefined;
   });
 
   for (const dialog of [outline, settings, reference]) {
@@ -174,15 +205,14 @@ export function readingTools(root: HTMLElement, nav: HTMLElement, links: HTMLAnc
     button.addEventListener("click", () => {
       const dialog = button.dataset.open === outline.id ? outline : settings;
       if (dialog === settings) {
-        const block = position.currentBlock();
-        if (block) bookmark = { block, top: block.getBoundingClientRect().top };
+        const block = anchor.currentBlock();
+        if (block) layoutAnchor = { block, top: block.getBoundingClientRect().top };
       }
       dialog.showModal();
       if (dialog === outline) {
-        const active = chapters.querySelector("a[aria-current]");
+        const active = chapters.querySelector<HTMLElement>("a[aria-current]");
         if (figures.hidden && active) {
-          const delta = active.getBoundingClientRect().top - chapters.getBoundingClientRect().top;
-          chapters.scrollTop += delta - (chapters.clientHeight - active.clientHeight) / 2;
+          chapters.scrollTop = Math.max(0, active.offsetTop - (chapters.clientHeight - active.offsetHeight) / 2);
         }
       }
     });
@@ -190,7 +220,7 @@ export function readingTools(root: HTMLElement, nav: HTMLElement, links: HTMLAnc
 
   function select(index: number) {
     const link = links[index];
-    current.textContent = link ? link.textContent.trim().replace(/^(\d+)/, "$1 ") : "跳转章节";
+    currentLabel.textContent = link ? link.textContent.trim().replace(/^(\d+)/, "$1 ") : "";
     for (const item of chapters.querySelectorAll("a")) {
       if (link && item.hash === link.hash) item.setAttribute("aria-current", "location");
       else item.removeAttribute("aria-current");
@@ -201,7 +231,8 @@ export function readingTools(root: HTMLElement, nav: HTMLElement, links: HTMLAnc
   for (const group of settings.querySelectorAll<HTMLElement>("[data-pref]")) {
     const key = group.dataset.pref!;
     const store = "yw-reading-" + key;
-    const buttons = Array.from(group.querySelectorAll<HTMLButtonElement>("button"));
+    const seg = group.querySelector<HTMLElement>(".rd-seg")!;
+    const buttons = Array.from(seg.querySelectorAll("button"));
     let value = key === "notes" && !narrow.matches ? "all" : buttons[0].dataset.value!;
     let chosen = false;
     try {
@@ -213,7 +244,11 @@ export function readingTools(root: HTMLElement, nav: HTMLElement, links: HTMLAnc
     } catch { /* Use defaults if storage is blocked. */ }
 
     const apply = (reset = false) => {
-      for (const button of buttons) button.setAttribute("aria-pressed", String(button.dataset.value === value));
+      buttons.forEach((button, idx) => {
+        const active = button.dataset.value === value;
+        button.setAttribute("aria-pressed", String(active));
+        if (active) seg.style.setProperty("--seg-index", String(idx));
+      });
       root.dataset[key] = value;
       if (key === "notes") setNotes(value as NotesMode, reset);
     };
@@ -233,7 +268,7 @@ export function readingTools(root: HTMLElement, nav: HTMLElement, links: HTMLAnc
         apply(true);
         // Preserve the paragraph under the toolbar even when a view change
         // alters the height of previously measured rows above it.
-        if (bookmark) position.hold(bookmark.block, bookmark.top);
+        if (layoutAnchor) anchor.hold(layoutAnchor.block, layoutAnchor.top);
         relayout();
       });
     }
@@ -241,7 +276,7 @@ export function readingTools(root: HTMLElement, nav: HTMLElement, links: HTMLAnc
 
   // The initial fragment can reveal a folded note. Apply the stored
   // reading preferences first, including an explicit choice to hide notes.
-  const position = trackPosition(root, nav, revealNotes);
+  const anchor = createReadingAnchor(root, nav, visible, revealNotes);
   root.classList.add("rd-ready");
-  return { select, update: position.update };
+  return { select, align: anchor.align };
 }

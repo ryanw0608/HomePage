@@ -178,13 +178,16 @@ const year = new Date().getFullYear();
           <span aria-hidden="true">YW</span>
         </a>
         <div class="nav-links">
-          {
-            navItems.map((item) => (
-              <a href={withBase(item.pathname)} aria-current={isActive(item.pathname) ? "page" : undefined}>
-                {item.label}
-              </a>
-            ))
-          }
+          <div class="nav-items" data-nav-track>
+            {
+              navItems.map((item) => (
+                <a href={withBase(item.pathname)} aria-current={isActive(item.pathname) ? "page" : undefined}>
+                  {item.label}
+                </a>
+              ))
+            }
+            <span class="nav-indicator" aria-hidden="true" hidden></span>
+          </div>
           <ThemeToggle />
         </div>
       </nav>
@@ -209,24 +212,75 @@ const year = new Date().getFullYear();
 </html>
 
 <script>
-  // Warm the connection only on intent. Native links still work with no JS
-  // and no external page or user data is fetched speculatively.
-  const warmed = new Set<string>();
-  const links = document.querySelectorAll<HTMLAnchorElement>(
-    'a[href^="https://github.com/"], a[href^="https://scholar.google.com/"], a[href^="https://www.linkedin.com/"], .pub-links a[href^="https://"]'
-  );
-  links.forEach((link) => {
-    function warm() {
-      if (warmed.has(link.origin)) return;
-      const hint = document.createElement("link");
-      hint.rel = "preconnect";
-      hint.href = link.origin;
-      document.head.append(hint);
-      warmed.add(link.origin);
+  import { withBase } from "@/lib/paths";
+
+  // Remove only this project's legacy per-paper entries on the shared Pages origin.
+  try {
+    const prefix = "yw-reading-position:" + withBase("paper-reading/");
+    for (let i = localStorage.length - 1; i >= 0; i--) {
+      const key = localStorage.key(i);
+      if (key?.startsWith(prefix)) localStorage.removeItem(key);
     }
-    link.addEventListener("pointerenter", warm, { once: true });
-    link.addEventListener("focus", warm, { once: true });
-  });
+  } catch { /* Storage can be blocked. */ }
+
+  const track = document.querySelector<HTMLElement>("[data-nav-track]")!;
+  const bar = track.querySelector<HTMLElement>(".nav-indicator")!;
+  const current = track.querySelector<HTMLAnchorElement>("[aria-current]");
+  let hovered: HTMLAnchorElement | null = null;
+
+  // A single transformed line follows intent. Keep page-load and resize measurements instant.
+  function place(animate = true) {
+    const link = hovered ?? track.querySelector<HTMLAnchorElement>("a:focus-visible") ?? current;
+    const rect = link?.getBoundingClientRect();
+    bar.classList.toggle("slide", animate && !bar.hidden);
+    bar.hidden = !rect?.width;
+    if (rect?.width) {
+      const x = rect.left - track.getBoundingClientRect().left;
+      bar.style.transform = `translateX(${x}px) scaleX(${rect.width})`;
+    }
+    track.classList.add("enhanced");
+  }
+
+  const observer = new ResizeObserver(() => place(false));
+  observer.observe(track);
+  for (const link of track.querySelectorAll("a")) {
+    observer.observe(link);
+    link.addEventListener("pointerenter", (event) => {
+      if (event.pointerType === "touch") return;
+      hovered = link;
+      place();
+    });
+  }
+  function resetLine() {
+    hovered = null;
+    place();
+  }
+  track.addEventListener("pointerleave", resetLine);
+  track.addEventListener("focusin", resetLine);
+  track.addEventListener("focusout", () => requestAnimationFrame(() => place()));
+  window.addEventListener("pageshow", resetLine);
+  place(false);
+
+  // Delegated preconnect on intent: two listeners on document instead of
+  // binding every external link individually. Native links work without JS.
+  const PRECONNECT_SELECTOR =
+    'a[href^="https://github.com/"], a[href^="https://scholar.google.com/"], a[href^="https://www.linkedin.com/"], .pub-links a[href^="https://"]';
+  const warmed = new Set<string>();
+
+  const warmFromEvent = (event: Event) => {
+    if (event instanceof PointerEvent && event.pointerType === "touch") return;
+    const target = event.target instanceof Element ? event.target : null;
+    const link = target?.closest<HTMLAnchorElement>(PRECONNECT_SELECTOR);
+    if (!link || link.protocol !== "https:" || link.origin === location.origin || warmed.has(link.origin)) return;
+    const hint = document.createElement("link");
+    hint.rel = "preconnect";
+    hint.href = link.origin;
+    document.head.append(hint);
+    warmed.add(link.origin);
+  };
+
+  document.addEventListener("pointerover", warmFromEvent, { passive: true });
+  document.addEventListener("focusin", warmFromEvent);
 </script>
 
 <style>
@@ -253,17 +307,32 @@ const year = new Date().getFullYear();
     position: sticky;
     top: 0;
     z-index: 40;
-    background: color-mix(in srgb, var(--bg) 94%, transparent);
-    backdrop-filter: blur(12px);
+    background: var(--bg);
   }
 
-  .header-inner, .nav-links, .brand, .nav-links a {
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .site-header {
+      background: color-mix(in srgb, var(--bg) 86%, transparent);
+      -webkit-backdrop-filter: saturate(140%) blur(10px);
+      backdrop-filter: saturate(140%) blur(10px);
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .site-header {
+      background: var(--bg);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+
+  .header-inner, .nav-links, .nav-items, .brand, .nav-links a {
     display: flex;
     align-items: center;
   }
 
   .header-inner {
-    min-height: 4.85rem;
+    min-height: 4.25rem;
     justify-content: space-between;
     gap: 1rem;
     border-bottom: 1px solid var(--line);
@@ -275,14 +344,20 @@ const year = new Date().getFullYear();
     font: 600 1.85rem/1 var(--font-serif);
     letter-spacing: -0.1em;
     color: var(--fg);
-    transition: color 180ms ease;
+    transition: color var(--time-fast) var(--ease-out);
   }
 
-  .brand:hover { color: var(--accent); }
+  .brand:hover,
+  .brand:focus-visible { color: var(--accent); }
 
   .nav-links {
     gap: clamp(1rem, 2.75vw, 2.15rem);
     margin-right: -0.6rem;
+  }
+
+  .nav-items {
+    position: relative;
+    gap: inherit;
   }
 
   .nav-links a {
@@ -291,24 +366,25 @@ const year = new Date().getFullYear();
     color: var(--muted);
     font-size: 0.93rem;
     font-weight: 500;
-    transition: color 160ms ease;
+    transition: color var(--time-fast) var(--ease-out);
   }
 
-  .nav-links a:hover, .nav-links a[aria-current="page"] { color: var(--accent); }
+  .nav-links a:hover,
+  .nav-links a:focus-visible,
+  .nav-links a[aria-current="page"] { color: var(--accent); }
 
-  .nav-links a::after {
-    content: "";
+  .nav-indicator,
+  .nav-items:not(.enhanced) a[aria-current]::after {
     position: absolute;
+    left: 0;
     bottom: 0.28rem;
-    inset-inline: 0;
-    height: 1.5px;
-    background: currentColor;
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform 200ms var(--ease-out);
+    height: 2px;
+    background: var(--accent);
+    pointer-events: none;
   }
-
-  .nav-links a[aria-current]::after, .nav-links a:hover::after { transform: none; }
+  .nav-items:not(.enhanced) a[aria-current]::after { content: ""; width: 100%; }
+  .nav-indicator { width: 1px; transform-origin: left; }
+  .nav-indicator.slide { transition: transform var(--time-move) var(--ease-out); }
 
   .nav-links :global(.theme-toggle) { margin-left: -0.5rem; }
 
@@ -362,7 +438,7 @@ const year = new Date().getFullYear();
     color: var(--muted);
     font-size: 0.85rem;
     text-decoration: none;
-    transition: color 160ms ease;
+    transition: color var(--time-fast) var(--ease-out);
   }
 
   .footer-copy a:hover,
@@ -400,12 +476,6 @@ const year = new Date().getFullYear();
     .footer-inner { gap: 0.38rem; padding-block: 1.2rem 1.5rem; }
   }
 
-  @media (max-width: 360px) {
-    .nav-links { gap: 0.67rem; }
-    .nav-links a { font-size: 0.78rem; }
-    .brand { font-size: 1.38rem; }
-  }
-
   @media (max-width: 470px) {
     .footer-links {
       display: grid;
@@ -413,5 +483,11 @@ const year = new Date().getFullYear();
       row-gap: 0;
     }
     .footer-links :global(a) { font-size: 0.83rem; }
+  }
+
+  @media (max-width: 360px) {
+    .nav-links { gap: 0.67rem; }
+    .nav-links a { font-size: 0.78rem; }
+    .brand { font-size: 1.38rem; }
   }
 </style>

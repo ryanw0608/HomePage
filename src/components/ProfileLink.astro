@@ -32,10 +32,10 @@ const external = link.href.startsWith("https:");
     margin-left: 0.18em;
     vertical-align: 0.15em;
     color: var(--accent);
-    transition: transform 180ms var(--ease-out);
+    transition: transform var(--time-move) var(--ease-spring);
   }
 
-  a:hover .arrow {
-    transform: translate(1px, -1px);
+  @media (prefers-reduced-motion: no-preference) {
+    a:is(:hover, :focus-visible) .arrow { transform: translate(2px, -2px); }
   }
 </style>

@@ -2,24 +2,25 @@
 import { getCollection } from "astro:content";
 
 import EntryRow from "@/components/EntryRow.astro";
-import ReadingResume from "@/components/ReadingResume.astro";
+import { tags } from "@/data/taxonomy";
 import SiteShell from "@/layouts/SiteShell.astro";
-import { byDateDesc, isHtmlNote, listedEntries, loadReading } from "@/lib/content";
-import { paperRowProps } from "@/lib/format";
+import { byDateDesc, listedEntries } from "@/lib/content";
 import { withBase } from "@/lib/paths";
 
 const papers = listedEntries(await getCollection("paper-reading")).sort(byDateDesc);
-
-const reviewYears = [...new Set(papers.map((paper) => paper.data.date.getUTCFullYear()))];
-const groups = reviewYears.map((year) => ({
+const groups = [...new Set(papers.map((paper) => paper.data.date.getUTCFullYear()))].map((year) => ({
   year,
   papers: papers.filter((paper) => paper.data.date.getUTCFullYear() === year)
 }));
+const facets = [...new Set(papers.flatMap(({ data }) => data.tags))]
+  .map((id) => ({ id, label: tags[id].label, count: papers.filter(({ data }) => data.tags.includes(id)).length }))
+  .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, "en"));
+const topics = [{ id: "", label: "All topics", count: papers.length }, ...facets];
 ---
 
-<SiteShell title="Reading notes" description="Structured paper reading notes by Yongzhe (Ryan) Wang.">
+<SiteShell title="Reading notes" description="Bilingual paper reading notes by Yongzhe (Ryan) Wang.">
   <section class="container index-page">
-    <header class="index-header rise">
+    <header class="rise">
       <div class="heading">
         <h1 class="display-title">Reading notes</h1>
         <a href={withBase("rss/")}>
@@ -27,102 +28,246 @@ const groups = reviewYears.map((year) => ({
             <circle cx="5" cy="19" r="2.25" fill="currentColor" />
             <path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
           </svg>
-          Subscribe<span class="sr-only"> via RSS</span>
+          <span>Subscribe<span class="sr-only"> via RSS</span></span>
         </a>
       </div>
-      <p class="page-lede">
-        I read papers paragraph by paragraph, pairing the original text or an English summary
-        with Chinese explanations, diagrams and my notes on the evidence behind each claim.
-      </p>
+      <p class="page-lede">Bilingual notes on machine learning papers, with diagrams and a closer look at the experiments.</p>
     </header>
 
-    {
-      groups.map((group) => (
-        <section class="entry-group" aria-label={String(group.year)}>
-          {groups.length > 1 && <h2 class="group-label">{group.year}</h2>}
-          <div class="group-body">
-            {group.papers.map((paper) => {
-              const row = paperRowProps(paper);
-              const toc = isHtmlNote(paper) ? loadReading(paper.id).meta.toc : [];
-              const jumps = toc.filter((item) => ["#digest", "#sec-abs", "#overview"].includes(item.href));
-              return (
-                <EntryRow {...row} headingLevel={groups.length > 1 ? "h3" : "h2"}>
-                  {toc.length > 0 && (
-                    <>
-                      <div class="note-links">
-                        <a href={row.href}>Read notes <span aria-hidden="true">→</span></a>
-                        {jumps.map((item) => <a href={row.href + item.href} lang="zh-CN">{item.label}</a>)}
-                      </div>
-                      <ReadingResume path={row.href} />
-                    </>
-                  )}
-                </EntryRow>
-              );
-            })}
-          </div>
-        </section>
-      ))
-    }
+    <div class="library rise" style="--rise-order: 1">
+      <div class="filters no-print" role="search" aria-label="Reading notes" hidden>
+        <label class="search">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/>
+          </svg>
+          <input type="search" aria-label="Search reading notes" placeholder="Title, author or arXiv ID" autocomplete="off" />
+        </label>
+        <output aria-atomic="true"><span>{papers.length}</span> <span>{papers.length === 1 ? "note" : "notes"}</span></output>
+        <div class="topics" role="group" aria-label="Filter by topic">
+          <h2 class="term-label">Topics</h2>
+          {topics.map(({ id, label, count }) => (
+            <button type="button" data-topic={id} aria-pressed={id === ""}>
+              {label}<span>{count}</span>
+            </button>
+          ))}
+        </div>
+        <select aria-label="Filter by topic">
+          {topics.map(({ id, label }) => <option value={id}>{label}</option>)}
+        </select>
+      </div>
+      <div class="results">
+        {groups.map((group) => (
+          <section aria-label={String(group.year)}>
+            {groups.length > 1 && <h2 class="term-label">{group.year}</h2>}
+            {group.papers.map((paper) => (
+              <EntryRow paper={paper} heading={groups.length > 1 ? "h3" : "h2"} />
+            ))}
+          </section>
+        ))}
+        <div class="empty" hidden>
+          <h2>No matching notes</h2>
+          <button type="button">Clear search and filters</button>
+        </div>
+      </div>
+    </div>
   </section>
 </SiteShell>
 
+<script>
+  const filters = document.querySelector<HTMLElement>(".filters")!;
+  const search = filters.querySelector("input")!;
+  const select = filters.querySelector("select")!;
+  const topics = filters.querySelectorAll<HTMLButtonElement>("[data-topic]");
+  const [count, unit] = filters.querySelectorAll("output span");
+  const results = document.querySelector<HTMLElement>(".results")!;
+  const empty = results.querySelector<HTMLElement>(".empty")!;
+  const groups = results.querySelectorAll("section");
+  const normalize = (value: string) => value.toLowerCase().normalize("NFKC").replace(/[‐‑–-]/g, " ");
+  const notes = Array.from(results.querySelectorAll<HTMLElement>("article"), (row) => ({
+    row,
+    tags: row.dataset.tags!.split(" "),
+    text: normalize([row.textContent, row.dataset.keywords].join(" "))
+  }));
+
+  function filter() {
+    const words = normalize(search.value).trim().split(/\s+/);
+    const matches = notes.filter(({ text }) => words.every((word) => text.includes(word)));
+    let changed = false;
+    const visible = new Set(matches.filter(({ tags }) => !select.value || tags.includes(select.value)));
+    for (const note of notes) {
+      const hide = !visible.has(note);
+      if (note.row.hidden !== hide) {
+        note.row.hidden = hide;
+        changed = true;
+      }
+    }
+    for (const group of groups) group.hidden = !group.querySelector("article:not([hidden])");
+    for (const button of topics) {
+      const id = button.dataset.topic!;
+      button.setAttribute("aria-pressed", String(id === select.value));
+      button.querySelector("span")!.textContent = String(matches.filter(({ tags }) => !id || tags.includes(id)).length);
+    }
+    const total = visible.size;
+    empty.hidden = total > 0;
+    if (!changed) return;
+    const previous = Number(count.textContent);
+    count.textContent = String(total);
+    unit.textContent = total === 1 ? "note" : "notes";
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // Cancel a pending transition when another keystroke changes the list.
+    for (const el of [results, count]) el.getAnimations().forEach((animation) => animation.cancel());
+    results.animate([{ opacity: 0.68, transform: "translateY(5px)" }, { opacity: 1, transform: "none" }],
+      { duration: 220, easing: getComputedStyle(results).getPropertyValue("--ease-out") });
+    if (total !== previous) count.animate([
+      { transform: total > previous ? "translateY(55%)" : "translateY(-55%)", opacity: 0 },
+      { transform: "none", opacity: 1 }
+    ], { duration: 200, easing: "ease-out" });
+  }
+
+  for (const button of topics) {
+    button.addEventListener("click", () => {
+      select.value = button.dataset.topic!;
+      filter();
+      if (search.getBoundingClientRect().top < 76) search.scrollIntoView({ block: "start", behavior: "instant" });
+    });
+  }
+  search.addEventListener("input", filter);
+  select.addEventListener("change", filter);
+  empty.querySelector("button")!.addEventListener("click", () => {
+    search.value = select.value = "";
+    filter();
+    search.focus();
+  });
+  window.addEventListener("pageshow", filter);
+  filters.hidden = false;
+  filter();
+</script>
+
 <style>
-  .index-page {
-    display: grid;
-    gap: 2.8rem;
-    padding-top: var(--page-top);
-  }
-
-  .index-header {
-    display: grid;
-  }
-
-  .heading, .note-links, .heading a, .note-links a {
+  .index-page { padding-top: clamp(2rem, 4vw, 3.25rem); }
+  .page-lede { text-wrap: pretty; max-width: 57ch; }
+  .heading, .heading a, .search, .topics button {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.6rem;
   }
-
-  .heading {
-    justify-content: space-between;
-    flex-wrap: wrap;
-  }
-
-  .heading a, .note-links a {
+  .heading { flex-wrap: wrap; justify-content: space-between; }
+  .heading a, .empty button {
     min-height: 44px;
     color: var(--accent);
-    font-weight: 550;
-    font-size: 0.9rem;
+    font: 550 0.9rem/1.5 var(--font-sans);
     text-underline-offset: 0.2em;
   }
+  .heading a:hover, .empty button:hover { text-decoration: underline; }
+  .library {
+    display: grid;
+    grid-template-columns: 14rem minmax(0, 1fr) auto;
+    grid-template-rows: auto 1fr;
+    column-gap: clamp(2rem, 5.2vw, 4.5rem);
+    margin-top: clamp(1.6rem, 3.25vw, 2.5rem);
+    align-items: start;
+  }
+  .filters:not([hidden]) { display: contents; }
+  .search {
+    grid-area: 1 / 2;
+    margin-bottom: 1.35rem;
+    padding-inline: 1rem 0.7rem;
+    border-radius: 0.8rem;
+    border: 1px solid var(--edge);
+    color: var(--faint);
+    background: var(--raised);
+    transition: border-color var(--time-fast), box-shadow var(--time-move);
+  }
+  .search:focus-within {
+    color: var(--accent);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 14%, transparent);
+  }
+  .search svg { flex: none; }
+  input {
+    width: 100%;
+    min-width: 0;
+    min-height: 46px;
+    color: var(--fg);
+    outline: none;
+    appearance: auto;
+    background: none;
+  }
+  input::placeholder { color: var(--faint); }
+  output {
+    grid-area: 1 / 3;
+    align-self: start;
+    padding-top: 0.85rem;
+    font: 450 0.83rem/1.5 var(--font-mono);
+    text-align: right;
+    min-width: 8ch;
+    color: var(--muted);
+  }
+  output span { display: inline-block; }
 
-  @media (max-width: 400px) {
+  .topics {
+    position: sticky;
+    top: 6rem;
+    grid-area: 1 / 1 / 3;
+    max-height: calc(100svh - 7rem);
+    overflow: auto;
+  }
+  .term-label { padding: 0.85rem 0.8rem 1rem; }
+  .topics button {
+    justify-content: space-between;
+    width: 100%;
+    min-height: 44px;
+    padding-inline: 0.8rem;
+    border-radius: 0.6rem;
+    color: var(--muted);
+    text-align: left;
+    font-size: 0.88rem;
+    font-weight: 500;
+    transition: background-color var(--time-fast), color var(--time-fast);
+  }
+  button, select { cursor: pointer; }
+  .topics button:focus-visible { outline-offset: -2px; }
+  .topics button:hover { background: var(--surface); }
+  .topics button[aria-pressed="true"] {
+    color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 10%, var(--bg));
+    font-weight: 620;
+  }
+  .topics span { font: 450 0.82rem/1.4 var(--font-mono); }
+  select { display: none; }
+  .results { grid-area: 2 / 2 / auto / -1; min-width: 0; }
+  .filters[hidden] + .results { grid-column: 1 / -1; max-width: 46rem; }
+  .empty { padding: 3rem 0; border-top: 1px solid var(--line); }
+  .empty h2 { font: 560 1.65rem/1.3 var(--font-serif); }
+  @media (max-width: 840px) {
+    .library { grid-template: auto auto auto / minmax(0, 1fr) auto; gap: 0.6rem 1rem; }
+    .search { grid-column: 1 / -1; margin: 0; }
+    output { grid-area: 2 / 2; }
+    .topics { display: none; }
+    select {
+      grid-area: 2 / 1;
+      display: block;
+      min-height: 44px;
+      max-width: 100%;
+      width: fit-content;
+      color: var(--accent);
+      background: var(--bg);
+      font-size: 1rem;
+      font-weight: 550;
+    }
+    .results { grid-area: 3 / 1 / auto / -1; }
+  }
+  @media (max-width: 410px) {
     .heading .display-title { font-size: 1.9rem; }
     .heading a { font-size: 0.82rem; }
+    input::placeholder { font-size: 0.9rem; }
   }
-
-  .note-links {
-    flex-wrap: wrap;
-    gap: 0.1rem 1.2rem;
-    margin-top: 0.35rem;
+  @media (max-width: 355px) {
+    .heading a { width: 44px; justify-content: center; }
+    .heading a > span { position: absolute; clip-path: inset(50%); }
   }
-
-  .note-links a:not(:first-child) { color: var(--muted); }
-  .heading a:hover, .note-links a:hover {
-    text-decoration: underline;
-  }
-
-  .entry-group {
-    display: grid;
-    gap: 1rem;
-  }
-
-  .group-label {
-    margin: 0;
-
-    color: var(--faint);
-    font-family: var(--font-mono);
-    font-size: 0.85rem;
-    font-weight: 600;
+  @media print {
+    .library { display: block; }
+    .filters:not([hidden]) { display: none; }
   }
 </style>

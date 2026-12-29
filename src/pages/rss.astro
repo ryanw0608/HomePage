@@ -25,7 +25,7 @@ const recent = (await feedEntries()).slice(0, 5);
         <CopyButton target="feed-address" label="Copy URL" />
       </div>
       <div class="feed-actions">
-        <a href={withBase("rss.xml")} type="application/rss+xml">View XML feed <span aria-hidden="true">→</span></a>
+        <a class="forward-link" href={withBase("rss.xml")} type="application/rss+xml">View XML feed <span aria-hidden="true">→</span></a>
       </div>
     </header>
     <section aria-labelledby="recent-title" class="rise" style="--rise-order: 1;">
@@ -136,6 +136,7 @@ const recent = (await feedEntries()).slice(0, 5);
 
   @media (max-width: 42rem) {
     .address { padding: 0.9rem; }
+    code { font-size: clamp(0.72rem, 3.85vw, 0.9rem); }
     .address :global(button) { width: 100%; }
     article { grid-template-columns: minmax(0, 1fr); gap: 0.6rem; }
     .meta { flex-direction: row; gap: 1rem; }

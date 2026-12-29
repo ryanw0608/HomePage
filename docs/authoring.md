@@ -24,7 +24,7 @@ Keep publication IDs stable because their `/publications/#<id>` links also serve
 News items stay on the homepage.
 
 Per-note visibility (frontmatter): `draft: true` = work-in-progress, never built;
-`visibility: "unlisted"` = built but reachable by URL only (no indexes/RSS/search/robots);
+`visibility: "unlisted"` = built but reachable by URL only (no indexes/RSS/sitemap/robots);
 `visibility: "private"` = never built. Default is `public`.
 
 ## Quickstart
@@ -32,10 +32,10 @@ Per-note visibility (frontmatter): `draft: true` = work-in-progress, never built
 ```bash
 npm run new:paper lynx-kv-transfer "Lynx: Progressive Speculative Quantization"
 
-# edit src/content/<collection>/<slug>.mdx, then:
+# edit src/content/paper-reading/<slug>.mdx, then:
 npm run check     # schema + types
 npm run dev       # live preview at localhost:4321/HomePage/
-# publish: set draft: false, commit, push (Pages deploys automatically)
+# For publication, see the checklist below.
 ```
 
 The scaffold stamps today's date, `draft: true`, and enum defaults that pass validation. Slugs are
@@ -81,14 +81,15 @@ What the import does (`scripts/import-reading.mjs`):
   `main.wrap`) or a formula does not render.
 
 The layout lives in `src/layouts/ReadingLayout.astro` and the styles in `src/styles/reading.css`.
-Figures retain their original colours on a light background in dark mode. The optional reader
-controls live in `src/scripts/reading.ts`, `reading-tools.ts` and `reading-position.ts`.
+Figures retain their original colours on a light background in dark mode. Optional progressive
+reader scripts live under `src/scripts/` (display preferences, section/figure outline, citation
+previews, figure zoom and anchor helpers). Only display preferences persist.
 
-- Keep section and paragraph IDs stable across imports. The outline, shared links and local
-  reading position all use these IDs. The reader chooses whether to resume.
+- Keep section and paragraph IDs stable across imports. The outline and shareable section or
+  paragraph anchor links depend on these IDs.
 - The chapter menu uses `.sec-head` and `h3.sub`. The figure menu uses `.figrow` and `.auxrow`
-  with captions. The list page offers shortcuts when the imported TOC has a digest, abstract
-  or overview.
+  with captions. The list page offers shortcuts to the digest, abstract, Section 4 and
+  overview when present in the imported table of contents.
 - Language settings apply to paired paragraphs, captions and footnotes. Keep formulas outside
   those pairs. With JavaScript disabled or when printing, both languages and all notes remain.
 - Put a display formula and its optional `.eqno` inside `.eqbox`. The reader fits the formula
@@ -170,7 +171,7 @@ space curated. Keys are kebab-case; labels are display text.
 Components need **no imports** — write them directly in any `.mdx` file.
 
 ```mdx
-<Tldr>One-sentence takeaway, bolded, green-flagged. Open every note with this.</Tldr>
+<Tldr>One-sentence takeaway at the top of a note. Open every note with this.</Tldr>
 
 <Callout type="note" title="...">     // note | insight | warning | question | exam | definition
   Prose callout. `exam` renders as // exam-trap (orange), `definition` as // def (blue).
@@ -231,8 +232,8 @@ Notion → Export → **Markdown & CSV** → unzip, then:
 
 1. Rename the `.md` to your kebab-case slug and change extension to `.mdx`.
 2. Paste frontmatter (scaffold a twin file with `npm run new:paper` and copy its header).
-3. Move images from the export folder to `public/media/<collection>/<slug>/` and replace
-   `![](...)` with `<Figure src="media/<collection>/<slug>/name.png" alt="..." caption="..." />`.
+3. Move images from the export folder to `public/media/paper-reading/<slug>/` and replace
+   `![](...)` with `<Figure src="media/paper-reading/<slug>/name.png" alt="..." caption="..." />`.
 4. Convert Notion callouts (`> 💡 ...`) to `<Callout type="insight">...</Callout>`.
 5. Check equations: `$...$` and `$$...$$` work as-is (`math: true`); fix any stray escapes.
 6. Tables pass through as Markdown; use `<Bench>` instead when a winner should be highlighted.
@@ -240,20 +241,19 @@ Notion → Export → **Markdown & CSV** → unzip, then:
 
 ## Math
 
-Inline `$e = mc^2$`, display `$$...$$`, rendered at build time by KaTeX. Math keeps its own
-proportional typeface inside the mono page — intended contrast. Set `math: true` in frontmatter.
+Inline `$e = mc^2$`, display `$$...$$`, rendered at build time by KaTeX. KaTeX keeps its own math
+typeface alongside the site's Inter body text. Set `math: true` in frontmatter.
 
 ## Index behavior
 
-The reading index shows dates, venues, summaries, topics and reading time for MDX notes.
-Year headings appear once notes span multiple years. Ratings and recommendations stay
-on the individual pages. Imported readings can offer section shortcuts and local resume links.
+The list includes dates, venues, bilingual summaries and section shortcuts. MDX notes also show
+reading time. Year headings appear when entries span years. Ratings and recommendations stay
+on the individual pages. Search covers titles, authors, arXiv IDs, summaries and topics.
+Filtering runs in the browser. The full list and section links work without JavaScript.
 
-## Publish & verify
+## Publish and verify
 
-```bash
-npm run check && npm run build && git diff --check
-```
-
-Set `draft: false` (queued papers must stay draft), commit with a concise imperative message, push
-to `master` — GitHub Pages deploys automatically. Production: https://ryanw0608.github.io/HomePage/
+Keep queued papers in draft. For a release, set `draft: false`, check visibility and follow the
+[deployment checklist](deployment.md). Run `npm run check`, `npm run build` and `git diff --check`
+in the appropriate environments. Commit with a concise imperative message. Get Ryan's approval
+before each push. A push to `master` automatically updates [the site](https://ryanw0608.github.io/HomePage/).
