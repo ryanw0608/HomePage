@@ -1,0 +1,20 @@
+---
+title: "Rootstock-1B: Training a 1B Language Model from Scratch on One Consumer GPU"
+description: "一张 RTX 3090 训练 10.84 亿参数模型的逐段精读。从两次学习率衰减、加深前后的十项成绩，到强化学习的两次失败，追踪每个检查点的得失。"
+summary: "在一张 RTX 3090 上，作者先训练 24 层模型，再插入 16 层。加深并继续训练后，阅读理解得分上升，代码和数学得分却下降。后训练时，函数调用成绩在自动停机前就已跌破预设门槛。"
+tldr: "After depth expansion and continued training on one RTX 3090, Rootstock improved on passage QA but lost ground on both coding benchmarks and GSM8K."
+paperTitle: "Rootstock-1B: Training a 1B Language Model from Scratch on One Consumer GPU"
+authors: ["Chad A. Capps"]
+year: 2026
+venue: "arXiv preprint"
+date: "2027-01-01"
+language: "zh"
+status: "reviewed"
+area: "machine-learning"
+tags: ["transformers", "optimization", "tool-use"]
+arxivId: "2612.45579"
+paperUrl: "https://arxiv.org/abs/2612.45579v1"
+related: ["llm-post-training-explained"]
+math: true
+format: "html"
+---

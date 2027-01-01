@@ -1,0 +1,135 @@
+{
+  "source": "Rootstock-1B.html",
+  "title": "Rootstock-1B: Training a 1B Language Model from Scratch on One Consumer GPU",
+  "kicker": "arXiv:2612.45579v1 [cs.LG] · 2026-12-28 · PDF · 原作 CC BY 4.0",
+  "byline": "Chad A. Capps · Independent Researcher",
+  "toc": [
+    {
+      "href": "#digest",
+      "n": "00",
+      "label": "速览"
+    },
+    {
+      "href": "#sec-abs",
+      "n": "",
+      "label": "摘要"
+    },
+    {
+      "href": "#sec-1",
+      "n": "1",
+      "label": "引言"
+    },
+    {
+      "href": "#sec-2",
+      "n": "2",
+      "label": "实验设置"
+    },
+    {
+      "href": "#sec-3",
+      "n": "3",
+      "label": "数据筛选"
+    },
+    {
+      "href": "#sec-4",
+      "n": "4",
+      "label": "预训练"
+    },
+    {
+      "href": "#sec-41",
+      "n": "4.1",
+      "label": "恒定学习率与退火"
+    },
+    {
+      "href": "#sec-42",
+      "n": "4.2",
+      "label": "加深模型"
+    },
+    {
+      "href": "#sec-5",
+      "n": "5",
+      "label": "后训练"
+    },
+    {
+      "href": "#sec-51",
+      "n": "5.1",
+      "label": "监督微调"
+    },
+    {
+      "href": "#sec-52",
+      "n": "5.2",
+      "label": "强化学习"
+    },
+    {
+      "href": "#sec-6",
+      "n": "6",
+      "label": "实验结果"
+    },
+    {
+      "href": "#sec-61",
+      "n": "6.1",
+      "label": "相近训练量下的基座模型"
+    },
+    {
+      "href": "#sec-62",
+      "n": "6.2",
+      "label": "对话模型"
+    },
+    {
+      "href": "#sec-63",
+      "n": "6.3",
+      "label": "算力与能耗"
+    },
+    {
+      "href": "#sec-7",
+      "n": "7",
+      "label": "局限"
+    },
+    {
+      "href": "#sec-8",
+      "n": "8",
+      "label": "相关工作"
+    },
+    {
+      "href": "#overview",
+      "n": "9",
+      "label": "结论"
+    },
+    {
+      "href": "#sec-ai",
+      "n": "",
+      "label": "AI 工具使用说明"
+    },
+    {
+      "href": "#sec-refs",
+      "n": "",
+      "label": "参考文献"
+    }
+  ],
+  "legend": [
+    {
+      "className": "hl-claim",
+      "label": "主张",
+      "description": "核心主张 / 结论"
+    },
+    {
+      "className": "hl-term",
+      "label": "概念",
+      "description": "关键概念 / 术语"
+    },
+    {
+      "className": "hl-evid",
+      "label": "证据",
+      "description": "证据 / 数据 / 例子"
+    },
+    {
+      "className": "hl-limit",
+      "label": "限定",
+      "description": "限定条件 / 局限 / 易错点"
+    },
+    {
+      "className": "hl-meth",
+      "label": "方法",
+      "description": "方法 / 机制"
+    }
+  ]
+}
