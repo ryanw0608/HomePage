@@ -1,0 +1,80 @@
+{
+  "source": "LLM Post-Training Explained - SFT, RLHF, DPO, RLVR & GRPO.html",
+  "title": "LLM Post-Training Explained: SFT, RLHF, DPO, RLVR & GRPO",
+  "kicker": "X Article · 2027-01-01 · 18 min read · LLM Training & Alignment",
+  "byline": "Siddharth Kharche (@SidKharche) · 原文链接 x.com/SidKharche/status/2138792304844628326",
+  "toc": [
+    {
+      "href": "#digest",
+      "n": "00",
+      "label": "导读"
+    },
+    {
+      "href": "#sec-abs",
+      "n": "01",
+      "label": "预训练与全流程"
+    },
+    {
+      "href": "#sec-sft",
+      "n": "02",
+      "label": "监督微调 SFT"
+    },
+    {
+      "href": "#sec-pref",
+      "n": "03",
+      "label": "偏好对齐 RLHF / DPO"
+    },
+    {
+      "href": "#sec-rlvr",
+      "n": "04",
+      "label": "可验证强化 RLVR / GRPO"
+    },
+    {
+      "href": "#sec-compare",
+      "n": "05",
+      "label": "五种方法对比"
+    },
+    {
+      "href": "#sec-prod",
+      "n": "06",
+      "label": "失效、选型与生产闭环"
+    },
+    {
+      "href": "#sec-refs",
+      "n": "",
+      "label": "参考文献"
+    },
+    {
+      "href": "#overview",
+      "n": "",
+      "label": "总览与自测"
+    }
+  ],
+  "legend": [
+    {
+      "className": "hl-claim",
+      "label": "主张",
+      "description": "核心主张 / 结论"
+    },
+    {
+      "className": "hl-term",
+      "label": "概念",
+      "description": "关键概念 / 术语"
+    },
+    {
+      "className": "hl-evid",
+      "label": "证据",
+      "description": "数据 / 代码 / 例子"
+    },
+    {
+      "className": "hl-limit",
+      "label": "限定",
+      "description": "局限 / 坑点 / 条件"
+    },
+    {
+      "className": "hl-meth",
+      "label": "方法",
+      "description": "方法 / 机制 / 步骤"
+    }
+  ]
+}
