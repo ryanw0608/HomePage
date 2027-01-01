@@ -220,7 +220,7 @@ export function readingTools(
 
   function select(index: number) {
     const link = links[index];
-    currentLabel.textContent = link ? link.textContent.trim().replace(/^(\d+)/, "$1 ") : "";
+    currentLabel.textContent = link ? link.textContent.trim().replace(/^(\d+(?:\.\d+)*)\s*/, "$1 ") : "";
     for (const item of chapters.querySelectorAll("a")) {
       if (link && item.hash === link.hash) item.setAttribute("aria-current", "location");
       else item.removeAttribute("aria-current");
